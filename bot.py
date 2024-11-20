@@ -2,7 +2,7 @@ import os
 import sys
 import logging
 import re
-import openai
+from openai import OpenAI
 import zulip
 from dotenv import load_dotenv
 import tiktoken
@@ -17,27 +17,28 @@ LOGLEVEL = os.environ.get('LOGLEVEL', 'INFO').upper()
 logging.basicConfig(level=LOGLEVEL)
 
 if not os.path.exists('data'):
-    os.makedir('data')
+    os.makedirs('data')  # Fixed incorrect function name
 if os.path.isfile('data.db'):
     os.rename('data.db', 'data/data.db')
 
-db_file = 'data.db' if os.path.isfile('data.db') else 'data/data.db'
+# Use proper data folder for SQLite DB
+# Use data.db if present otherwise use data/data.db
+db_file = 'data/data.db' if os.path.exists('data/data.db') else 'data.db'
 conn = sqlite3.connect(db_file)
 cur = conn.cursor()
 
 # Set up GPT-3 API key
-openai.api_key = os.environ['OPENAI_API_KEY']
+client_openai = OpenAI(api_key=os.environ.get('OPENAI_API_KEY'))
 
 # Set up Zulip client
 client = zulip.Client(config_file=".zuliprc")
 
-PERMISSIONS_SET_CONTEXT = os.environ['PERMISSIONS_SET_CONTEXT']
-DEFAULT_MODEL_NAME = os.environ['DEFAULT_MODEL_NAME']
-BOT_NAME = os.environ['BOT_NAME']
+PERMISSIONS_SET_CONTEXT = os.environ.get('PERMISSIONS_SET_CONTEXT', 'admin')
+DEFAULT_MODEL_NAME = os.environ.get('DEFAULT_MODEL_NAME', 'gpt-3.5-turbo')
+BOT_NAME = os.environ.get('BOT_NAME', 'RIA-GPT')
 VERSION = "1.2.0"
 
 contexts = {}
-
 
 def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
     """Returns the number of tokens used by a list of messages."""
@@ -50,11 +51,13 @@ def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
         num_tokens = 0
         for message in messages:
             # every message follows <im_start>{role/name}\n{content}<im_end>\n
-            num_tokens += 4
-            for key, value in message.items():
-                num_tokens += len(encoding.encode(value))
-                if key == "name":  # if there's a name, the role is omitted
-                    num_tokens += -1  # role is always required and always 1 token
+            # Removed unnecessary token addition and added proper checking for content key
+            if "content" in message:
+                num_tokens += 4  # Base cost for each message
+                for key, value in message.items():
+                    num_tokens += len(encoding.encode(value))
+                    if key == "name":  # if there's a name, the role is omitted
+                        num_tokens += -1  # role is always required and always 1 token
         num_tokens += 2  # every reply is primed with <im_start>assistant
         return num_tokens
     else:
@@ -81,18 +84,17 @@ def send_reply(reply, message):
 
 def get_gpt_response(messages, model=DEFAULT_MODEL_NAME):
     try:
-        response = openai.ChatCompletion.create(
-            model=model,
+        response = client_openai.chat.completions.create(
             messages=messages,
+            model=model,
         )
-
-        return response.choices[0].message.content.strip()
+        return response.choices[0].message.content.strip()  # Updated to use dot notation for new OpenAI API response
     except Exception as e:
         logging.error(e)
         return "OpenAI API error. Please try again later."
 
+
 def print_help(msg):
-    # return multiline string with help message
     help_message = """# ChatGPT Assistant
 This is a chatbot assistant that uses OpenAI's ChatGPT API to generate responses to your messages.
 
@@ -115,15 +117,13 @@ You can use the following subcommands to control the bot:
 - `!new` - start a new conversation; no previous context (the bot will use context from the previous conversation by default which may affect the generated response)
 - `!contexts` - list all available contexts (e.g. `!cicada`, `!frankie`) and their values
 
-Example custom defined context: `!cicada` - add system context for Cicada; this may provide more accurate responses
-
 ### Model (default depends on server settings):
 - `!gpt3` - use GPT-3.5 Turbo (4K tokens, up to 2.5K for input)
 - `!gpt4` - use GPT-4 (8K tokens, up to 6K for input)
 
 ### Global settings:
 - `!set` - (not implemented yet) show current settings
-- `!set context <name> <value> - upsert a context like !cicada. Example: `!set context cicada Cicada is a business wallet`
+- `!set context <name> <value>` - upsert a context like !cicada. Example: `!set context cicada Cicada is a business wallet`
 - `!unset context <name>` - delete a context
 
 ### User settings (not implemented yet):
@@ -172,7 +172,7 @@ def with_previous_messages(client, msg, messages, subcommands, token_limit, appe
         ]
 
         # filter to topic by default
-        if ("stream" not in subcommands):
+        if "stream" not in subcommands:
             narrow.append({'operand': msg['subject'], 'operator': 'topic'})
 
         query = {
@@ -199,9 +199,6 @@ def with_previous_messages(client, msg, messages, subcommands, token_limit, appe
         # get subcommands (words starting with exclamation mark)
         subcommands = get_subcommands(content)
 
-        # don't remove in previous messages for now, as it breaks with some code blocks
-        # content = remove_subcommands(content, subcommands)
-
         if client.email == msg['sender_email']:
             role = "assistant"
         else:
@@ -213,8 +210,7 @@ def with_previous_messages(client, msg, messages, subcommands, token_limit, appe
 
         if tokens > token_limit:
             # remove message from index 1
-            new_messages = new_messages[:append_after_index] + \
-                new_messages[append_after_index+1:]
+            new_messages = new_messages[:append_after_index] + new_messages[append_after_index+1:]
             break
 
     return new_messages
@@ -331,9 +327,6 @@ def handle_message(event):
 
     model = DEFAULT_MODEL_NAME or 'gpt-3.5-turbo'
 
-    # available_models = ['gpt-3.5-turbo', 'gpt-3.5-turbo-0301', 'gpt4']
-    # TODO get default model from settings or check !settings
-
     if "gpt3" in subcommands:
         model = 'gpt-3.5-turbo'
     elif "gpt4" in subcommands:
@@ -367,12 +360,9 @@ def handle_message(event):
     if "unset" in subcommands:
         process_unset_subcommands(client, msg, messages, subcommands, content)
         return
-    # new messages items will be appended after this index
-    # as we add custom role: system messages here
-    # and then add history messages later too between system and latest user message
+
     append_after_index = 1
 
-    # iterate context_names and check if any of them is in subcommands
     for context_name in context_names:
         if context_name in subcommands:
             context_value = context_map[context_name]
@@ -391,7 +381,7 @@ def handle_message(event):
 def main():
     global contexts
     logging.info("Initiate DB...")
-    cur.execute("CREATE TABLE IF NOT EXISTS contexts(name PRIMARY KEY, value)")
+    cur.execute("CREATE TABLE IF NOT EXISTS contexts(name TEXT PRIMARY KEY, value TEXT)")  # Add types to columns
 
     refetch_contexts()
     logging.info("Contexts")
@@ -410,3 +400,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
