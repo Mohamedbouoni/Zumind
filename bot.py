@@ -203,7 +203,7 @@ def with_previous_messages(client, msg, messages, subcommands, token_limit, appe
         content = msg['content'].strip()
 
         # remove mentions of the bot
-        content = re.sub(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), "", content))
+        content = re.sub(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), "", content)
         content = content.strip()
 
         # get subcommands (words starting with exclamation mark)
@@ -329,7 +329,7 @@ def handle_message(event):
     logging.info("%s Prompt from %s with subcommands: %s is: %s", str(current_time), str(msg['sender_email']), ", ".join(subcommands), content)
 
     # first get rid of the command or mention trigger
-    content = re.sub("@\*\*{bot}\*\*".format(bot=BOT_NAME), "", content)
+    content = re.sub(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), "", content)
     content = re.sub("@{bot}".format(bot=BOT_NAME), "", content)
     content = content.strip()
     content = remove_subcommands(content, subcommands)
@@ -427,3 +427,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
