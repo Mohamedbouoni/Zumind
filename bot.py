@@ -39,8 +39,9 @@ BOT_NAME = os.environ.get('BOT_NAME', 'RIA-GPT')
 VERSION = "1.3.0"
 
 # Load whitelisted users from environment variable
-WHITELISTED_USERS = os.environ.get('WHITELISTED_USERS', '')
+WHITELISTED_USERS = os.environ.get('WHITELISTED_USERS', client.email)
 whitelisted_users_set = set(WHITELISTED_USERS.split(','))
+whitelisted_users_set.add(client.email)
 
 contexts = {}
 
@@ -74,18 +75,18 @@ def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
 
 
 def send_reply(reply, message):
-    if message['type'] == 'private':
+    if message['type'] == 'direct':
         # Check if it's a group PM by counting recipients
         recipient_emails = [recipient['email'] for recipient in message['display_recipient']]
         response = {
-            'type': 'private',
+            'type': 'direct',
             'to': recipient_emails,
             'content': reply,
         }
     else:
         response = {
             'type': 'channel',
-            'to': message['display_recipient'],  # Stream name in Zulip's terminology
+            'to': message['display_recipient'],  # Channel name in Zulip's terminology
             'subject': message['subject'],
             'content': reply,
         }
@@ -170,7 +171,7 @@ def with_previous_messages(client, msg, messages, subcommands, token_limit, appe
     if msg['type'] == 'private':
         query = {
             'anchor': msg['id'],
-            'num_before': 100,  # adjust this value as needed
+            'num_before': 24,  # adjust this value as needed
             'num_after': 0,
             'apply_markdown': False,
             'include_anchor': False,
@@ -187,7 +188,7 @@ def with_previous_messages(client, msg, messages, subcommands, token_limit, appe
 
         query = {
             'anchor': msg['id'],
-            'num_before': 100,  # adjust this value as needed
+            'num_before': 24,  # adjust this value as needed
             'num_after': 0,
             'apply_markdown': False,
             'include_anchor': False,
@@ -293,6 +294,11 @@ def handle_message(event):
     global contexts
 
     logging.debug("Handling event type: {type}".format(type=event['type']))
+
+    if event['type'] != 'message':
+        return
+
+    msg = event['message']
     logging.debug(f"Message sender: {msg['sender_email']}")
 
     if event['type'] != 'message':
@@ -304,14 +310,10 @@ def handle_message(event):
     # Check if the sender is whitelisted
     if not is_user_whitelisted(msg['sender_email']):
         logging.debug(f"User {msg['sender_email']} is not whitelisted.")
-        if 'not_allowed_count' not in msg:
-            msg['not_allowed_count'] = 0
-        msg['not_allowed_count'] += 1
-        if msg['not_allowed_count'] > 1:
+        if 'not_allowed_warning_sent' not in msg or not msg['not_allowed_warning_sent']:
             send_reply("You are not authorized to use this bot. Please contact an administrator.", msg)
-            return
-        send_reply("You are not authorized to use this bot.", msg)
-        return
+            msg['not_allowed_warning_sent'] = True
+        return  # Prevent adding this message to further context accumulation
 
     if msg['sender_email'] == client.email:
         logging.debug("Ignoring message sent by myself")
@@ -398,8 +400,8 @@ def handle_message(event):
             append_after_index += 1
 
     if not subcommands or "new" not in subcommands:
-        messages = with_previous_messages(
-            client, msg, messages, subcommands, token_limit, append_after_index)
+        if is_user_whitelisted(msg['sender_email']):
+            messages = with_previous_messages(client, msg, messages, subcommands, token_limit, append_after_index)
 
     response = get_gpt_response(messages, model=model)
     send_reply(response, msg)
@@ -427,4 +429,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
