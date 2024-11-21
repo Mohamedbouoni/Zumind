@@ -73,7 +73,6 @@ def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
         num_tokens = 0
         for message in messages:
             # every message follows <im_start>{role/name}\n{content}<im_end>\n
-            # Removed unnecessary token addition and added proper checking for content key
             if "content" in message:
                 num_tokens += 4  # Base cost for each message
                 for key, value in message.items():
@@ -86,23 +85,27 @@ def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
         raise NotImplementedError(f"""num_tokens_from_messages() is not presently implemented for model {model}.
   See https://github.com/openai/openai-python/blob/main/chatml.md for information on how messages are converted to tokens.""")
 
-
 def send_reply(reply, message):
-    if message['type'] == 'direct':
-        # Check if it's a group PM by counting recipients
+    if message['type'] == 'private':
+        # Extract recipient emails for private messages
         recipient_emails = [recipient['email'] for recipient in message['display_recipient']]
         response = {
             'type': 'direct',
             'to': recipient_emails,
             'content': reply,
         }
-    else:
+    elif message['type'] == 'channel':
+        # Use the stream name and topic for stream messages
         response = {
             'type': 'channel',
-            'to': message['display_recipient'],  # Channel name in Zulip's terminology
-            'topic': message['subject'],
+            'to': message['display_recipient'],  # Channel name as a string
+            'topic': message['subject'],  # Topic name
             'content': reply,
         }
+    else:
+        logging.error("Unknown message type: {type}".format(type=message['type']))
+        return
+
     try:
         result = client.send_message(response)
         if result.get('result') != 'success':
