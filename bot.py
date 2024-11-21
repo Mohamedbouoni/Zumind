@@ -34,7 +34,7 @@ client_openai = OpenAI(api_key=os.environ.get('OPENAI_API_KEY'))
 client = zulip.Client(config_file=".zuliprc")
 
 PERMISSIONS_SET_CONTEXT = os.environ.get('PERMISSIONS_SET_CONTEXT', 'admin')
-DEFAULT_MODEL_NAME = os.environ.get('DEFAULT_MODEL_NAME', 'gpt-3.5-turbo')
+DEFAULT_MODEL_NAME = os.environ.get('DEFAULT_MODEL_NAME', 'gpt-4o')
 BOT_NAME = os.environ.get('BOT_NAME', 'RIA-GPT')
 VERSION = "1.2.0"
 
@@ -120,6 +120,7 @@ You can use the following subcommands to control the bot:
 ### Model (default depends on server settings):
 - `!gpt3` - use GPT-3.5 Turbo (4K tokens, up to 2.5K for input)
 - `!gpt4` - use GPT-4 (8K tokens, up to 6K for input)
+- `!gpt4o` - use GPT-4o (16K tokens, up to 8K for input)
 
 ### Global settings:
 - `!set` - (not implemented yet) show current settings
@@ -321,6 +322,7 @@ def handle_message(event):
         'gpt-3.5-turbo-0301': 2500,
         # input limit for GPT-4 (context 8k, prompt 6k, response 2k)
         'gpt-4': 6000,
+        'gpt-4o': 8000,
         'gpt-4-0314': 6000,
         'gpt-4-0613': 6000,
     }
@@ -330,6 +332,9 @@ def handle_message(event):
     if "gpt3" in subcommands:
         model = 'gpt-3.5-turbo'
     elif "gpt4" in subcommands:
+        model = 'gpt-4'
+    elif "gpt4o" in subcommands:
+        model = 'gpt-4o'
         model = 'gpt-4'
 
     token_limit = model_tokens[model]
