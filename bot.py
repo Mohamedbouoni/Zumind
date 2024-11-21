@@ -49,6 +49,19 @@ def is_user_whitelisted(email):
     """Check if the user's email is whitelisted."""
     return email in whitelisted_users_set
 
+def add_to_whitelist(email):
+    """Add an email to the whitelist."""
+    whitelisted_users_set.add(email)
+    logging.info(f"Added {email} to the whitelist.")
+
+def remove_from_whitelist(email):
+    """Remove an email from the whitelist."""
+    if email in whitelisted_users_set:
+        whitelisted_users_set.remove(email)
+        logging.info(f"Removed {email} from the whitelist.")
+    else:
+        logging.warning(f"Email {email} not found in the whitelist.")
+
 def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
     """Returns the number of tokens used by a list of messages."""
     try:
@@ -87,10 +100,17 @@ def send_reply(reply, message):
         response = {
             'type': 'channel',
             'to': message['display_recipient'],  # Channel name in Zulip's terminology
-            'subject': message['subject'],
+            'topic': message['subject'],
             'content': reply,
         }
-    client.send_message(response)
+    try:
+        result = client.send_message(response)
+        if result.get('result') != 'success':
+            logging.error(f"Failed to send message: {result}")
+        else:
+            logging.debug(f"Message sent successfully: {result}")
+    except Exception as e:
+        logging.error(f"Error sending message: {e}")
 
 def get_gpt_response(messages, model=DEFAULT_MODEL_NAME):
     try:
@@ -197,6 +217,8 @@ def with_previous_messages(client, msg, messages, subcommands, token_limit, appe
 
     previous_messages = client.get_messages(query)['messages']
     previous_messages.reverse()
+    # Filter out unauthorized responses to avoid unnecessary context
+    previous_messages = [msg for msg in previous_messages if "You are not authorized to use this bot." not in msg['content']]
 
     new_messages = messages.copy()
 
@@ -291,6 +313,7 @@ def process_unset_subcommands(client, msg, messages, subcommands, content):
 
 
 def handle_message(event):
+    global contexts, whitelisted_users_set
     global contexts
 
     logging.debug("Handling event type: {type}".format(type=event['type']))
@@ -300,6 +323,7 @@ def handle_message(event):
 
     msg = event['message']
     logging.debug(f"Message sender: {msg['sender_email']}")
+    logging.debug(f"Message content: {msg['content']}")
 
     if event['type'] != 'message':
         return
@@ -313,6 +337,8 @@ def handle_message(event):
         if 'not_allowed_warning_sent' not in msg or not msg['not_allowed_warning_sent']:
             send_reply("You are not authorized to use this bot. Please contact an administrator.", msg)
             msg['not_allowed_warning_sent'] = True
+        else:
+            logging.debug(f"Rate limiting response to non-whitelisted user: {msg['sender_email']}")
         return  # Prevent adding this message to further context accumulation
 
     if msg['sender_email'] == client.email:
@@ -386,6 +412,22 @@ def handle_message(event):
         process_set_subcommands(client, msg, messages, subcommands, content)
         return
 
+    if "whitelist" in subcommands:
+        content_chunks = content.strip().split()
+        if len(content_chunks) < 3:
+            send_reply("Invalid whitelist command. Use '!whitelist add <email>' or '!whitelist remove <email>'", msg)
+            return
+        action, email = content_chunks[1], content_chunks[2]
+        if action == "add" and is_admin(client, msg):
+            add_to_whitelist(email)
+            send_reply(f"Added {email} to the whitelist.", msg)
+        elif action == "remove" and is_admin(client, msg):
+            remove_from_whitelist(email)
+            send_reply(f"Removed {email} from the whitelist.", msg)
+        else:
+            send_reply("Invalid command or insufficient permissions.", msg)
+        return
+
     if "unset" in subcommands:
         process_unset_subcommands(client, msg, messages, subcommands, content)
         return
@@ -424,6 +466,7 @@ def main():
         sys.exit(1)
 
     logging.info("Starting the GPT Zulip bot named: {bot}".format(bot=BOT_NAME))
+    logging.debug("Bot email: {email}".format(email=client.email))
     client.call_on_each_event(handle_message, event_types=['message'])
 
 
