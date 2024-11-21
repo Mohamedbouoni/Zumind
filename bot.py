@@ -90,15 +90,15 @@ def send_reply(reply, message):
         # Extract recipient emails for private messages
         recipient_emails = [recipient['email'] for recipient in message['display_recipient']]
         response = {
-            'type': 'direct',
+            'type': 'private',
             'to': recipient_emails,
             'content': reply,
         }
-    elif message['type'] == 'channel':
+    elif message['type'] == 'stream':
         # Use the stream name and topic for stream messages
         response = {
-            'type': 'channel',
-            'to': message['display_recipient'],  # Channel name as a string
+            'type': 'stream',
+            'to': message['display_recipient'],  # Stream name as a string
             'topic': message['subject'],  # Topic name
             'content': reply,
         }
@@ -125,7 +125,6 @@ def get_gpt_response(messages, model=DEFAULT_MODEL_NAME):
     except Exception as e:
         logging.error(e)
         return "OpenAI API error. Please try again later."
-
 
 def print_help(msg):
     help_message = """# ChatGPT Assistant
