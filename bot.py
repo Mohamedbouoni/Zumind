@@ -293,6 +293,7 @@ def handle_message(event):
     global contexts
 
     logging.debug("Handling event type: {type}".format(type=event['type']))
+    logging.debug(f"Message sender: {msg['sender_email']}")
 
     if event['type'] != 'message':
         return
@@ -303,6 +304,12 @@ def handle_message(event):
     # Check if the sender is whitelisted
     if not is_user_whitelisted(msg['sender_email']):
         logging.debug(f"User {msg['sender_email']} is not whitelisted.")
+        if 'not_allowed_count' not in msg:
+            msg['not_allowed_count'] = 0
+        msg['not_allowed_count'] += 1
+        if msg['not_allowed_count'] > 1:
+            send_reply("You are not authorized to use this bot. Please contact an administrator.", msg)
+            return
         send_reply("You are not authorized to use this bot.", msg)
         return
 
@@ -420,4 +427,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
