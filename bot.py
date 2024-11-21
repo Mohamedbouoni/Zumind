@@ -75,20 +75,21 @@ def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
 
 def send_reply(reply, message):
     if message['type'] == 'private':
+        # Check if it's a group PM by counting recipients
+        recipient_emails = [recipient['email'] for recipient in message['display_recipient']]
         response = {
             'type': 'private',
-            'to': message['sender_email'],
+            'to': recipient_emails,
             'content': reply,
         }
     else:
         response = {
-            'type': 'stream',
-            'to': message['display_recipient'],
+            'type': 'channel',
+            'to': message['display_recipient'],  # Stream name in Zulip's terminology
             'subject': message['subject'],
             'content': reply,
         }
     client.send_message(response)
-
 
 def get_gpt_response(messages, model=DEFAULT_MODEL_NAME):
     try:
