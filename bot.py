@@ -203,7 +203,7 @@ def with_previous_messages(client, msg, messages, subcommands, token_limit, appe
         content = msg['content'].strip()
 
         # remove mentions of the bot
-        content = re.sub("@\*\*{bot}\*\*".format(bot=BOT_NAME), "", content)
+        content = re.sub(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), "", content))
         content = content.strip()
 
         # get subcommands (words starting with exclamation mark)
@@ -317,7 +317,7 @@ def handle_message(event):
         logging.debug("Ignoring message sent by myself")
         return
 
-    if msg['type'] != 'private' and not re.search("@\*\*{bot}\*\*".format(bot=BOT_NAME), content) and not re.search("@{bot}".format(bot=BOT_NAME), content):
+    if msg['type'] != 'private' and not re.search(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), content) and not re.search(r"@{bot}".format(bot=BOT_NAME), content):
         logging.debug(
             "Ignoring message not mentioning the bot or sent in private")
         return
