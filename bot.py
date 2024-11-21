@@ -36,9 +36,17 @@ client = zulip.Client(config_file=".zuliprc")
 PERMISSIONS_SET_CONTEXT = os.environ.get('PERMISSIONS_SET_CONTEXT', 'admin')
 DEFAULT_MODEL_NAME = os.environ.get('DEFAULT_MODEL_NAME', 'gpt-4o')
 BOT_NAME = os.environ.get('BOT_NAME', 'RIA-GPT')
-VERSION = "1.2.0"
+VERSION = "1.3.0"
+
+# Load whitelisted users from environment variable
+WHITELISTED_USERS = os.environ.get('WHITELISTED_USERS', '')
+whitelisted_users_set = set(WHITELISTED_USERS.split(','))
 
 contexts = {}
+
+def is_user_whitelisted(email):
+    """Check if the user's email is whitelisted."""
+    return email in whitelisted_users_set
 
 def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
     """Returns the number of tokens used by a list of messages."""
@@ -290,6 +298,12 @@ def handle_message(event):
 
     msg = event['message']
     content = msg['content'].strip()
+
+    # Check if the sender is whitelisted
+    if not is_user_whitelisted(msg['sender_email']):
+        logging.debug(f"User {msg['sender_email']} is not whitelisted.")
+        send_reply("You are not authorized to use this bot.", msg)
+        return
 
     if msg['sender_email'] == client.email:
         logging.debug("Ignoring message sent by myself")
