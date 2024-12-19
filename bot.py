@@ -112,7 +112,7 @@ def remove_from_whitelist(email):
         logging.warning(f"Email {email} not found in the whitelist.")
 
 
-def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
+def num_tokens_from_messages(messages, model):
     """Returns the number of tokens used by a list of messages."""
     try:
         # Log the model being used for token calculation
@@ -324,7 +324,7 @@ def remove_subcommands(content, subcommands):
 
 
 def with_previous_messages(
-    client, msg, messages, subcommands, token_limit, append_after_index
+    client, msg, messages, subcommands, token_limit, append_after_index, model
 ):
     # Add the prompt to the new_messages as the first system message
     new_messages = [{"role": "system", "content": BOT_PROMPT}] + messages.copy()
@@ -386,7 +386,7 @@ def with_previous_messages(
         new_messages.insert(
             append_after_index, {"role": role, "content": content.strip()}
         )
-        tokens = num_tokens_from_messages(messages=new_messages)
+        tokens = num_tokens_from_messages(messages=new_messages, model)
 
         if tokens > token_limit:
             # Remove message from index 1
@@ -629,10 +629,10 @@ def handle_message(event):
     if not subcommands or "new" not in subcommands:
         if is_user_whitelisted(msg["sender_email"]):
             messages = with_previous_messages(
-                client, msg, messages, subcommands, token_limit, append_after_index
+                client, msg, messages, subcommands, token_limit, append_after_index, model
             )
 
-    response = get_gpt_response(messages, model=model)
+    response = get_gpt_response(messages, model)
     send_reply(response, msg)
 
 
