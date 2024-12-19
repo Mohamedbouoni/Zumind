@@ -5,9 +5,33 @@ import re
 from openai import OpenAI
 import zulip
 from dotenv import load_dotenv
+from logging.handlers import RotatingFileHandler
 import tiktoken
 import sqlite3
 import datetime
+
+
+# Set up rotating log file
+log_file = "zulip_chatgpt_bot.log"
+log_handler = RotatingFileHandler(
+    log_file, maxBytes=2 * 1024 * 1024, backupCount=3
+)  # Rotate at 2MB per log file, keep 3 backups
+
+# Set log format
+formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+log_handler.setFormatter(formatter)
+
+# Optional: Add console logging for real-time monitoring
+console_handler = logging.StreamHandler()
+console_handler.setFormatter(formatter)
+
+# Configure the root logger
+logging.basicConfig(
+    level=logging.DEBUG,
+    handlers=[log_handler, console_handler],  # Log to both file and console
+)
+
+logging.info("Logging setup complete.")
 
 # Load the .env file
 load_dotenv()
@@ -86,23 +110,58 @@ def remove_from_whitelist(email):
 def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
     """Returns the number of tokens used by a list of messages."""
     try:
+        # Log the model being used for token calculation
+        logging.info(f"Calculating tokens using model: {model}")
+
+        # Get the encoding for the model
         encoding = tiktoken.encoding_for_model(model)
     except KeyError:
+        # Fall back to the default encoding if the model is not recognized
+        logging.warning(f"Model '{model}' not recognized. Using fallback encoding.")
         encoding = tiktoken.get_encoding("cl100k_base")
-    # note: future models may deviate from this
+
+    # Initialize token count
+    num_tokens = 0
+
     if model.startswith("gpt-3") or model.startswith("gpt-4"):
-        num_tokens = 0
-        for message in messages:
-            # every message follows <im_start>{role/name}\n{content}<im_end>\n
+        # Log the number of messages being processed
+        logging.info(f"Number of messages being processed: {len(messages)}")
+
+        for i, message in enumerate(messages):
+            # Log each message's details
+            logging.debug(
+                f"Message {i + 1} [{message.get('role', 'unknown')}]: "
+                f"Content length: {len(message.get('content', ''))} characters"
+            )
+
             if "content" in message:
                 num_tokens += 4  # Base cost for each message
+                logging.debug(f"Base token cost (message {i + 1}): 4")
+
                 for key, value in message.items():
-                    num_tokens += len(encoding.encode(value))
+                    encoded_length = len(encoding.encode(value))
+                    num_tokens += encoded_length
+                    logging.debug(
+                        f"Token cost for key '{key}' in message {i + 1}: {encoded_length} tokens"
+                    )
                     if key == "name":  # if there's a name, the role is omitted
-                        num_tokens += -1  # role is always required and always 1 token
-        num_tokens += 2  # every reply is primed with <im_start>assistant
+                        num_tokens -= 1  # Adjust for role omission
+                        logging.debug(
+                            f"Adjusting token cost for 'name' in message {i + 1}: -1 token"
+                        )
+
+        # Add final reply priming cost
+        num_tokens += 2
+        logging.debug("Adding final priming cost for assistant reply: +2 tokens")
+
+        # Log the total token count
+        logging.info(f"Total token count: {num_tokens}")
         return num_tokens
     else:
+        # Log if the model is not supported
+        logging.error(
+            f"Token calculation not implemented for model: {model}. Raising exception."
+        )
         raise NotImplementedError(
             f"""num_tokens_from_messages() is not presently implemented for model {model}.
   See https://github.com/openai/openai-python/blob/main/chatml.md for information on how messages are converted to tokens."""
@@ -110,49 +169,88 @@ def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
 
 
 def send_reply(reply, message):
-    if message["type"] == "private":
-        # Extract recipient emails for private messages
-        recipient_emails = [
-            recipient["email"] for recipient in message["display_recipient"]
-        ]
-        response = {
-            "type": "private",
-            "to": recipient_emails,
-            "content": reply,
-        }
-    elif message["type"] == "stream":
-        # Use the stream name and topic for stream messages
-        response = {
-            "type": "stream",
-            "to": message["display_recipient"],  # Stream name as a string
-            "topic": message["subject"],  # Topic name
-            "content": reply,
-        }
-    else:
-        logging.error("Unknown message type: {type}".format(type=message["type"]))
-        return
-
     try:
-        result = client.send_message(response)
-        if result.get("result") != "success":
-            logging.error(f"Failed to send message: {result}")
+        # Log the type of message being sent
+        logging.info(f"Preparing to send a reply. Message type: {message['type']}")
+
+        # Determine the response structure based on message type
+        if message["type"] == "private":
+            recipient_emails = [
+                recipient["email"] for recipient in message["display_recipient"]
+            ]
+            response = {
+                "type": "private",
+                "to": recipient_emails,
+                "content": reply,
+            }
+            logging.info(f"Sending private message to: {recipient_emails}")
+        elif message["type"] == "stream":
+            response = {
+                "type": "stream",
+                "to": message["display_recipient"],  # Stream name as a string
+                "topic": message["subject"],  # Topic name
+                "content": reply,
+            }
+            logging.info(
+                f"Sending stream message to stream: '{message['display_recipient']}', topic: '{message['subject']}'"
+            )
         else:
-            logging.debug(f"Message sent successfully: {result}")
+            logging.error(f"Unknown message type: {message['type']}")
+            return
+
+        # Log the response content (truncate if necessary)
+        content_preview = reply[:100] + "..." if len(reply) > 100 else reply
+        logging.debug(f"Reply content (truncated if long): {content_preview}")
+
+        # Send the message
+        result = client.send_message(response)
+
+        # Log the result of the send operation
+        if result.get("result") != "success":
+            logging.error(f"Failed to send message. Response: {result}")
+        else:
+            logging.info(f"Message sent successfully. Response: {result}")
+
+    except KeyError as key_err:
+        logging.error(f"Missing key in message: {key_err}")
     except Exception as e:
-        logging.error(f"Error sending message: {e}")
+        logging.error("Error sending message:")
+        logging.exception(e)  # Includes the stack trace for debugging
 
 
 def get_gpt_response(messages, model=DEFAULT_MODEL_NAME):
     try:
+        # Log the model and the number of messages being sent
+        logging.info(f"Using GPT model: {model}")
+        logging.info(f"Number of messages in the prompt: {len(messages)}")
+
+        # Log the message contents (truncate for readability if needed)
+        for i, message in enumerate(messages):
+            content_preview = (
+                message["content"][:100] + "..."
+                if len(message["content"]) > 100
+                else message["content"]
+            )
+            logging.debug(f"Message {i + 1} [{message['role']}]: {content_preview}")
+
+        # Make the API call
         response = client_openai.chat.completions.create(
             messages=messages,
             model=model,
         )
-        return response.choices[
-            0
-        ].message.content.strip()  # Updated to use dot notation for new OpenAI API response
+
+        # Log response metadata
+        logging.info("GPT response received successfully.")
+        logging.debug(
+            f"Response content: {response.choices[0].message.content.strip()}"
+        )
+
+        return response.choices[0].message.content.strip()
+
     except Exception as e:
-        logging.error(e)
+        # Log detailed error information
+        logging.error("Error during GPT response generation:")
+        logging.exception(e)  # Includes stack trace
         return "OpenAI API error. Please try again later."
 
 
