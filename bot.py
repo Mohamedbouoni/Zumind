@@ -43,6 +43,8 @@ logging.info("Logging setup complete.")
 # Load the .env file
 load_dotenv()
 
+logging.info(f"Loaded DEFAULT_MODEL_NAME: {os.environ.get('DEFAULT_MODEL_NAME')}")
+
 if not os.path.exists("data"):
     os.makedirs("data")  # Fixed incorrect function name
 if os.path.isfile("zulip_openai.db"):
