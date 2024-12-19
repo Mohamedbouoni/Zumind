@@ -23,7 +23,11 @@ if os.path.isfile("zulip_openai.db"):
 
 # Use proper data folder for SQLite DB
 # Use zulip_openai.db if present otherwise use data/zulip_openai.db
-db_file = "data/zulip_openai.db" if os.path.exists("data/zulip_openai.db") else "zulip_openai.db"
+db_file = (
+    "data/zulip_openai.db"
+    if os.path.exists("data/zulip_openai.db")
+    else "zulip_openai.db"
+)
 conn = sqlite3.connect(db_file)
 cur = conn.cursor()
 
@@ -36,7 +40,20 @@ client = zulip.Client(config_file=".zuliprc")
 PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT", "admin")
 DEFAULT_MODEL_NAME = os.environ.get("DEFAULT_MODEL_NAME", "gpt-4o")
 BOT_NAME = os.environ.get("BOT_NAME", "RIA-GPT")
-VERSION = "1.3.0"
+VERSION = "1.4.0"
+
+# Load the prompt from the environment
+# Load BOT_PROMPT from the environment or use a default value
+BOT_PROMPT = os.environ.get(
+    "BOT_PROMPT",
+    "You are an assistant operating within the Zulip platform. Use formal British English. "
+    "All responses must be Markdown formatted and include an empty line before the content for readability. "
+    "RIADVICE is a BigBlueButton hosting provider. Tailor your responses to reflect RIADVICE's expertise in open-source solutions and technical topics. "
+    "Keep your answers as short and concise as possible, focusing on clarity and avoiding lengthy explanations that do not add value. "
+    "This helps to save database storage and maintain efficient communication.",
+)
+
+NUM_BEFORE = int(os.environ.get("NUM_BEFORE", 50))
 
 # Load whitelisted users from environment variable
 WHITELISTED_USERS = os.environ.get("WHITELISTED_USERS", client.email)
@@ -206,10 +223,16 @@ def remove_subcommands(content, subcommands):
 def with_previous_messages(
     client, msg, messages, subcommands, token_limit, append_after_index
 ):
+    # Add the prompt to the new_messages as the first system message
+    new_messages = [{"role": "system", "content": BOT_PROMPT}] + messages.copy()
+
+    # Load NUM_BEFORE from the environment
+    NUM_BEFORE = int(os.environ.get("NUM_BEFORE", 50))
+
     if msg["type"] == "private":
         query = {
             "anchor": msg["id"],
-            "num_before": 24,  # adjust this value as needed
+            "num_before": NUM_BEFORE,  # Use the configured number of messages
             "num_after": 0,
             "apply_markdown": False,
             "include_anchor": False,
@@ -226,7 +249,7 @@ def with_previous_messages(
 
         query = {
             "anchor": msg["id"],
-            "num_before": 24,  # adjust this value as needed
+            "num_before": NUM_BEFORE,  # Use the configured number of messages
             "num_after": 0,
             "apply_markdown": False,
             "include_anchor": False,
@@ -242,16 +265,14 @@ def with_previous_messages(
         if "You are not authorized to use this bot." not in msg["content"]
     ]
 
-    new_messages = messages.copy()
-
     for msg in previous_messages:
         content = msg["content"].strip()
 
-        # remove mentions of the bot
+        # Remove mentions of the bot
         content = re.sub(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), "", content)
         content = content.strip()
 
-        # get subcommands (words starting with exclamation mark)
+        # Get subcommands (words starting with exclamation mark)
         subcommands = get_subcommands(content)
 
         if client.email == msg["sender_email"]:
@@ -265,7 +286,7 @@ def with_previous_messages(
         tokens = num_tokens_from_messages(messages=new_messages)
 
         if tokens > token_limit:
-            # remove message from index 1
+            # Remove message from index 1
             new_messages = (
                 new_messages[:append_after_index]
                 + new_messages[append_after_index + 1 :]
