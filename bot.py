@@ -11,6 +11,13 @@ import sqlite3
 import datetime
 
 
+# Set up logging
+LOGLEVEL = os.environ.get("LOGLEVEL", "INFO").upper()
+
+# Configure logging
+logging.basicConfig(level=LOGLEVEL)
+logging.getLogger().setLevel(LOGLEVEL)  # Explicitly set the root logger's level
+
 # Set up rotating log file
 log_file = "zulip_chatgpt_bot.log"
 log_handler = RotatingFileHandler(
@@ -35,10 +42,6 @@ logging.info("Logging setup complete.")
 
 # Load the .env file
 load_dotenv()
-
-# Set up logging
-LOGLEVEL = os.environ.get("LOGLEVEL", "INFO").upper()
-logging.basicConfig(level=LOGLEVEL)
 
 if not os.path.exists("data"):
     os.makedirs("data")  # Fixed incorrect function name
