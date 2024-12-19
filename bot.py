@@ -18,12 +18,12 @@ logging.basicConfig(level=LOGLEVEL)
 
 if not os.path.exists("data"):
     os.makedirs("data")  # Fixed incorrect function name
-if os.path.isfile("data.db"):
-    os.rename("data.db", "data/data.db")
+if os.path.isfile("zulip_openai.db"):
+    os.rename("zulip_openai.db", "data/zulip_openai.db")
 
 # Use proper data folder for SQLite DB
-# Use data.db if present otherwise use data/data.db
-db_file = "data/data.db" if os.path.exists("data/data.db") else "data.db"
+# Use zulip_openai.db if present otherwise use data/zulip_openai.db
+db_file = "data/zulip_openai.db" if os.path.exists("data/zulip_openai.db") else "zulip_openai.db"
 conn = sqlite3.connect(db_file)
 cur = conn.cursor()
 
