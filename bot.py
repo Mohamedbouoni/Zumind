@@ -13,46 +13,49 @@ import datetime
 load_dotenv()
 
 # Set up logging
-LOGLEVEL = os.environ.get('LOGLEVEL', 'INFO').upper()
+LOGLEVEL = os.environ.get("LOGLEVEL", "INFO").upper()
 logging.basicConfig(level=LOGLEVEL)
 
-if not os.path.exists('data'):
-    os.makedirs('data')  # Fixed incorrect function name
-if os.path.isfile('data.db'):
-    os.rename('data.db', 'data/data.db')
+if not os.path.exists("data"):
+    os.makedirs("data")  # Fixed incorrect function name
+if os.path.isfile("data.db"):
+    os.rename("data.db", "data/data.db")
 
 # Use proper data folder for SQLite DB
 # Use data.db if present otherwise use data/data.db
-db_file = 'data/data.db' if os.path.exists('data/data.db') else 'data.db'
+db_file = "data/data.db" if os.path.exists("data/data.db") else "data.db"
 conn = sqlite3.connect(db_file)
 cur = conn.cursor()
 
 # Set up GPT-3 API key
-client_openai = OpenAI(api_key=os.environ.get('OPENAI_API_KEY'))
+client_openai = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
 # Set up Zulip client
 client = zulip.Client(config_file=".zuliprc")
 
-PERMISSIONS_SET_CONTEXT = os.environ.get('PERMISSIONS_SET_CONTEXT', 'admin')
-DEFAULT_MODEL_NAME = os.environ.get('DEFAULT_MODEL_NAME', 'gpt-4o')
-BOT_NAME = os.environ.get('BOT_NAME', 'RIA-GPT')
+PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT", "admin")
+DEFAULT_MODEL_NAME = os.environ.get("DEFAULT_MODEL_NAME", "gpt-4o")
+BOT_NAME = os.environ.get("BOT_NAME", "RIA-GPT")
 VERSION = "1.3.0"
 
 # Load whitelisted users from environment variable
-WHITELISTED_USERS = os.environ.get('WHITELISTED_USERS', client.email)
-whitelisted_users_set = set(WHITELISTED_USERS.split(','))
+WHITELISTED_USERS = os.environ.get("WHITELISTED_USERS", client.email)
+whitelisted_users_set = set(WHITELISTED_USERS.split(","))
 whitelisted_users_set.add(client.email)
 
 contexts = {}
+
 
 def is_user_whitelisted(email):
     """Check if the user's email is whitelisted."""
     return email in whitelisted_users_set
 
+
 def add_to_whitelist(email):
     """Add an email to the whitelist."""
     whitelisted_users_set.add(email)
     logging.info(f"Added {email} to the whitelist.")
+
 
 def remove_from_whitelist(email):
     """Remove an email from the whitelist."""
@@ -61,6 +64,7 @@ def remove_from_whitelist(email):
         logging.info(f"Removed {email} from the whitelist.")
     else:
         logging.warning(f"Email {email} not found in the whitelist.")
+
 
 def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
     """Returns the number of tokens used by a list of messages."""
@@ -82,38 +86,44 @@ def num_tokens_from_messages(messages, model="gpt-3.5-turbo"):
         num_tokens += 2  # every reply is primed with <im_start>assistant
         return num_tokens
     else:
-        raise NotImplementedError(f"""num_tokens_from_messages() is not presently implemented for model {model}.
-  See https://github.com/openai/openai-python/blob/main/chatml.md for information on how messages are converted to tokens.""")
+        raise NotImplementedError(
+            f"""num_tokens_from_messages() is not presently implemented for model {model}.
+  See https://github.com/openai/openai-python/blob/main/chatml.md for information on how messages are converted to tokens."""
+        )
+
 
 def send_reply(reply, message):
-    if message['type'] == 'private':
+    if message["type"] == "private":
         # Extract recipient emails for private messages
-        recipient_emails = [recipient['email'] for recipient in message['display_recipient']]
+        recipient_emails = [
+            recipient["email"] for recipient in message["display_recipient"]
+        ]
         response = {
-            'type': 'private',
-            'to': recipient_emails,
-            'content': reply,
+            "type": "private",
+            "to": recipient_emails,
+            "content": reply,
         }
-    elif message['type'] == 'stream':
+    elif message["type"] == "stream":
         # Use the stream name and topic for stream messages
         response = {
-            'type': 'stream',
-            'to': message['display_recipient'],  # Stream name as a string
-            'topic': message['subject'],  # Topic name
-            'content': reply,
+            "type": "stream",
+            "to": message["display_recipient"],  # Stream name as a string
+            "topic": message["subject"],  # Topic name
+            "content": reply,
         }
     else:
-        logging.error("Unknown message type: {type}".format(type=message['type']))
+        logging.error("Unknown message type: {type}".format(type=message["type"]))
         return
 
     try:
         result = client.send_message(response)
-        if result.get('result') != 'success':
+        if result.get("result") != "success":
             logging.error(f"Failed to send message: {result}")
         else:
             logging.debug(f"Message sent successfully: {result}")
     except Exception as e:
         logging.error(f"Error sending message: {e}")
+
 
 def get_gpt_response(messages, model=DEFAULT_MODEL_NAME):
     try:
@@ -121,10 +131,13 @@ def get_gpt_response(messages, model=DEFAULT_MODEL_NAME):
             messages=messages,
             model=model,
         )
-        return response.choices[0].message.content.strip()  # Updated to use dot notation for new OpenAI API response
+        return response.choices[
+            0
+        ].message.content.strip()  # Updated to use dot notation for new OpenAI API response
     except Exception as e:
         logging.error(e)
         return "OpenAI API error. Please try again later."
+
 
 def print_help(msg):
     help_message = """# ChatGPT Assistant
@@ -169,63 +182,70 @@ You can use the following subcommands to control the bot:
 - `@{bot} !new I have a question...` - start a new conversation using GPT-3.5 Turbo and no context (previous messages will be ignored)
 
 Bot version: {version}
-""".format(bot=BOT_NAME, version=VERSION)
+""".format(
+        bot=BOT_NAME, version=VERSION
+    )
     send_reply(help_message, msg)
 
 
 def get_subcommands(content):
     content_chunks = content.strip().split()
-    subcommands = [word.lower().replace("!", "")
-                   for word in content_chunks if word.startswith("!")]
+    subcommands = [
+        word.lower().replace("!", "") for word in content_chunks if word.startswith("!")
+    ]
     return subcommands
 
 
 def remove_subcommands(content, subcommands):
     for subcommand in subcommands:
-        content = re.sub(f"!{subcommand} ", "", content,
-                         flags=re.IGNORECASE).strip()
-        content = re.sub(f"!{subcommand}", "", content,
-                         flags=re.IGNORECASE).strip()
+        content = re.sub(f"!{subcommand} ", "", content, flags=re.IGNORECASE).strip()
+        content = re.sub(f"!{subcommand}", "", content, flags=re.IGNORECASE).strip()
     return content
 
 
-def with_previous_messages(client, msg, messages, subcommands, token_limit, append_after_index):
-    if msg['type'] == 'private':
+def with_previous_messages(
+    client, msg, messages, subcommands, token_limit, append_after_index
+):
+    if msg["type"] == "private":
         query = {
-            'anchor': msg['id'],
-            'num_before': 24,  # adjust this value as needed
-            'num_after': 0,
-            'apply_markdown': False,
-            'include_anchor': False,
-            'narrow': [{'operand': msg['sender_email'], 'operator': 'pm-with'}],
+            "anchor": msg["id"],
+            "num_before": 24,  # adjust this value as needed
+            "num_after": 0,
+            "apply_markdown": False,
+            "include_anchor": False,
+            "narrow": [{"operand": msg["sender_email"], "operator": "pm-with"}],
         }
     else:
         narrow = [
-            {'operand': msg['display_recipient'], 'operator': 'stream'},
+            {"operand": msg["display_recipient"], "operator": "stream"},
         ]
 
         # filter to topic by default
         if "stream" not in subcommands:
-            narrow.append({'operand': msg['subject'], 'operator': 'topic'})
+            narrow.append({"operand": msg["subject"], "operator": "topic"})
 
         query = {
-            'anchor': msg['id'],
-            'num_before': 24,  # adjust this value as needed
-            'num_after': 0,
-            'apply_markdown': False,
-            'include_anchor': False,
-            'narrow': narrow,
+            "anchor": msg["id"],
+            "num_before": 24,  # adjust this value as needed
+            "num_after": 0,
+            "apply_markdown": False,
+            "include_anchor": False,
+            "narrow": narrow,
         }
 
-    previous_messages = client.get_messages(query)['messages']
+    previous_messages = client.get_messages(query)["messages"]
     previous_messages.reverse()
     # Filter out unauthorized responses to avoid unnecessary context
-    previous_messages = [msg for msg in previous_messages if "You are not authorized to use this bot." not in msg['content']]
+    previous_messages = [
+        msg
+        for msg in previous_messages
+        if "You are not authorized to use this bot." not in msg["content"]
+    ]
 
     new_messages = messages.copy()
 
     for msg in previous_messages:
-        content = msg['content'].strip()
+        content = msg["content"].strip()
 
         # remove mentions of the bot
         content = re.sub(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), "", content)
@@ -234,37 +254,46 @@ def with_previous_messages(client, msg, messages, subcommands, token_limit, appe
         # get subcommands (words starting with exclamation mark)
         subcommands = get_subcommands(content)
 
-        if client.email == msg['sender_email']:
+        if client.email == msg["sender_email"]:
             role = "assistant"
         else:
             role = "user"
 
-        new_messages.insert(append_after_index, {
-                            "role": role, "content": content.strip()})
+        new_messages.insert(
+            append_after_index, {"role": role, "content": content.strip()}
+        )
         tokens = num_tokens_from_messages(messages=new_messages)
 
         if tokens > token_limit:
             # remove message from index 1
-            new_messages = new_messages[:append_after_index] + new_messages[append_after_index+1:]
+            new_messages = (
+                new_messages[:append_after_index]
+                + new_messages[append_after_index + 1 :]
+            )
             break
 
     return new_messages
 
 
 def is_admin(client, msg):
-    member = client.get_user_by_id(msg['sender_id'])
+    member = client.get_user_by_id(msg["sender_id"])
     return member.get("user", {}).get("is_admin")
 
 
 def upsert_context(context_name, context_value):
     context_exists = cur.execute(
-        "SELECT * FROM contexts WHERE name = ?", (context_name,)).fetchone()
+        "SELECT * FROM contexts WHERE name = ?", (context_name,)
+    ).fetchone()
     if context_exists:
-        cur.execute("UPDATE contexts SET value = ? WHERE name = ?",
-                    (context_value, context_name))
+        cur.execute(
+            "UPDATE contexts SET value = ? WHERE name = ?",
+            (context_value, context_name),
+        )
     else:
-        cur.execute("INSERT INTO contexts (name, value) VALUES (?, ?)",
-                    (context_name, context_value))
+        cur.execute(
+            "INSERT INTO contexts (name, value) VALUES (?, ?)",
+            (context_name, context_value),
+        )
     conn.commit()
     refetch_contexts()
 
@@ -290,8 +319,20 @@ def process_set_subcommands(client, msg, messages, subcommands, content):
 
         context_name = content_chunks[1].lower()
 
-        disabled_contexts = ["topic", "stream", "new", "help",
-                             "contexts", "gpt3", "gpt4", "set", "unset", "me", "admin", "stats"]
+        disabled_contexts = [
+            "topic",
+            "stream",
+            "new",
+            "help",
+            "contexts",
+            "gpt3",
+            "gpt4",
+            "set",
+            "unset",
+            "me",
+            "admin",
+            "stats",
+        ]
         if context_name in disabled_contexts:
             send_reply(f"Sorry, you can't set context for {context_name}", msg)
             return
@@ -318,45 +359,59 @@ def handle_message(event):
     global contexts, whitelisted_users_set
     global contexts
 
-    logging.debug("Handling event type: {type}".format(type=event['type']))
+    logging.debug("Handling event type: {type}".format(type=event["type"]))
 
-    if event['type'] != 'message':
+    if event["type"] != "message":
         return
 
-    msg = event['message']
+    msg = event["message"]
     logging.debug(f"Message sender: {msg['sender_email']}")
     logging.debug(f"Message content: {msg['content']}")
 
-    if event['type'] != 'message':
+    if event["type"] != "message":
         return
 
-    msg = event['message']
-    content = msg['content'].strip()
+    msg = event["message"]
+    content = msg["content"].strip()
 
     # Check if the sender is whitelisted
-    if not is_user_whitelisted(msg['sender_email']):
+    if not is_user_whitelisted(msg["sender_email"]):
         logging.debug(f"User {msg['sender_email']} is not whitelisted.")
-        if 'not_allowed_warning_sent' not in msg or not msg['not_allowed_warning_sent']:
-            send_reply("You are not authorized to use this bot. Please contact an administrator.", msg)
-            msg['not_allowed_warning_sent'] = True
+        if "not_allowed_warning_sent" not in msg or not msg["not_allowed_warning_sent"]:
+            send_reply(
+                "You are not authorized to use this bot. Please contact an administrator.",
+                msg,
+            )
+            msg["not_allowed_warning_sent"] = True
         else:
-            logging.debug(f"Rate limiting response to non-whitelisted user: {msg['sender_email']}")
+            logging.debug(
+                f"Rate limiting response to non-whitelisted user: {msg['sender_email']}"
+            )
         return  # Prevent adding this message to further context accumulation
 
-    if msg['sender_email'] == client.email:
+    if msg["sender_email"] == client.email:
         logging.debug("Ignoring message sent by myself")
         return
 
-    if msg['type'] != 'private' and not re.search(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), content) and not re.search(r"@{bot}".format(bot=BOT_NAME), content):
-        logging.debug(
-            "Ignoring message not mentioning the bot or sent in private")
+    if (
+        msg["type"] != "private"
+        and not re.search(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), content)
+        and not re.search(r"@{bot}".format(bot=BOT_NAME), content)
+    ):
+        logging.debug("Ignoring message not mentioning the bot or sent in private")
         return
 
     # get subcommands (words starting with exclamation mark)
     subcommands = get_subcommands(content)
 
     current_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    logging.info("%s Prompt from %s with subcommands: %s is: %s", str(current_time), str(msg['sender_email']), ", ".join(subcommands), content)
+    logging.info(
+        "%s Prompt from %s with subcommands: %s is: %s",
+        str(current_time),
+        str(msg["sender_email"]),
+        ", ".join(subcommands),
+        content,
+    )
 
     # first get rid of the command or mention trigger
     content = re.sub(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), "", content)
@@ -370,29 +425,29 @@ def handle_message(event):
 
     model_tokens = {
         # input limit for GPT-3.5 Turbo (context 4k, prompt 2.5k, response 1.5k)
-        'gpt-3.5-turbo': 2500,
-        'gpt-3.5-turbo-0301': 2500,
+        "gpt-3.5-turbo": 2500,
+        "gpt-3.5-turbo-0301": 2500,
         # input limit for GPT-4 (context 8k, prompt 6k, response 2k)
-        'gpt-4': 6000,
-        'gpt-4o': 8000,
-        'gpt-4-0314': 6000,
-        'gpt-4-0613': 6000,
+        "gpt-4": 6000,
+        "gpt-4o": 8000,
+        "gpt-4-0314": 6000,
+        "gpt-4-0613": 6000,
     }
 
-    model = DEFAULT_MODEL_NAME or 'gpt-3.5-turbo'
+    model = DEFAULT_MODEL_NAME or "gpt-3.5-turbo"
 
     if "gpt3" in subcommands:
-        model = 'gpt-3.5-turbo'
+        model = "gpt-3.5-turbo"
     elif "gpt4" in subcommands:
-        model = 'gpt-4'
+        model = "gpt-4"
     elif "gpt4o" in subcommands:
-        model = 'gpt-4o'
-        model = 'gpt-4'
+        model = "gpt-4o"
+        model = "gpt-4"
 
     token_limit = model_tokens[model]
 
     messages = [
-        {"role": "system", "content": os.environ['BOT_ROLE']},
+        {"role": "system", "content": os.environ["BOT_ROLE"]},
         {"role": "user", "content": f"{content}"},
     ]
 
@@ -417,7 +472,10 @@ def handle_message(event):
     if "whitelist" in subcommands:
         content_chunks = content.strip().split()
         if len(content_chunks) < 3:
-            send_reply("Invalid whitelist command. Use '!whitelist add <email>' or '!whitelist remove <email>'", msg)
+            send_reply(
+                "Invalid whitelist command. Use '!whitelist add <email>' or '!whitelist remove <email>'",
+                msg,
+            )
             return
         action, email = content_chunks[1], content_chunks[2]
         if action == "add" and is_admin(client, msg):
@@ -439,13 +497,16 @@ def handle_message(event):
     for context_name in context_names:
         if context_name in subcommands:
             context_value = context_map[context_name]
-            messages.insert(append_after_index, {
-                            "role": "system", "content": f"{context_value}"})
+            messages.insert(
+                append_after_index, {"role": "system", "content": f"{context_value}"}
+            )
             append_after_index += 1
 
     if not subcommands or "new" not in subcommands:
-        if is_user_whitelisted(msg['sender_email']):
-            messages = with_previous_messages(client, msg, messages, subcommands, token_limit, append_after_index)
+        if is_user_whitelisted(msg["sender_email"]):
+            messages = with_previous_messages(
+                client, msg, messages, subcommands, token_limit, append_after_index
+            )
 
     response = get_gpt_response(messages, model=model)
     send_reply(response, msg)
@@ -454,7 +515,9 @@ def handle_message(event):
 def main():
     global contexts
     logging.info("Initiate DB...")
-    cur.execute("CREATE TABLE IF NOT EXISTS contexts(name TEXT PRIMARY KEY, value TEXT)")  # Add types to columns
+    cur.execute(
+        "CREATE TABLE IF NOT EXISTS contexts(name TEXT PRIMARY KEY, value TEXT)"
+    )  # Add types to columns
 
     refetch_contexts()
     logging.info("Contexts")
@@ -463,13 +526,13 @@ def main():
     result = client.get_profile()
     logging.debug(result)
 
-    if (result.get('code') == 'UNAUTHORIZED'):
+    if result.get("code") == "UNAUTHORIZED":
         logging.error("Invalid API key")
         sys.exit(1)
 
     logging.info("Starting the GPT Zulip bot named: {bot}".format(bot=BOT_NAME))
     logging.debug("Bot email: {email}".format(email=client.email))
-    client.call_on_each_event(handle_message, event_types=['message'])
+    client.call_on_each_event(handle_message, event_types=["message"])
 
 
 if __name__ == "__main__":
