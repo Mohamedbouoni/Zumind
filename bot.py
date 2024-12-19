@@ -386,7 +386,7 @@ def with_previous_messages(
         new_messages.insert(
             append_after_index, {"role": role, "content": content.strip()}
         )
-        tokens = num_tokens_from_messages(messages=new_messages, model)
+        tokens = num_tokens_from_messages(messages=new_messages, model=model)
 
         if tokens > token_limit:
             # Remove message from index 1
