@@ -5,60 +5,25 @@ import re
 from openai import OpenAI
 import zulip
 from dotenv import load_dotenv
+from logging_utils import setup_logging
+from db_utils import setup_db
 from logging.handlers import RotatingFileHandler
 import tiktoken
 import sqlite3
 import datetime
 
-
-# Set up logging
-LOGLEVEL = os.environ.get("LOGLEVEL", "INFO").upper()
-
-# Configure logging
-logging.basicConfig(level=LOGLEVEL)
-logging.getLogger().setLevel(LOGLEVEL)  # Explicitly set the root logger's level
-
-# Set up rotating log file
-log_file = "zulip_chatgpt_bot.log"
-log_handler = RotatingFileHandler(
-    log_file, maxBytes=2 * 1024 * 1024, backupCount=3
-)  # Rotate at 2MB per log file, keep 3 backups
-
-# Set log format
-formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-log_handler.setFormatter(formatter)
-
-# Optional: Add console logging for real-time monitoring
-console_handler = logging.StreamHandler()
-console_handler.setFormatter(formatter)
-
-# Configure the root logger
-logging.basicConfig(
-    level=logging.DEBUG,
-    handlers=[log_handler, console_handler],  # Log to both file and console
-)
-
+# --- 1. ENV, Folders, Logging ---
+setup_logging(log_file="zulip_chatgpt_bot.log", env_var="LOGLEVEL", default_level="DEBUG")
 logging.info("Logging setup complete.")
 
 # Load the .env file
 load_dotenv()
-
 logging.info(f"Loaded DEFAULT_MODEL_NAME: {os.environ.get('DEFAULT_MODEL_NAME')}")
-
-if not os.path.exists("data"):
-    os.makedirs("data")  # Fixed incorrect function name
-if os.path.isfile("zulip_openai.db"):
-    os.rename("zulip_openai.db", "data/zulip_openai.db")
 
 # Use proper data folder for SQLite DB
 # Use zulip_openai.db if present otherwise use data/zulip_openai.db
-db_file = (
-    "data/zulip_openai.db"
-    if os.path.exists("data/zulip_openai.db")
-    else "zulip_openai.db"
-)
-conn = sqlite3.connect(db_file)
-cur = conn.cursor()
+# --- 2. Data/DB folder setup ---
+db_file, sqlite_url, conn, cur = setup_db(db_name="zulip_openai.db")
 
 # Set up GPT-3 API key
 client_openai = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))

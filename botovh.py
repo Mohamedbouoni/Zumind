@@ -392,15 +392,6 @@ def main():
     cur.execute(
         "CREATE TABLE IF NOT EXISTS contexts(name TEXT PRIMARY KEY, value TEXT)"
     )
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS chat_history (
-        session_id TEXT,
-        message_index INTEGER,
-        role TEXT,
-        content TEXT,
-        PRIMARY KEY (session_id, message_index)
-    )
-    """)
 
     refetch_contexts()
     logging.info("Contexts loaded")
