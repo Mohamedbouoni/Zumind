@@ -4,7 +4,7 @@ import logging
 import re
 import zulip
 from dotenv import load_dotenv
-from logging.handlers import RotatingFileHandler
+from logging_utils import setup_logging
 import sqlite3
 import datetime
 
@@ -20,22 +20,9 @@ from langchain.chains import RetrievalQA
 
 # --- 1. ENV, Folders, Logging ---
 load_dotenv()
-LOGLEVEL = os.environ.get("LOGLEVEL", "INFO").upper()
-log_file = "zulip_ovhai_bot.log"
 
-# Set up rotating log file
-log_handler = RotatingFileHandler(
-    log_file, maxBytes=2 * 1024 * 1024, backupCount=3
-)
-formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-log_handler.setFormatter(formatter)
-console_handler = logging.StreamHandler(sys.stdout)
-console_handler.setFormatter(formatter)
+setup_logging(log_file="zulip_ovhai_bot.log", env_var="LOGLEVEL", default_level="DEBUG")
 
-logging.basicConfig(
-    level=getattr(logging, LOGLEVEL, logging.INFO),
-    handlers=[log_handler, console_handler]
-)
 logging.info("Logging setup complete.")
 
 # --- 2. Data/DB folder setup ---
