@@ -1,5 +1,8 @@
 .vscode/
 env/
+data/
+*.log
+.venv
 .env
 .zuliprc
 data.db
