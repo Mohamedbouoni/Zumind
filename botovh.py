@@ -5,6 +5,7 @@ import re
 import zulip
 from dotenv import load_dotenv
 from logging_utils import setup_logging
+from db_utils import setup_db
 import sqlite3
 import datetime
 
@@ -26,14 +27,7 @@ setup_logging(log_file="zulip_ovhai_bot.log", env_var="LOGLEVEL", default_level=
 logging.info("Logging setup complete.")
 
 # --- 2. Data/DB folder setup ---
-if not os.path.exists("data"):
-    os.makedirs("data")
-if os.path.isfile("zulip_ovhai.db"):
-    os.rename("zulip_ovhai.db", "data/zulip_ovhai.db")
-db_file = "data/zulip_ovhai.db"
-sqlite_url = f"sqlite:///{db_file}"
-conn = sqlite3.connect(db_file)
-cur = conn.cursor()
+db_file, sqlite_url, conn, cur = setup_db()
 
 # --- 3. Zulip Client ---
 client = zulip.Client(config_file=".zuliprc")
