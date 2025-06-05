@@ -256,8 +256,12 @@ def process_unset_subcommands(client, msg, subcommands, content):
 def get_session_id(msg):
     # Per-user for PMs, per stream+topic for public
     if msg["type"] == "private":
-        return msg["sender_email"]
-    return f"{msg['display_recipient']}:{msg.get('subject', '')}"
+        session_id = msg["sender_email"]
+    else:
+        session_id = f"{msg['display_recipient']}:{msg.get('subject', '')}"
+
+    logging.info(f"[SESSION] Generated session_id: {session_id!r} from msg: {msg}")
+    return session_id
 
 def handle_message(event):
     logging.info(f"Handling event type: {event['type']}")
