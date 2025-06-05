@@ -264,23 +264,25 @@ def get_session_id(msg):
     return session_id
 
 def handle_message(event):
+    logging.debug(f"Received event from Zulip: {event}")
     logging.info(f"Handling event type: {event['type']}")
     global contexts, whitelisted_users_set
     if event["type"] != "message":
+        logging.debug(f"Ignoring event of type: {event["type"]}")
         return
 
     msg = event["message"]
     content = msg["content"].strip()
     logging.info(f"Raw incoming message: {content!r}")
 
+    if msg["sender_email"] == client.email or msg["sender_email"] == "notification-bot@zulip.com":
+        return
+
     if not is_user_whitelisted(msg["sender_email"]):
         send_reply(
             "You are not authorized to use this bot. Please contact an administrator.",
             msg,
         )
-        return
-
-    if msg["sender_email"] == client.email:
         return
 
     if (
@@ -403,7 +405,7 @@ def main():
         sys.exit(1)
     logging.info("Starting the OVH AI Zulip bot named: {bot}".format(bot=BOT_NAME))
     logging.debug("Bot email: {email}".format(email=client.email))
-    client.call_on_each_event(handle_message, event_types=["message"])
+    client.call_on_each_event(handle_message)
 
 if __name__ == "__main__":
     main()
