@@ -391,9 +391,6 @@ def handle_message(event):
 def main():
     global contexts
     logging.info("Initiate DB...")
-    cur.execute(
-        "CREATE TABLE IF NOT EXISTS contexts(name TEXT PRIMARY KEY, value TEXT)"
-    )
 
     refetch_contexts()
     logging.info("Contexts loaded")

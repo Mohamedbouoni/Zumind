@@ -23,4 +23,8 @@ def setup_db(db_name="zulip_ovhai.db", data_folder="data"):
     conn = sqlite3.connect(db_file)
     cur = conn.cursor()
 
+    cur.execute(
+        "CREATE TABLE IF NOT EXISTS contexts(name TEXT PRIMARY KEY, value TEXT)"
+    )
+
     return db_file, sqlite_url, conn, cur
