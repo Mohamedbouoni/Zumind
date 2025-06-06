@@ -4,8 +4,8 @@ import logging
 import re
 import zulip
 from dotenv import load_dotenv
-from logging_utils import setup_logging
-from db_utils import setup_db
+from utils.logging import setup_logging
+from utils.db import setup_db
 import sqlite3
 import datetime
 
