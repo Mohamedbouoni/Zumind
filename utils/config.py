@@ -1,6 +1,7 @@
 import os
 import sys
 import logging
+import zulip
 
 def load_config(client):
     PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT", "admin")

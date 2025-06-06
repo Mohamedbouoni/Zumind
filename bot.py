@@ -4,9 +4,10 @@ import logging
 import re
 import zulip
 from dotenv import load_dotenv
-from utils.logging import setup_logging
+from utils.logging import BotLogger
+from utils.db import BotDB
+from utils.ai import BotAI
 from utils.config import load_config
-from utils.db import *
 
 # LangChain & OVHcloud AI
 from langchain_mistralai import ChatMistralAI
@@ -21,12 +22,17 @@ from langchain.chains import RetrievalQA
 # --- 1. ENV, Folders, Logging ---
 load_dotenv()
 
-setup_logging(log_file="zulip_ovhai_bot.log", env_var="LOGLEVEL", default_level="DEBUG")
+bot_logger = BotLogger(
+    log_file="zulip_ovhai_bot.log",
+    env_var="LOGLEVEL",
+    default_level="DEBUG"
+)
 
 logging.info("Logging setup complete.")
 
 # --- 2. Data/DB folder setup ---
-db_file, sqlite_url, conn, cur = setup_db()
+# Initialize the database (do this once)
+db = BotDB()
 
 # --- 3. Zulip Client ---
 client = zulip.Client(config_file=".zuliprc")
@@ -35,49 +41,13 @@ whitelisted_users_set, PERMISSIONS_SET_CONTEXT, BOT_NAME, MODEL_NAME, VERSION, A
 
 contexts = {}
 
-llm = ChatMistralAI(
-    model=MODEL_NAME,
+bot_ai = BotAI(
+    db=db,
+    model_name=MODEL_NAME,
     api_key=API_KEY,
-    endpoint=MODEL_URL,
-    max_tokens=4096,
+    model_url=MODEL_URL,
+    bot_prompt=BOT_PROMPT,
 )
-
-prompt = ChatPromptTemplate.from_messages([
-    ("system", BOT_PROMPT + " The conversation history is {history}."),
-    ("human", "{input}"),
-])
-
-# --- Conversation memory dict (per session_id) ---
-session_histories = {}
-def get_message_history(session_id: str):
-    return SQLChatMessageHistory(
-        session_id=session_id,
-        connection_string=sqlite_url
-    )
-
-conversation_chain = prompt | llm
-chatbot = RunnableWithMessageHistory(
-    conversation_chain,
-    get_message_history,
-    input_messages_key="input",
-    history_messages_key="history"
-)
-
-# --- 5. Optional RAG Setup ---
-ENABLE_RAG = bool(int(os.environ.get("ENABLE_RAG", "0")))
-if ENABLE_RAG:
-    EMBEDDINGS_ENDPOINT = os.environ.get("OVH_EMBEDDINGS_ENDPOINT")
-    embedding_model = OVHCloudEmbeddings(
-        endpoint=EMBEDDINGS_ENDPOINT,
-        api_key=API_KEY
-    )
-    vector_store = Chroma(persist_directory="db", embedding_function=embedding_model)
-    retriever = vector_store.as_retriever()
-    rag_chain = RetrievalQA.from_chain_type(
-        llm=llm,
-        chain_type="stuff",
-        retriever=retriever
-    )
 
 def is_user_whitelisted(email):
     return email in whitelisted_users_set
@@ -190,7 +160,7 @@ def process_set_subcommands(client, msg, subcommands, content):
             return
 
         context_value = " ".join(content_chunks[2:])
-        upsert_context(context_name, context_value, conn, cur)
+        db.upsert_context(context_name, context_value)
         send_reply(f"I have set !{context_name} to: {context_value}", msg)
 
 def process_unset_subcommands(client, msg, subcommands, content):
@@ -201,7 +171,7 @@ def process_unset_subcommands(client, msg, subcommands, content):
             send_reply("Sorry, only admins can un/set contexts", msg)
             return
         context_name = content_chunks[1].lower()
-        delete_context(context_name, conn, cur)
+        db.delete_context(context_name)
         send_reply(f"I have unset !{context_name}", msg)
 
 def get_session_id(msg):
@@ -306,18 +276,18 @@ def handle_message(event):
 
     # --- Conversation/Session Memory & RAG Handling ---
     session_id = get_session_id(msg)
-    memory = get_message_history(session_id)
+    memory = bot_ai.get_message_history(session_id)
     logging.debug(f"Session {session_id} current memory: {memory.messages}")
 
     try:
-        if ENABLE_RAG or ("rag" in subcommands):
+        if bot_ai.enable_rag or ("rag" in subcommands):
             logging.debug(f"RAG query: {content}")
-            rag_result = rag_chain.invoke({"query": content})
+            rag_result = bot_ai.enable_rag.invoke({"query": content})
             response = rag_result["result"]
             logging.debug(f"RAG raw result: {rag_result!r}")
         else:
             logging.debug(f"LangChain input (content): {content!r}")
-            result = chatbot.invoke({"input": content}, config={"configurable": {"session_id": session_id}})
+            result = bot_ai.chatbot.invoke({"input": content}, config={"configurable": {"session_id": session_id}})
             response = result.content
             logging.debug(f"LangChain result raw object: {result!r}")
 
@@ -343,7 +313,7 @@ def main():
     global contexts
     logging.info("Initiate DB...")
 
-    refetch_contexts(cur)
+    db.refetch_contexts()
     logging.info("Contexts loaded")
     logging.info(contexts)
     result = client.get_profile()
