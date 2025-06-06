@@ -5,9 +5,8 @@ import re
 import zulip
 from dotenv import load_dotenv
 from utils.logging import setup_logging
-from utils.db import setup_db
-import sqlite3
-import datetime
+from utils.config import load_config
+from utils.db import *
 
 # LangChain & OVHcloud AI
 from langchain_mistralai import ChatMistralAI
@@ -32,31 +31,9 @@ db_file, sqlite_url, conn, cur = setup_db()
 # --- 3. Zulip Client ---
 client = zulip.Client(config_file=".zuliprc")
 
-PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT", "admin")
-BOT_NAME = os.environ.get("BOT_NAME", "RIA-GPT")
-VERSION = "2.0.0"
-
-# Whitelist logic
-WHITELISTED_USERS = os.environ.get("WHITELISTED_USERS", client.email)
-whitelisted_users_set = set(WHITELISTED_USERS.split(","))
-whitelisted_users_set.add(client.email)
+whitelisted_users_set, PERMISSIONS_SET_CONTEXT, BOT_NAME, MODEL_NAME, VERSION, API_KEY, MODEL_URL, BOT_PROMPT = load_config(client)
 
 contexts = {}
-
-# --- 4. LLM & LangChain Setup (OVHcloud only) ---
-MODEL_NAME = os.environ.get("OVH_AI_ENDPOINTS_MODEL_NAME")
-API_KEY = os.environ.get("OVH_AI_ENDPOINTS_ACCESS_TOKEN")
-MODEL_URL = os.environ.get("OVH_AI_ENDPOINTS_MODEL_URL")
-BOT_PROMPT = os.environ.get(
-    "BOT_PROMPT",
-    "You are an assistant operating within the Zulip platform. Use formal British English. "
-    "All responses must be Markdown formatted and include an empty line before the content for readability. "
-    "When including code examples, ensure they are properly formatted for Markdown and compatible with Zulip, "
-    "using triple backticks (```), the appropriate language identifier (e.g., php, python), and no leading whitespace to avoid rendering issues. "
-    "RIADVICE is a BigBlueButton hosting provider. Tailor your responses to reflect RIADVICE's expertise in open-source solutions and technical topics. "
-    "Keep your answers as short and concise as possible, focusing on clarity and avoiding lengthy explanations that do not add value. "
-    "This helps save database storage and maintain efficient communication.",
-)
 
 llm = ChatMistralAI(
     model=MODEL_NAME,
@@ -196,32 +173,6 @@ def is_admin(client, msg):
     member = client.get_user_by_id(msg["sender_id"])
     return member.get("user", {}).get("is_admin")
 
-def upsert_context(context_name, context_value):
-    context_exists = cur.execute(
-        "SELECT * FROM contexts WHERE name = ?", (context_name,)
-    ).fetchone()
-    if context_exists:
-        cur.execute(
-            "UPDATE contexts SET value = ? WHERE name = ?",
-            (context_value, context_name),
-        )
-    else:
-        cur.execute(
-            "INSERT INTO contexts (name, value) VALUES (?, ?)",
-            (context_name, context_value),
-        )
-    conn.commit()
-    refetch_contexts()
-
-def delete_context(context_name):
-    cur.execute("DELETE FROM contexts WHERE name = ?", (context_name,))
-    conn.commit()
-    refetch_contexts()
-
-def refetch_contexts():
-    global contexts
-    contexts = cur.execute("SELECT * FROM contexts").fetchall()
-
 def process_set_subcommands(client, msg, subcommands, content):
     content_chunks = content.strip().split()
     command = content_chunks[0].lower()
@@ -239,7 +190,7 @@ def process_set_subcommands(client, msg, subcommands, content):
             return
 
         context_value = " ".join(content_chunks[2:])
-        upsert_context(context_name, context_value)
+        upsert_context(context_name, context_value, conn, cur)
         send_reply(f"I have set !{context_name} to: {context_value}", msg)
 
 def process_unset_subcommands(client, msg, subcommands, content):
@@ -250,7 +201,7 @@ def process_unset_subcommands(client, msg, subcommands, content):
             send_reply("Sorry, only admins can un/set contexts", msg)
             return
         context_name = content_chunks[1].lower()
-        delete_context(context_name)
+        delete_context(context_name, conn, cur)
         send_reply(f"I have unset !{context_name}", msg)
 
 def get_session_id(msg):
@@ -392,7 +343,7 @@ def main():
     global contexts
     logging.info("Initiate DB...")
 
-    refetch_contexts()
+    refetch_contexts(cur)
     logging.info("Contexts loaded")
     logging.info(contexts)
     result = client.get_profile()
