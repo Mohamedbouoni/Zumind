@@ -11,10 +11,12 @@ import os
 import logging
 from typing import Set, Any
 
+
 class BotConfig:
     """
     Loads and stores bot configuration from environment variables and Zulip client.
     """
+
     def __init__(self, client: Any):
         self.logger = logging.getLogger("config.BotConfig")
         self.logger.info("Loading bot configuration from environment variables and Zulip client.")

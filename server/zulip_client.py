@@ -11,6 +11,7 @@ import zulip
 import logging
 from typing import Any, Dict
 
+
 class ZulipBotClient:
     """
     Encapsulates all Zulip API interactions for this bot instance.
@@ -32,16 +33,16 @@ class ZulipBotClient:
             if msg_type == "private":
                 recipient_emails = [r["email"] for r in message["display_recipient"]]
                 response = {
-                    "type": "private",
-                    "to": recipient_emails,
+                    "type"   : "private",
+                    "to"     : recipient_emails,
                     "content": reply,
                 }
                 logging.info(f"Replying in private to {recipient_emails}")
             elif msg_type == "stream":
                 response = {
-                    "type": "stream",
-                    "to": message["display_recipient"],
-                    "topic": message["subject"],
+                    "type"   : "stream",
+                    "to"     : message["display_recipient"],
+                    "topic"  : message["subject"],
                     "content": reply,
                 }
                 logging.info(

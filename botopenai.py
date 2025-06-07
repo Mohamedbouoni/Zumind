@@ -14,8 +14,8 @@ import re
 from openai import OpenAI
 import zulip
 from dotenv import load_dotenv
-from utils.logging import setup_logging
-from utils.db import setup_db
+from server.logging import setup_logging
+from server.db import setup_db
 from logging.handlers import RotatingFileHandler
 import tiktoken
 import sqlite3

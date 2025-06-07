@@ -9,6 +9,7 @@
 # ===============================================================
 import logging
 
+
 class OVHCloudProvider:
     """
     OVHCloudProvider handles model information and validation for OVHcloud LLMs.
@@ -20,7 +21,7 @@ class OVHCloudProvider:
             "DeepSeek-R1-Distill-Llama-70B",
             "https://deepseek-r1-distill-llama-70b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1"
         ),
-        "Llama-3.1-70B-Instruct": (
+        "Llama-3.1-70B-Instruct"       : (
             "Llama-3.1-70B-Instruct",
             "https://llama-3-1-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1"
         ),

@@ -12,10 +12,12 @@ import sqlite3
 import logging
 from typing import Tuple, Optional, List, Dict
 
+
 class BotDB:
     """
     Manages the SQLite database for contexts, user settings, and other bot data.
     """
+
     def __init__(self, db_name: str = "zulip_ovhai.db", data_folder: str = "data"):
         self.logger = logging.getLogger("db.BotDB")
         self.logger.info(f"Initializing DB at {os.path.join(data_folder, db_name)}")

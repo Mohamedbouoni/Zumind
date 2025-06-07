@@ -12,10 +12,12 @@ import sys
 import logging
 from logging.handlers import RotatingFileHandler
 
+
 class BotLogger:
     """
     Sets up advanced logging for the bot with color support and rotating file handler.
     """
+
     def __init__(self, log_file="zulip_ovhai_bot.log", env_var="LOGLEVEL", default_level="INFO"):
         loglevel = os.environ.get(env_var, default_level).upper()
 

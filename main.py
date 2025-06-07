@@ -14,14 +14,14 @@ import time
 
 from dotenv import load_dotenv
 
-from utils.bot_ai import BotAI
-from utils.command_router import CommandRouter
-from utils.config import BotConfig
-from utils.db import BotDB
-from utils.event_handler import ZulipEventHandler
-from utils.logging import BotLogger
-from utils.session import SessionManager
-from utils.zulip_client import ZulipBotClient
+from server.bot_ai import BotAI
+from server.command_router import CommandRouter
+from server.config import BotConfig
+from server.db import BotDB
+from server.event_handler import ZulipEventHandler
+from server.logging import BotLogger
+from server.session import SessionManager
+from server.zulip_client import ZulipBotClient
 
 
 def main():
@@ -117,6 +117,7 @@ def main():
     logging.info("Starting the Zulip event handler loop. Bot is now running and awaiting messages...")
     zulip_client.client.call_on_each_event(event_handler.handle)
 
+
 def on_shutdown(signum, frame):
     """Handle application shutdown gracefully."""
     logging.info("Application shutdown initiated")
@@ -134,15 +135,16 @@ def on_shutdown(signum, frame):
     logging.info("Application shutting down")
     sys.exit(0)
 
+
 # Register the shutdown handler
-signal.signal(signal.SIGINT, on_shutdown)   # For Ctrl+C
+signal.signal(signal.SIGINT, on_shutdown)  # For Ctrl+C
 signal.signal(signal.SIGTERM, on_shutdown)  # For termination signals
+
 
 # Optional: Register atexit handler
 def on_exit():
     logging.info("Application exited normally")
 
+
 if __name__ == "__main__":
     main()
-
-

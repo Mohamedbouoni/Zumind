@@ -9,10 +9,12 @@
 # ===============================================================
 import logging
 
+
 class ProviderBase:
     """
     Abstract base class for AI providers. All backends must implement these methods.
     """
+
     def build_llm(self, model_name, prompt):
         """
         Should return an initialized LLM for the backend.

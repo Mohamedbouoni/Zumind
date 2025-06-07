@@ -11,9 +11,10 @@ import logging
 import re
 from typing import Any
 
-from utils.command_router import CommandRouter
-from utils.zulip_client import ZulipBotClient
-from utils.bot_ai import BotAI
+from server.command_router import CommandRouter
+from server.zulip_client import ZulipBotClient
+from server.bot_ai import BotAI
+
 
 class ZulipEventHandler:
     """
@@ -22,17 +23,17 @@ class ZulipEventHandler:
     """
 
     def __init__(
-        self,
-        zulip_client: ZulipBotClient,
-        bot_ai: BotAI,
-        db,
-        session_manager,
-        contexts,
-        bot_name,
-        version,
-        permissions_set_context,
-        whitelist_set,
-        command_router: CommandRouter,
+            self,
+            zulip_client: ZulipBotClient,
+            bot_ai: BotAI,
+            db,
+            session_manager,
+            contexts,
+            bot_name,
+            version,
+            permissions_set_context,
+            whitelist_set,
+            command_router: CommandRouter,
     ):
         self.zulip_client = zulip_client
         self.bot_ai = bot_ai
@@ -93,9 +94,9 @@ class ZulipEventHandler:
 
         # Ignore unmentioned public messages
         if (
-            msg.get("type") != "private"
-            and not re.search(r"@\*\*{bot}\*\*".format(bot=self.bot_name), content)
-            and not re.search(r"@{bot}".format(bot=self.bot_name), content)
+                msg.get("type") != "private"
+                and not re.search(r"@\*\*{bot}\*\*".format(bot=self.bot_name), content)
+                and not re.search(r"@{bot}".format(bot=self.bot_name), content)
         ):
             logging.debug("[ZulipEventHandler] Message not addressed to bot, ignoring.")
             return
@@ -118,7 +119,8 @@ class ZulipEventHandler:
         if "contexts" in subcommands:
             logging.info("[ZulipEventHandler] !contexts command invoked.")
             help_message = "Available contexts:\n"
-            for context_name, context_value in (self.contexts if isinstance(self.contexts, list) else self.contexts.items()):
+            for context_name, context_value in (
+                    self.contexts if isinstance(self.contexts, list) else self.contexts.items()):
                 help_message += f"- `!{context_name}`: {context_value}\n"
             self.zulip_client.send_reply(help_message, msg)
             return
@@ -176,7 +178,8 @@ class ZulipEventHandler:
                 logging.debug("[ZulipEventHandler] RAG raw result: %r", rag_result)
             else:
                 logging.info("[ZulipEventHandler] Passing to LangChain chatbot. Content: %r", content)
-                result = self.bot_ai.chatbot.invoke({"input": content}, config={"configurable": {"session_id": session_id}})
+                result = self.bot_ai.chatbot.invoke({"input": content},
+                                                    config={"configurable": {"session_id": session_id}})
                 response = getattr(result, "content", result)
                 logging.debug("[ZulipEventHandler] LangChain result raw object: %r", result)
                 # Token usage logging
@@ -185,7 +188,8 @@ class ZulipEventHandler:
                     prompt_tokens = usage.get("prompt_tokens", "?")
                     completion_tokens = usage.get("completion_tokens", "?")
                     total_tokens = usage.get("total_tokens", "?")
-                    logging.info("[ZulipEventHandler] TOKENS: Prompt: %s, Completion: %s, Total: %s", prompt_tokens, completion_tokens, total_tokens)
+                    logging.info("[ZulipEventHandler] TOKENS: Prompt: %s, Completion: %s, Total: %s", prompt_tokens,
+                                 completion_tokens, total_tokens)
                 else:
                     logging.info("[ZulipEventHandler] No token usage information available.")
                 # Remove any internal tags, e.g. </think>

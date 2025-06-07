@@ -9,13 +9,14 @@
 # ===============================================================
 import logging
 
+
 class OpenAIProvider:
     """
     OpenAIProvider handles model information and validation for OpenAI LLMs.
     """
     # Display Name: model_name (OpenAI does not require endpoint URL)
     _models = {
-        "gpt-4-turbo": ("gpt-4-turbo", None),
+        "gpt-4-turbo"  : ("gpt-4-turbo", None),
         "gpt-3.5-turbo": ("gpt-3.5-turbo", None),
         # You can add other OpenAI models here as needed
     }

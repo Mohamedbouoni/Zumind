@@ -10,6 +10,7 @@
 import logging
 from langchain_mistralai import ChatMistralAI
 
+
 class OVHCloudBackend:
     """
     OVHCloud LLM backend for LangChain. Supports multiple OVHCloud-hosted models.
@@ -20,11 +21,11 @@ class OVHCloudBackend:
     MODELS = {
         "DeepSeek-R1-Distill-Llama-70B": {
             "model_name": "DeepSeek-R1-Distill-Llama-70B",
-            "endpoint": "https://deepseek-r1-distill-llama-70b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1"
+            "endpoint"  : "https://deepseek-r1-distill-llama-70b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1"
         },
-        "Llama-3.1-8B-Instruct": {
+        "Llama-3.1-8B-Instruct"        : {
             "model_name": "Llama-3.1-8B-Instruct",
-            "endpoint": "https://llama-3-1-8b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1"
+            "endpoint"  : "https://llama-3-1-8b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1"
         }
     }
 

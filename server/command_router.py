@@ -9,14 +9,16 @@
 # ===============================================================
 import logging
 import re
-from utils.providers.ovhcloud import OVHCloudProvider
-from utils.providers.openai import OpenAIProvider
+from server.providers.ovhcloud import OVHCloudProvider
+from server.providers.openai import OpenAIProvider
+
 
 class CommandRouter:
     """
     Routes and executes commands sent to the Zulip bot.
     Handles admin, context, whitelist, and AI provider/model selection logic.
     """
+
     def __init__(self, db, zulip_client, bot_name, permissions_set_context, contexts, whitelist_set, ai):
         self.db = db
         self.zulip_client = zulip_client
@@ -29,7 +31,7 @@ class CommandRouter:
         # Register your AI providers here
         self.providers = {
             "ovhcloud": OVHCloudProvider(self.db),
-            "openai": OpenAIProvider(self.db)
+            "openai"  : OpenAIProvider(self.db)
         }
         logging.info("[CommandRouter] Initialized with providers: %s", list(self.providers.keys()))
 
@@ -115,7 +117,8 @@ Bot version: {version}
     # ----- Context and Whitelist Commands -----
 
     def process_set(self, client, msg, subcommands, content):
-        logging.info("[CommandRouter] process_set called by sender %s with content: %s", msg.get('sender_email'), content)
+        logging.info("[CommandRouter] process_set called by sender %s with content: %s", msg.get('sender_email'),
+                     content)
         chunks = content.strip().split()
         if len(chunks) < 3:
             logging.warning("[CommandRouter] Not enough arguments to !set command: %s", content)
@@ -136,7 +139,8 @@ Bot version: {version}
         self.zulip_client.send_reply(f"I have set !{context_name} to: {context_value}", msg)
 
     def process_unset(self, client, msg, subcommands, content):
-        logging.info("[CommandRouter] process_unset called by sender %s with content: %s", msg.get('sender_email'), content)
+        logging.info("[CommandRouter] process_unset called by sender %s with content: %s", msg.get('sender_email'),
+                     content)
         chunks = content.strip().split()
         if len(chunks) < 2:
             logging.warning("[CommandRouter] Not enough arguments to !unset command: %s", content)
@@ -151,7 +155,8 @@ Bot version: {version}
         self.zulip_client.send_reply(f"I have unset !{context_name}", msg)
 
     def process_whitelist(self, client, msg, subcommands, content):
-        logging.info("[CommandRouter] process_whitelist called by sender %s with content: %s", msg.get('sender_email'), content)
+        logging.info("[CommandRouter] process_whitelist called by sender %s with content: %s", msg.get('sender_email'),
+                     content)
         chunks = content.strip().split()
         if len(chunks) < 3:
             logging.warning("[CommandRouter] Not enough arguments for whitelist command: %s", content)
@@ -257,4 +262,3 @@ Bot version: {version}
         else:
             logging.warning("[CommandRouter] No handler found for command: %s", command)
         # If no known handler, do nothing or show help (optionally)
-

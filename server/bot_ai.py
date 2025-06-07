@@ -17,15 +17,17 @@ from langchain_community.embeddings import OVHCloudEmbeddings
 from langchain.chains import RetrievalQA
 
 PROVIDER_REGISTRY = {
-    "openai": "utils.ai.openai.OpenAIBackend",
-    "ovhcloud": "utils.ai.ovhcloud.OVHCloudBackend"
+    "openai"  : "server.ai.openai.OpenAIBackend",
+    "ovhcloud": "server.ai.ovhcloud.OVHCloudBackend"
 }
+
 
 class BotAI:
     """
     Dynamic LLM backend supporting multiple providers/models.
     Handles chat, provider/model switching, and optional RAG setup.
     """
+
     def __init__(self, db, default_model_name, default_api_key, bot_prompt, default_provider="ovhcloud"):
         self.logger = logging.getLogger("bot_ai.BotAI")
         self.db = db

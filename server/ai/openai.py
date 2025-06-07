@@ -10,6 +10,7 @@
 import logging
 from langchain_openai import ChatOpenAI
 
+
 class OpenAIBackend:
     """
     OpenAI LLM backend for LangChain. Handles all OpenAI-supported models.
@@ -18,7 +19,7 @@ class OpenAIBackend:
 
     # Static OpenAI model definitions (could be dynamic if required)
     MODELS = {
-        "gpt-4-turbo": {"model_name": "gpt-4-turbo"},
+        "gpt-4-turbo"  : {"model_name": "gpt-4-turbo"},
         "gpt-3.5-turbo": {"model_name": "gpt-3.5-turbo"},
     }
 

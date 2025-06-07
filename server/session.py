@@ -10,10 +10,12 @@
 import logging
 from typing import Any, Dict
 
+
 class SessionManager:
     """
     Handles session ID generation for conversations, used for context/memory.
     """
+
     @staticmethod
     def get_session_id(msg: Dict[str, Any]) -> str:
         """
