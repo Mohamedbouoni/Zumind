@@ -143,6 +143,10 @@ pip install -r requirements.txt
 python3 main.py
 ```
 
+```shell
+python3 generate_headers.py
+```
+
 4. You may also want to modify the bot role in `.env` which says: `"You are an internal chatbot assistant in a software development company."`
 
 
