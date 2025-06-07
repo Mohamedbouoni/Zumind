@@ -79,6 +79,7 @@ class ZulipEventHandler:
         logging.info("[ZulipEventHandler] Handling message from %s: %r", sender_email, content)
 
         # Ignore self or notification bot messages
+        # TODO: put the ""notification-bot@zulip.com"" into a global variable or config vaiable
         if sender_email == self.zulip_client.client.email or sender_email == "notification-bot@zulip.com":
             logging.debug("[ZulipEventHandler] Ignoring message from self or notification bot.")
             return

@@ -182,14 +182,19 @@ Bot version: {version}
           !ai models                  -> List models for current provider
           !ai model [name]            -> Show/set model for current provider
         """
-        logging.info("[CommandRouter] process_ai called by sender %s with content: %s", msg.get('sender_email'), content)
+        logging.info("[CommandRouter] process_ai called by sender %s with content: %s", msg.get('sender_email'),
+                     content)
         chunks = content.strip().split()
-        if len(chunks) < 2:
+        logging.debug("[CommandRouter] chunks: %s", chunks)
+        # Allow both: "!ai models" or just "models"
+        if chunks and chunks[0].lower() == "!ai":
+            chunks = chunks[1:]
+        if not chunks:
             logging.warning("[CommandRouter] Not enough arguments for !ai command: %s", content)
             self.zulip_client.send_reply("Usage: !ai [providers|provider|models|model] [value]", msg)
             return
 
-        cmd = chunks[1]
+        cmd = chunks[0].lower()
         provider_key = self.db.get_user_setting("ai_provider") or "ovhcloud"
         provider_handler = self.providers.get(provider_key, self.providers["ovhcloud"])
         logging.debug("[CommandRouter] AI command: %s, Provider: %s", cmd, provider_key)
@@ -199,11 +204,11 @@ Bot version: {version}
             logging.info("[CommandRouter] Listing providers: %s", providers_list)
             self.zulip_client.send_reply("Available providers:\n- " + "\n- ".join(providers_list), msg)
         elif cmd == "provider":
-            if len(chunks) == 2:
+            if len(chunks) == 1:
                 logging.info("[CommandRouter] Showing current provider: %s", provider_key)
                 self.zulip_client.send_reply(f"Current provider: **{provider_key}**", msg)
             else:
-                new_provider = chunks[2].lower()
+                new_provider = chunks[1].lower()
                 if new_provider in self.providers:
                     self.db.set_user_setting("ai_provider", new_provider)
                     self.ai.configure_provider(new_provider)
@@ -219,12 +224,12 @@ Bot version: {version}
                 f"Available models for provider **{provider_key}**:\n" + "\n".join(models_list),
                 msg)
         elif cmd == "model":
-            if len(chunks) == 2:
+            if len(chunks) == 1:
                 current_model = self.db.get_user_setting(f"{provider_key}_model")
                 logging.info("[CommandRouter] Showing current model for provider %s: %s", provider_key, current_model)
                 self.zulip_client.send_reply(f"Current model: **{current_model or 'not set'}**", msg)
             else:
-                model_name = " ".join(chunks[2:])
+                model_name = " ".join(chunks[1:])
                 if provider_handler.is_model_valid(model_name):
                     self.db.set_user_setting(f"{provider_key}_model", model_name)
                     self.ai.configure_model(model_name)
@@ -235,7 +240,8 @@ Bot version: {version}
                     self.zulip_client.send_reply(f"Model not available: {model_name}", msg)
         else:
             logging.warning("[CommandRouter] Unknown AI subcommand: %s", cmd)
-            self.zulip_client.send_reply("Unknown AI command. Use `!ai providers`, `!ai provider`, `!ai models`, or `!ai model`.", msg)
+            self.zulip_client.send_reply(
+                "Unknown AI command. Use `!ai providers`, `!ai provider`, `!ai models`, or `!ai model`.", msg)
 
     # ----- Command Dispatcher -----
 
