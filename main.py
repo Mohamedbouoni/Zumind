@@ -7,19 +7,22 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
+import logging
+import signal
 import sys
+import time
+
 from dotenv import load_dotenv
 
-from utils.logging import BotLogger
-from utils.db import BotDB
 from utils.bot_ai import BotAI
-from utils.zulip_client import ZulipBotClient
-from utils.session import SessionManager
 from utils.command_router import CommandRouter
-from utils.event_handler import ZulipEventHandler
 from utils.config import BotConfig
+from utils.db import BotDB
+from utils.event_handler import ZulipEventHandler
+from utils.logging import BotLogger
+from utils.session import SessionManager
+from utils.zulip_client import ZulipBotClient
 
-import logging
 
 def main():
     """
@@ -114,5 +117,32 @@ def main():
     logging.info("Starting the Zulip event handler loop. Bot is now running and awaiting messages...")
     zulip_client.client.call_on_each_event(event_handler.handle)
 
+def on_shutdown(signum, frame):
+    """Handle application shutdown gracefully."""
+    logging.info("Application shutdown initiated")
+
+    # Your cleanup code here:
+    # - Close database connections
+    # - Release resources
+    # - Save state if needed
+    logging.info("Performing cleanup operations")
+
+    # Wait for any background tasks to complete
+    logging.info("Waiting for background tasks to complete")
+    time.sleep(2)  # Adjust based on your needs
+
+    logging.info("Application shutting down")
+    sys.exit(0)
+
+# Register the shutdown handler
+signal.signal(signal.SIGINT, on_shutdown)   # For Ctrl+C
+signal.signal(signal.SIGTERM, on_shutdown)  # For termination signals
+
+# Optional: Register atexit handler
+def on_exit():
+    logging.info("Application exited normally")
+
 if __name__ == "__main__":
     main()
+
+
