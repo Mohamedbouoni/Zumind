@@ -19,13 +19,128 @@ class OVHCloudBackend:
 
     # Define available OVHCloud models and their API endpoints
     MODELS = {
-        "DeepSeek-R1-Distill-Llama-70B": {
-            "model_name": "DeepSeek-R1-Distill-Llama-70B",
-            "endpoint"  : "https://deepseek-r1-distill-llama-70b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1"
+        # OpenAI-Compatible Models (LLMs, VLMs, Code Models)
+        "Qwen2.5-Coder-32B-Instruct"              : {
+            "model_name": "Qwen2.5-Coder-32B-Instruct",
+            "endpoint"  : "https://qwen-2-5-coder-32b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
         },
-        "Llama-3.1-8B-Instruct"        : {
+        "Qwen2.5-VL-72B-Instruct"                 : {
+            "model_name": "Qwen2.5-VL-72B-Instruct",
+            "endpoint"  : "https://qwen-2-5-vl-72b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+        },
+        "Mistral-Nemo-Instruct-2407"              : {
+            "model_name": "Mistral-Nemo-Instruct-2407",
+            "endpoint"  : "https://mistral-nemo-instruct-2407.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+        },
+        "Mixtral-8x7B-Instruct-v0.1"              : {
+            "model_name": "Mixtral-8x7B-Instruct-v0.1",
+            "endpoint"  : "https://mixtral-8x7b-instruct-v01.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+        },
+        "Meta-Llama-3_1-70B-Instruct"             : {
+            "model_name": "Meta-Llama-3_1-70B-Instruct",
+            "endpoint"  : "https://llama-3-1-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+        },
+        "DeepSeek-R1-Distill-Llama-70B"           : {
+            "model_name": "DeepSeek-R1-Distill-Llama-70B",
+            "endpoint"  : "https://deepseek-r1-distill-llama-70b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+        },
+        "mamba-codestral-7B-v0.1"                 : {
+            "model_name": "mamba-codestral-7B-v0.1",
+            "endpoint"  : "https://mamba-codestral-7b-v0-1.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+        },
+        "Mistral-7B-Instruct-v0.3"                : {
+            "model_name": "Mistral-7B-Instruct-v0.3",
+            "endpoint"  : "https://mistral-7b-instruct-v0-3.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+        },
+        "Llama-3.1-8B-Instruct"                   : {
             "model_name": "Llama-3.1-8B-Instruct",
-            "endpoint"  : "https://llama-3-1-8b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1"
+            "endpoint"  : "https://llama-3-1-8b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+        },
+        "llava-next-mistral-7b"                   : {
+            "model_name": "llava-next-mistral-7b",
+            "endpoint"  : "https://llava-next-mistral-7b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+        },
+        "Meta-Llama-3_3-70B-Instruct"             : {
+            "model_name": "Meta-Llama-3_3-70B-Instruct",
+            "endpoint"  : "https://llama-3-3-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+        },
+
+        # Non-OpenAI-Compatible Models (ASR, TTS, NER, etc.)
+        "bert-base-NER"                           : {
+            "model_name": "bert-base-NER",
+            "endpoint"  : "https://bert-base-ner.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "yolov11x-image-segmentation"             : {
+            "model_name": "yolov11x-image-segmentation",
+            "endpoint"  : "https://yolov11x-image-segmentation.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "nvr-asr-en-gb"                           : {
+            "model_name": "nvr-asr-en-gb",
+            "endpoint"  : "https://nvr-asr-en-gb.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "nvr-tts-it-it"                           : {
+            "model_name": "nvr-tts-it-it",
+            "endpoint"  : "https://nvr-tts-it-it.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "bge-multilingual-gemma2"                 : {
+            "model_name": "bge-multilingual-gemma2",
+            "endpoint"  : "https://bge-multilingual-gemma2.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "roberta-base-go_emotions"                : {
+            "model_name": "roberta-base-go_emotions",
+            "endpoint"  : "https://roberta-base-go-emotions.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "t5-large"                                : {
+            "model_name": "t5-large",
+            "endpoint"  : "https://t5-large.endpoints.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "nvr-asr-es-es"                           : {
+            "model_name": "nvr-asr-es-es",
+            "endpoint"  : "https://nvr-asr-es-es.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "nvr-asr-en-us"                           : {
+            "model_name": "nvr-asr-en-us",
+            "endpoint"  : "https://nvr-asr-en-us.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "yolov11x-object-detection"               : {
+            "model_name": "yolov11x-object-detection",
+            "endpoint"  : "https://yolov11x-object-detection.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "nvr-tts-es-es"                           : {
+            "model_name": "nvr-tts-es-es",
+            "endpoint"  : "https://nvr-tts-es-es.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "stable-diffusion-xl-base-v10"            : {
+            "model_name": "stable-diffusion-xl-base-v10",
+            "endpoint"  : "https://stable-diffusion-xl.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "bge-base-en-v1.5"                        : {
+            "model_name": "bge-base-en-v1.5",
+            "endpoint"  : "https://bge-base-en-v1-5.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "BGE-M3"                                  : {
+            "model_name": "BGE-M3",
+            "endpoint"  : "https://bge-m3.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "nvr-tts-de-de"                           : {
+            "model_name": "nvr-tts-de-de",
+            "endpoint"  : "https://nvr-tts-de-de.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "bart-large-cnn"                          : {
+            "model_name": "bart-large-cnn",
+            "endpoint"  : "https://bart-large-cnn.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "bert-base-multilingual-uncased-sentiment": {
+            "model_name": "bert-base-multilingual-uncased-sentiment",
+            "endpoint"  : "https://bert-base-multilingual-uncased-sentiment.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "nvr-tts-en-us"                           : {
+            "model_name": "nvr-tts-en-us",
+            "endpoint"  : "https://nvr-tts-en-us.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "nvr-asr-fr-fr"                           : {
+            "model_name": "nvr-asr-fr-fr",
+            "endpoint"  : "https://nvr-asr-fr-fr.endpoints.kepler.ai.cloud.ovh.net/api/"
         }
     }
 
