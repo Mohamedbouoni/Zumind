@@ -224,25 +224,26 @@ Bot version: {version}
                     self.zulip_client.send_reply(f"Unknown provider: {new_provider}", msg)
         elif cmd == "models":
             models_list = provider_handler.list_models()
-            logging.info("[CommandRouter] Listing models for provider %s: %s", provider_key, models_list)
+            # models_list is a list of strings, already numbered!
             self.zulip_client.send_reply(
-                f"Available models for provider **{provider_key}**:\n" + "\n".join(models_list),
-                msg)
+                "Available models for provider **{}**:\n".format(provider_key) + "\n".join(models_list), msg
+            )
         elif cmd == "model":
             if len(chunks) == 1:
                 current_model = self.db.get_user_setting(f"{provider_key}_model")
-                logging.info("[CommandRouter] Showing current model for provider %s: %s", provider_key, current_model)
                 self.zulip_client.send_reply(f"Current model: **{current_model or 'not set'}**", msg)
             else:
-                model_name = " ".join(chunks[1:])
-                if provider_handler.is_model_valid(model_name):
-                    self.db.set_user_setting(f"{provider_key}_model", model_name)
-                    self.ai.configure_model(model_name)
-                    logging.info("[CommandRouter] Changed model to %s for provider %s", model_name, provider_key)
-                    self.zulip_client.send_reply(f"Model set to **{model_name}** for {provider_key}", msg)
+                value = " ".join(chunks[1:]).strip()
+                if provider_handler.is_model_valid(value):
+                    model_info = provider_handler.get_model_by_value(value)
+                    self.db.set_user_setting(f"{provider_key}_model", model_info["name"])
+                    self.ai.configure_model(model_info["name"])
+                    self.zulip_client.send_reply(
+                        f"Model set to **{model_info['name']}** for {provider_key}:\n{model_info['description']}",
+                        msg
+                    )
                 else:
-                    logging.warning("[CommandRouter] Attempt to set unavailable model: %s", model_name)
-                    self.zulip_client.send_reply(f"Model not available: {model_name}", msg)
+                    self.zulip_client.send_reply(f"Model not available: {value}", msg)
         else:
             logging.warning("[CommandRouter] Unknown AI subcommand: %s", cmd)
             self.zulip_client.send_reply(

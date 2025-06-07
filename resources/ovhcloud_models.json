@@ -1,0 +1,3501 @@
+[
+  {
+    "available": true,
+    "category": {
+      "created_at": "2025-02-03T08:51:05.688176+00:00",
+      "description": null,
+      "order": 3,
+      "usecase": "Code LLM"
+    },
+    "created_at": "2025-03-24T14:27:23Z",
+    "description": "Qwen2.5-Coder is a powerful, instruction-tuned LLM specifically designed for coding tasks. With a massive 32B parameters, it delivers significant improvements in code generation, code reasoning, and code fixing, thanks to its extensive training on 5.5 trillion tokens comprising source code, text-code grounding, and synthetic data. Moreover, Qwen2.5-Coder excels in real-world applications, such as Code Agents.",
+    "documentation_url": "https://qwen-2-5-coder-32b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/Qwen2.5-Coder-32B-Instruct",
+    "id": "f573ba72-554c-477e-aca0-47fb0c0db991",
+    "isNew": true,
+    "metadata": {
+      "aliases": [
+        "Qwen/Qwen2.5-Coder-32B-Instruct"
+      ],
+      "api_base_url": "https://qwen-2-5-coder-32b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "MMLU-Pro",
+          "benchmark_score": 37.92
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 39.89
+        }
+      ],
+      "context": "32k",
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text",
+            "json_object",
+            "json_schema"
+          ],
+          "streaming": true,
+          "use_case_tag": [
+            "code_chat",
+            "code_completion",
+            "code_explanation",
+            "multi_language_coding"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "llm",
+          "params": {
+            "context_size_k": 32,
+            "max_output_token_k": 32
+          }
+        },
+        "nb_of_billion_parameters": 32,
+        "quantization": "fp8"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/Qwen2.5-Coder-32B-Instruct",
+      "publishing_information": {
+        "endpoint_publication_date": "24/03/2025",
+        "knowledge_cutoff": "31/09/2024",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "Apache 2.0",
+        "licence_url": "https://qwen-2-5-coder-32b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "12/11/2024",
+        "publisher": "Qwen",
+        "series": "qwen",
+        "source": "huggingface"
+      },
+      "tags": [
+        "Code Assistant",
+        "Streaming"
+      ],
+      "usage_information": {
+        "avg_throughtput": 2,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.87,
+            "price_unit": "million_input_tokens"
+          },
+          {
+            "price": 0.87,
+            "price_unit": "million_output_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "new"
+      }
+    },
+    "name": "Qwen2.5-Coder-32B-Instruct",
+    "openapi_url": "https://qwen-2-5-coder-32b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Code Assistant"
+    ],
+    "version": "v2.5"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2025-02-03T08:51:11.219452+00:00",
+      "description": null,
+      "order": 4,
+      "usecase": "Visual LLM"
+    },
+    "created_at": "2025-03-31T12:26:23Z",
+    "description": "Qwen2.5-VL is a powerful vision-language model, designed for advanced image understanding. It can generate detailed image captions, analyze documents, OCR, detect objects, and answer questions based on visuals, making it useful for AI assistants, RAG and Agents.",
+    "documentation_url": "https://qwen-2-5-vl-72b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/Qwen2.5-VL-72B-Instruct",
+    "id": "f2c3fb6d-e074-4ffc-8451-9b9e22f205b2",
+    "isNew": true,
+    "metadata": {
+      "aliases": [
+        "Qwen/Qwen2.5-VL-72B-Instruct"
+      ],
+      "api_base_url": "https://qwen-2-5-vl-72b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "AVG OpenVLM",
+          "benchmark_score": 76.1
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 76.1
+        }
+      ],
+      "context": "32k",
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text",
+            "image"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text",
+            "json_object",
+            "json_schema"
+          ],
+          "streaming": true,
+          "use_case_tag": [
+            "multimodal",
+            "text_only_compatible"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "vlm",
+          "params": {
+            "context_size_k": 32,
+            "max_images_per_prompt": 5,
+            "max_output_token_k": 32,
+            "supported_aspect_ratios": [
+              "*"
+            ]
+          }
+        },
+        "nb_of_billion_parameters": 72,
+        "quantization": "fp8"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/Qwen2.5-VL-72B-Instruct",
+      "publishing_information": {
+        "endpoint_publication_date": "26/03/2025",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "Qwen",
+        "licence_url": "https://qwen-2-5-vl-72b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "27/01/2025",
+        "publisher": "Qwen",
+        "series": "qwen",
+        "source": "huggingface"
+      },
+      "tags": [
+        "Multimodal",
+        "Streaming"
+      ],
+      "usage_information": {
+        "avg_throughtput": 2,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.91,
+            "price_unit": "million_input_tokens"
+          },
+          {
+            "price": 0.91,
+            "price_unit": "million_output_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "new"
+      }
+    },
+    "name": "Qwen2.5-VL-72B-Instruct",
+    "openapi_url": "https://qwen-2-5-vl-72b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Multimodal"
+    ],
+    "version": "v2.5"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2025-02-03T08:50:42.505265+00:00",
+      "description": null,
+      "order": 1,
+      "usecase": "Large Language Models (LLM)"
+    },
+    "created_at": "2024-11-20T11:15:59Z",
+    "description": "The Mistral-Nemo-Instruct-2407 model, developed collaboratively by Mistral AI and NVIDIA, is an instruction-tuned LLM released in 2024. Designed for multilingual applications, it excels in tasks such as conversational dialogue, code generation, and instructional comprehension across various languages.\n",
+    "documentation_url": "https://mistral-nemo-instruct-2407.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/Mistral-Nemo-Instruct-2407",
+    "id": "9c151ec9-32f5-450a-9511-7bccfb3235e9",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "mistralai/Mistral-Nemo-Instruct-2407"
+      ],
+      "api_base_url": "https://mistral-nemo-instruct-2407.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "Average OpenLLM",
+          "benchmark_score": 24.67
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 24.67
+        }
+      ],
+      "context": "118k",
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text",
+            "json_object",
+            "json_schema"
+          ],
+          "streaming": true,
+          "use_case_tag": [
+            "code_chat",
+            "code_completion",
+            "code_explanation",
+            "emotion_detection",
+            "entity_extraction",
+            "multi_language_coding",
+            "multilingual",
+            "paraphrasing",
+            "sentiment_analysis",
+            "summarization",
+            "text_generation",
+            "text_only_compatible",
+            "translation"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "llm",
+          "params": {
+            "context_size_k": 118,
+            "max_output_token_k": 118
+          }
+        },
+        "nb_of_billion_parameters": 12.2,
+        "quantization": "fp16"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/Mistral-Nemo-Instruct-2407",
+      "publishing_information": {
+        "endpoint_publication_date": "06/11/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "Apache 2.0",
+        "licence_url": "https://mistral-nemo-instruct-2407.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "17/07/2024",
+        "publisher": "mistralai",
+        "series": "mistral",
+        "source": "huggingface"
+      },
+      "tags": [
+        "Streaming"
+      ],
+      "usage_information": {
+        "avg_throughtput": 2,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.13,
+            "price_unit": "million_input_tokens"
+          },
+          {
+            "price": 0.13,
+            "price_unit": "million_output_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "Mistral-Nemo-Instruct-2407",
+    "openapi_url": "https://mistral-nemo-instruct-2407.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v0.1"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:17:39.93625+00:00",
+      "description": "Natural Language Processing AI models are able to understand human language to perform tasks such as information extraction or summarization.",
+      "order": 6,
+      "usecase": "Natural Language Processing"
+    },
+    "created_at": "2024-10-21T13:04:35Z",
+    "description": "This Bert base NER model is a fine-tuned version of BERT, developed by dslim. This model is specifically trained for Named Entity Recognition (NER) tasks, enabling it to identify and classify entities such as locations, organizations, persons, and miscellaneous entities within text. It was fine-tuned on the English version of the CoNLL-2003 Named Entity Recognition dataset.\n",
+    "documentation_url": "https://bert-base-ner.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/bert-base-NER",
+    "id": "24cb678f-8ab4-48f8-b54b-80bd98459934",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "dslim/bert-base-NER"
+      ],
+      "api_base_url": "https://bert-base-ner.endpoints.kepler.ai.cloud.ovh.net/api/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "bert_f1_test",
+          "benchmark_score": 91.3
+        }
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "bert_ner"
+          ],
+          "reasoning": false,
+          "response_format": [],
+          "streaming": false,
+          "use_case_tag": [
+            "entity_extraction"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "ner",
+          "params": []
+        },
+        "nb_of_billion_parameters": 0.108,
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/bert-base-NER",
+      "publishing_information": {
+        "endpoint_publication_date": "26/09/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "en"
+        ],
+        "licence_name": "MIT",
+        "licence_url": "https://bert-base-ner.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "21/03/2020",
+        "publisher": "dslim",
+        "series": "bert",
+        "source": "huggingface"
+      },
+      "tags": [
+        ""
+      ],
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "million_input_chars"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "bert-base-NER",
+    "openapi_url": "https://bert-base-ner.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Name Entity Recognition"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:18:17.492956+00:00",
+      "description": "Computer vision AI models are able to interpret and understand visual information.",
+      "order": 10,
+      "usecase": "Computer vision"
+    },
+    "created_at": "2025-04-01T15:10:32Z",
+    "description": "This YOLO model, developed by Ultralytics, excels in real-time instance segmentation, enabling precise identification and delineation of objects within images.\n",
+    "documentation_url": "https://yolov11x-image-segmentation.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/yolov11x_image_segmentation",
+    "id": "7cf7c024-8509-4d52-b368-6af68fd0dbbd",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "Ultralytics/YOLO11"
+      ],
+      "api_base_url": "https://yolov11x-image-segmentation.endpoints.kepler.ai.cloud.ovh.net/api/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "MS-COCO",
+          "benchmark_score": 54.7
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 54.7
+        }
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "image"
+          ],
+          "output_modality": [
+            "yolo_bounding_box"
+          ],
+          "reasoning": false,
+          "response_format": [],
+          "streaming": false,
+          "use_case_tag": [
+            "segmentation"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "image_segmentation",
+          "params": {
+            "labels_classes_origin": "COCO-Seg"
+          }
+        },
+        "nb_of_billion_parameters": 0.06,
+        "quantization": "fp16"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/yolov11x_image_segmentation",
+      "publishing_information": {
+        "endpoint_publication_date": "26/11/2024",
+        "knowledge_cutoff": "01/07/2024",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "AGPL-3.0",
+        "licence_url": "https://yolov11x-image-segmentation.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "16/10/2024",
+        "publisher": "Ultralytics",
+        "series": "yolo",
+        "source": "huggingface"
+      },
+      "tags": [
+        ""
+      ],
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "per_image"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "beta"
+      }
+    },
+    "name": "yolov11x-image-segmentation",
+    "openapi_url": "https://yolov11x-image-segmentation.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:18:44.762016+00:00",
+      "description": "Audio tasks in AI focus on accurately recognize, transcribe and understand spoken language and other audio signals.",
+      "order": 8,
+      "usecase": "Audio Analysis"
+    },
+    "created_at": "2024-10-21T13:04:36Z",
+    "description": "This NVIDIA ASR model allows you to recognize and transcribe British English audio speech into text. It is trained on diverse datasets to ensure high accuracy across different accents and domains.\n",
+    "documentation_url": "https://nvr-asr-en-gb.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/nvr-asr-en-gb",
+    "id": "94a84150-487d-4e7b-b319-0494e35f277d",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "NVIDIA-RIVA"
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "sound"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text"
+          ],
+          "streaming": false,
+          "use_case_tag": [
+            "speech_to_text"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "asr",
+          "params": {
+            "input_languages": [
+              "en-gb"
+            ],
+            "output_languages": [
+              "en-gb"
+            ]
+          }
+        },
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/nvr-asr-en-gb",
+      "publishing_information": {
+        "endpoint_publication_date": "28/06/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "en-gb"
+        ],
+        "licence_name": "Riva license",
+        "licence_url": "https://nvr-asr-en-gb.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "None",
+        "publisher": "NVIDIA",
+        "series": "Riva",
+        "source": "NVIDIA"
+      },
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "audio_duration_seconds"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "nvr-asr-en-gb",
+    "openapi_url": "https://nvr-asr-en-gb.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Automatic Speech Recognition"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2025-02-03T08:50:42.505265+00:00",
+      "description": null,
+      "order": 1,
+      "usecase": "Large Language Models (LLM)"
+    },
+    "created_at": "2025-04-01T15:10:31Z",
+    "description": "The Mixtral-8x7B-Instruct-v0.1 model, developed by Mistral AI, is a Sparse Mixture of Experts model released in 2023. It is optimized for following instructions, completing requests, and generating creative text formats.\n",
+    "documentation_url": "https://mixtral-8x7b-instruct-v01.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/Mixtral-8x7B-Instruct-v0.1",
+    "id": "08684e43-b20e-4de0-a132-070e29155089",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "mistralai/Mixtral-8x7B-Instruct-v0.1"
+      ],
+      "api_base_url": "https://mixtral-8x7b-instruct-v01.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/",
+      "api_model_name": "Mixtral-8x7B-Instruct-v0.1",
+      "benchmark_results": [
+        {
+          "benchmark_name": "Average OpenLLM",
+          "benchmark_score": 23.82
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 23.82
+        }
+      ],
+      "context": "32k",
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text",
+            "json_object",
+            "json_schema"
+          ],
+          "streaming": true,
+          "use_case_tag": [
+            "code_chat",
+            "code_completion",
+            "code_explanation",
+            "emotion_detection",
+            "entity_extraction",
+            "multi_language_coding",
+            "multilingual",
+            "paraphrasing",
+            "sentiment_analysis",
+            "summarization",
+            "text_generation",
+            "text_only_compatible",
+            "translation"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "llm",
+          "params": {
+            "context_size_k": 32,
+            "max_output_token_k": 32
+          }
+        },
+        "nb_of_billion_parameters": 46.7,
+        "quantization": "fp16"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/Mixtral-8x7B-Instruct-v0.1",
+      "publishing_information": {
+        "endpoint_publication_date": "23/09/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "Apache 2.0",
+        "licence_url": "https://mixtral-8x7b-instruct-v01.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "11/12/2023",
+        "publisher": "mistralai",
+        "series": "mistral",
+        "source": "huggingface"
+      },
+      "tags": [
+        "Streaming"
+      ],
+      "usage_information": {
+        "avg_throughtput": 3,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.63,
+            "price_unit": "million_input_tokens"
+          },
+          {
+            "price": 0.63,
+            "price_unit": "million_output_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "Mixtral-8x7B-Instruct-v0.1",
+    "openapi_url": "https://mixtral-8x7b-instruct-v01.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v0.1"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:18:44.762016+00:00",
+      "description": "Audio tasks in AI focus on accurately recognize, transcribe and understand spoken language and other audio signals.",
+      "order": 8,
+      "usecase": "Audio Analysis"
+    },
+    "created_at": "2024-10-21T13:04:36Z",
+    "description": "This NVIDIA TTS model generates natural-sounding Italian speech from raw text without requiring additional information.\n",
+    "documentation_url": "https://nvr-tts-it-it.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/nvr-tts-it-it",
+    "id": "f7921df5-e386-4cdc-b487-7ae1e051d17e",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "NVIDIA-RIVA"
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "sound"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "audio"
+          ],
+          "streaming": false,
+          "use_case_tag": [
+            "text-to-speech"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "tts",
+          "params": {
+            "input_languages": [
+              "it-it"
+            ],
+            "output_languages": [
+              "it-it"
+            ]
+          }
+        },
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/nvr-tts-it-it",
+      "publishing_information": {
+        "endpoint_publication_date": "28/06/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "it-it"
+        ],
+        "licence_name": "Riva license",
+        "licence_url": "https://nvr-tts-it-it.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "None",
+        "publisher": "NVIDIA Riva",
+        "series": "NVIDIA Riva",
+        "source": "NVIDIA"
+      },
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "million_input_chars"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "nvr-tts-it-it",
+    "openapi_url": "https://nvr-tts-it-it.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Text To Speech"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-30T14:18:00.158256+00:00",
+      "description": "Embeddings transform complex data into numerical vectors, capturing essential properties for efficient processing and similarity analysis in AI systems.",
+      "order": 5,
+      "usecase": "Embeddings"
+    },
+    "created_at": "2025-03-24T14:27:22Z",
+    "description": "BGE-Multilingual-Gemma2 is a LLM-based multilingual embedding model. It is trained on a diverse range of languages and tasks. BGE-Multilingual-Gemma2 primarily demonstrates the following advancements:\nDiverse training data: The model's training data spans a broad range of languages, including English, Chinese, Japanese, Korean, French, and more.Additionally, the data covers a variety of task types, such as retrieval, classification, and clustering.\nOutstanding performance: The model exhibits state-of-the-art (SOTA) results on multilingual benchmarks like MIRACL, MTEB-pl, and MTEB-fr. It also achieves excellent performance on other major evaluations, including MTEB, C-MTEB and AIR-Bench.\n",
+    "documentation_url": "https://bge-multilingual-gemma2.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/bge-multilingual-gemma2",
+    "id": "315239a5-2319-4d23-8fee-00126d82827c",
+    "isNew": true,
+    "metadata": {
+      "aliases": [
+        "BAAI/bge-multilingual-gemma2"
+      ],
+      "api_base_url": "https://bge-multilingual-gemma2.endpoints.kepler.ai.cloud.ovh.net/api/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "mteb_mean_ask",
+          "benchmark_score": 59.54
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 59.54
+        }
+      ],
+      "context_size": 8192,
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "embedding_vector"
+          ],
+          "reasoning": false,
+          "response_format": [],
+          "streaming": false,
+          "use_case_tag": [
+            "multilingual"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "embedding",
+          "params": {
+            "context_size": 8192,
+            "output_dimension": 3584
+          }
+        },
+        "nb_of_billion_parameters": 0.567,
+        "quantization": "fp16"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/bge-multilingual-gemma2",
+      "publishing_information": {
+        "endpoint_publication_date": "24/03/2025",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "en"
+        ],
+        "licence_name": "Gemma",
+        "licence_url": "https://bge-multilingual-gemma2.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "29/06/2024",
+        "publisher": "BAAI",
+        "series": "bge",
+        "source": "huggingface"
+      },
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.01,
+            "price_unit": "million_input_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "bge-multilingual-gemma2",
+    "openapi_url": "https://bge-multilingual-gemma2.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:17:39.93625+00:00",
+      "description": "Natural Language Processing AI models are able to understand human language to perform tasks such as information extraction or summarization.",
+      "order": 6,
+      "usecase": "Natural Language Processing"
+    },
+    "created_at": "2024-10-21T13:04:36Z",
+    "description": "This model, developed by Sam Lowe, is a fine-tuned version of RoBERTa for multi-label emotion classification, released in 2020. It is designed to identify 28 different emotions in text.\n",
+    "documentation_url": "https://roberta-base-go-emotions.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/roberta-base-go_emotions",
+    "id": "41985090-49df-40fb-b757-0b8191d0d556",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "SamLowe/roberta-base-go_emotions"
+      ],
+      "api_base_url": "https://roberta-base-go-emotions.endpoints.kepler.ai.cloud.ovh.net/api/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "go_emotions_f1_test",
+          "benchmark_score": 0.45
+        }
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "robert_emotions"
+          ],
+          "reasoning": false,
+          "response_format": [],
+          "streaming": false,
+          "use_case_tag": [
+            "emotion_detection"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "emotions_detection",
+          "params": []
+        },
+        "nb_of_billion_parameters": 0.125,
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/roberta-base-go_emotions",
+      "publishing_information": {
+        "endpoint_publication_date": "26/09/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "en"
+        ],
+        "licence_name": "MIT",
+        "licence_url": "https://roberta-base-go-emotions.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "15/09/2022",
+        "publisher": "SamLowe",
+        "series": "robert",
+        "source": "huggingface"
+      },
+      "tags": [
+        ""
+      ],
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "million_input_chars"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "roberta-base-go_emotions",
+    "openapi_url": "https://roberta-base-go-emotions.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Emotion Extraction"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:18:29.982068+00:00",
+      "description": "The translation is a Machine Learning task that uses artificial neural networks to translate a text to another language.",
+      "order": 9,
+      "usecase": "Translation"
+    },
+    "created_at": "2024-10-21T13:04:36Z",
+    "description": "The T5-large model, developed by Google Research, is designed to translate English text into other languages.\n",
+    "documentation_url": "https://t5-large.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/t5-large",
+    "id": "1a1b019e-7ad9-4096-8a97-3455e0db870b",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "google-t5/t5-large"
+      ],
+      "api_base_url": "https://t5-large.endpoints.endpoints.kepler.ai.cloud.ovh.net/api/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "average_open_leaderboard",
+          "benchmark_score": 9.66
+        }
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text"
+          ],
+          "streaming": false,
+          "use_case_tag": [
+            "translation"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "llm",
+          "params": {
+            "input_languages": [
+              "en"
+            ],
+            "max_output_token_k": 0.512,
+            "output_languages": [
+              "fr",
+              "de",
+              "ro"
+            ]
+          }
+        },
+        "nb_of_billion_parameters": 0.738,
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/t5-large",
+      "publishing_information": {
+        "endpoint_publication_date": "26/09/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "en"
+        ],
+        "licence_name": "Apache 2.0",
+        "licence_url": "https://t5-large.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "12/09/2019",
+        "publisher": "google",
+        "series": "bert",
+        "source": "huggingface"
+      },
+      "tags": [
+        ""
+      ],
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "million_input_chars"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "t5-large",
+    "openapi_url": "https://t5-large.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2025-02-03T08:50:42.505265+00:00",
+      "description": null,
+      "order": 1,
+      "usecase": "Large Language Models (LLM)"
+    },
+    "created_at": "2025-04-01T15:10:31Z",
+    "description": "Llama 3.1 (70B parameters version) is an auto-regressive language model that uses an optimized transformer architecture. It was released by Meta AI on July 23, 2024, and utilizes supervised fine-tuning (SFT) and reinforcement learning with human feedback (RLHF) to align with human preferences for helpfulness and safety. The knowledge cutoff for this model is December 31, 2023.\n",
+    "documentation_url": "https://llama-3-1-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/Meta-Llama-3_1-70B-Instruct",
+    "id": "15c67290-0d27-4a70-85bb-e2a4eb9addcf",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "meta-llama/Llama-3.1-70B-Instruct"
+      ],
+      "api_base_url": "https://llama-3-1-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/",
+      "api_model_name": "Meta-Llama-3_1-70B-Instruct",
+      "benchmark_results": [
+        {
+          "benchmark_name": "MMLU-Pro",
+          "benchmark_score": 47.88
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 43.41
+        }
+      ],
+      "context": "131k",
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text"
+          ],
+          "streaming": true,
+          "use_case_tag": [
+            "code_chat",
+            "code_completion",
+            "code_explanation",
+            "emotion_detection",
+            "entity_extraction",
+            "multi_language_coding",
+            "multilingual",
+            "paraphrasing",
+            "sentiment_analysis",
+            "summarization",
+            "text_generation",
+            "text_only_compatible",
+            "translation"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "llm",
+          "params": {
+            "context_size_k": 131,
+            "max_output_token_k": 131
+          }
+        },
+        "nb_of_billion_parameters": 70,
+        "quantization": "fp8"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/Meta-Llama-3_1-70B-Instruct",
+      "publishing_information": {
+        "endpoint_publication_date": "30/10/2024",
+        "knowledge_cutoff": "31/12/2023",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "Llama 3.1 Community",
+        "licence_url": "https://llama-3-1-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "23/08/2024",
+        "publisher": "meta-llama",
+        "series": "llama",
+        "source": "huggingface"
+      },
+      "tags": [
+        "Streaming"
+      ],
+      "usage_information": {
+        "avg_throughtput": 2,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.67,
+            "price_unit": "million_input_tokens"
+          },
+          {
+            "price": 0.67,
+            "price_unit": "million_output_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "Meta-Llama-3_1-70B-Instruct",
+    "openapi_url": "https://llama-3-1-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2025-02-03T08:50:58.891642+00:00",
+      "description": null,
+      "order": 2,
+      "usecase": "Reasoning LLM"
+    },
+    "created_at": "2025-01-30T14:19:01Z",
+    "description": "The DeepSeek-R1-Distill-Llama-70B model is a model trained via large-scale reinforcement learning. It was released by DeepSeek on January 20, 2025, and it is a distilled version of the Llama 3.3 70B model. The knowledge cutoff date for this model is July 1, 2024.\n",
+    "documentation_url": "https://deepseek-r1-distill-llama-70b.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/DeepSeek-R1-Distill-Llama-70B",
+    "id": "a011515c-0042-41b2-9a00-ec8b5d34462d",
+    "isNew": true,
+    "metadata": {
+      "aliases": [
+        "deepseek-ai/DeepSeek-R1-Distill-Llama-70B"
+      ],
+      "api_base_url": "https://deepseek-r1-distill-llama-70b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "MMLU-Pro",
+          "benchmark_score": 80
+        },
+        {
+          "benchmark_name": "LiveCodeBench",
+          "benchmark_score": 27
+        },
+        {
+          "benchmark_name": "MATH-500",
+          "benchmark_score": 92
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 60
+        }
+      ],
+      "context": "131k",
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": true,
+          "response_format": [
+            "raw_text",
+            "json_object",
+            "json_schema"
+          ],
+          "streaming": true,
+          "use_case_tag": [
+            "code_chat",
+            "code_completion",
+            "code_explanation",
+            "emotion_detection",
+            "entity_extraction",
+            "multi_language_coding",
+            "multilingual",
+            "paraphrasing",
+            "sentiment_analysis",
+            "summarization",
+            "text_generation",
+            "text_only_compatible",
+            "translation"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "llm",
+          "params": {
+            "context_size_k": 131,
+            "max_output_token_k": 131
+          }
+        },
+        "nb_of_billion_parameters": 70,
+        "quantization": "fp8"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/DeepSeek-R1-Distill-Llama-70B",
+      "publishing_information": {
+        "endpoint_publication_date": "01/02/2025",
+        "knowledge_cutoff": "01/07/2024",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "MIT & Meta Llama 3 Community License",
+        "licence_url": "https://deepseek-r1-distill-llama-70b.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "20/01/2025",
+        "publisher": "DeepSeek",
+        "series": "deepseek-r1",
+        "source": "huggingface"
+      },
+      "tags": [
+        "Reasoning",
+        "Streaming"
+      ],
+      "usage_information": {
+        "avg_throughtput": 2,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.67,
+            "price_unit": "million_input_tokens"
+          },
+          {
+            "price": 0.67,
+            "price_unit": "million_output_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "new"
+      }
+    },
+    "name": "DeepSeek-R1-Distill-Llama-70B",
+    "openapi_url": "https://deepseek-r1-distill-llama-70b.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Reasoning"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:18:44.762016+00:00",
+      "description": "Audio tasks in AI focus on accurately recognize, transcribe and understand spoken language and other audio signals.",
+      "order": 8,
+      "usecase": "Audio Analysis"
+    },
+    "created_at": "2024-10-21T13:04:36Z",
+    "description": "This NVIDIA ASR model allows you to recognize and transcribe European Spanish audio speech into text. It is trained on diverse datasets to ensure high accuracy across different accents and domains.\n",
+    "documentation_url": "https://nvr-asr-es-es.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/nvr-asr-es-es",
+    "id": "1ba389fb-2c0a-49a3-b8c8-c21f9fb6f188",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "NVIDIA-RIVA"
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "sound"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text"
+          ],
+          "streaming": false,
+          "use_case_tag": [
+            "speech_to_text"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "asr",
+          "params": {
+            "input_languages": [
+              "es-es"
+            ],
+            "output_languages": [
+              "es-es"
+            ]
+          }
+        },
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/nvr-asr-es-es",
+      "publishing_information": {
+        "endpoint_publication_date": "28/06/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "es-es"
+        ],
+        "licence_name": "Riva license",
+        "licence_url": "https://nvr-asr-es-es.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "None",
+        "publisher": "NVIDIA",
+        "series": "Riva",
+        "source": "NVIDIA"
+      },
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "audio_duration_seconds"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "nvr-asr-es-es",
+    "openapi_url": "https://nvr-asr-es-es.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Automatic Speech Recognition"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:18:44.762016+00:00",
+      "description": "Audio tasks in AI focus on accurately recognize, transcribe and understand spoken language and other audio signals.",
+      "order": 8,
+      "usecase": "Audio Analysis"
+    },
+    "created_at": "2024-10-21T13:04:36Z",
+    "description": "This NVIDIA ASR model allows you to recognize and transcribe American English audio speech into text. It is trained on diverse datasets to ensure high accuracy across different accents and domains.\n",
+    "documentation_url": "https://nvr-asr-en-us.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/nvr-asr-en-us",
+    "id": "5601bf25-4df0-45e6-8536-b9c3890efe03",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "NVIDIA-RIVA"
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "sound"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text"
+          ],
+          "streaming": false,
+          "use_case_tag": [
+            "speech_to_text"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "asr",
+          "params": {
+            "input_languages": [
+              "en-us"
+            ],
+            "output_languages": [
+              "en-us"
+            ]
+          }
+        },
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/nvr-asr-en-us",
+      "publishing_information": {
+        "endpoint_publication_date": "28/06/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "en-us"
+        ],
+        "licence_name": "Riva license",
+        "licence_url": "https://nvr-asr-en-us.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "None",
+        "publisher": "NVIDIA",
+        "series": "Riva",
+        "source": "NVIDIA"
+      },
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "audio_duration_seconds"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "nvr-asr-en-us",
+    "openapi_url": "https://nvr-asr-en-us.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Automatic Speech Recognition"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:18:17.492956+00:00",
+      "description": "Computer vision AI models are able to interpret and understand visual information.",
+      "order": 10,
+      "usecase": "Computer vision"
+    },
+    "created_at": "2025-04-01T15:10:32Z",
+    "description": "This YOLO model, developed by Ultralytics, is a state-of-the-art object detection model released in 2024, offering improved performance in real-time object detection across various image types.\n",
+    "documentation_url": "https://yolov11x-object-detection.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/yolov11x-object-detection",
+    "id": "97a1cff0-54b0-4f5d-ac97-03c5c28e4de4",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "Ultralytics/YOLO11"
+      ],
+      "api_base_url": "https://yolov11x-object-detection.endpoints.kepler.ai.cloud.ovh.net/api/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "MS-COCO",
+          "benchmark_score": 54.7
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 54.7
+        }
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "image"
+          ],
+          "output_modality": [
+            "yolo_bounding_box"
+          ],
+          "reasoning": false,
+          "response_format": [],
+          "streaming": false,
+          "use_case_tag": [
+            "object_detection"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "image_segmentation",
+          "params": {
+            "labels_classes_origin": "COCO-Seg"
+          }
+        },
+        "nb_of_billion_parameters": 0.06,
+        "quantization": "fp16"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/yolov11x-object-detection",
+      "publishing_information": {
+        "endpoint_publication_date": "26/11/2024",
+        "knowledge_cutoff": "01/07/2024",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "AGPL-3.0",
+        "licence_url": "https://yolov11x-object-detection.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "16/10/2024",
+        "publisher": "Ultralytics",
+        "series": "yolo",
+        "source": "huggingface"
+      },
+      "tags": [
+        ""
+      ],
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "per_image"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "beta"
+      }
+    },
+    "name": "yolov11x-object-detection",
+    "openapi_url": "https://yolov11x-object-detection.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2025-02-03T08:51:05.688176+00:00",
+      "description": null,
+      "order": 3,
+      "usecase": "Code LLM"
+    },
+    "created_at": "2024-10-25T12:29:55Z",
+    "description": "The Mamba-Codestral-7B-v0.1 model, developed by Mistral AI, is a fine-tuned version optimized for code generation tasks. Released in mid-2024, it is designed to handle longer inputs efficiently.\n",
+    "documentation_url": "https://mamba-codestral-7b-v0-1.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/mamba-codestral-7B-v0.1",
+    "id": "c504be89-f05d-4c65-b491-561996a4d179",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "mistralai/Mamba-Codestral-7B-v0.1"
+      ],
+      "api_base_url": "https://mamba-codestral-7b-v0-1.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/",
+      "api_model_name": "mamba-codestral-7B-v0.1",
+      "benchmark_results": [
+        {
+          "benchmark_name": "HumanEval",
+          "benchmark_score": 75
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 75
+        }
+      ],
+      "context": "256k",
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text",
+            "json_object",
+            "json_schema"
+          ],
+          "streaming": true,
+          "use_case_tag": [
+            "code_chat",
+            "code_completion",
+            "code_explanation",
+            "multi_language_coding"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "llm",
+          "params": {
+            "context_size_k": 256,
+            "max_output_token_k": 256
+          }
+        },
+        "nb_of_billion_parameters": 7.29,
+        "quantization": "fp16"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/mamba-codestral-7B-v0.1",
+      "publishing_information": {
+        "endpoint_publication_date": "16/10/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "Apache 2.0",
+        "licence_url": "https://mamba-codestral-7b-v0-1.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "16/07/2024",
+        "publisher": "mistralai",
+        "series": "codestral",
+        "source": "huggingface"
+      },
+      "tags": [
+        "Streaming"
+      ],
+      "usage_information": {
+        "avg_throughtput": 2,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.19,
+            "price_unit": "million_input_tokens"
+          },
+          {
+            "price": 0.19,
+            "price_unit": "million_output_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "mamba-codestral-7B-v0.1",
+    "openapi_url": "https://mamba-codestral-7b-v0-1.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Code Assistant"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2025-02-03T08:50:42.505265+00:00",
+      "description": null,
+      "order": 1,
+      "usecase": "Large Language Models (LLM)"
+    },
+    "created_at": "2025-04-01T15:10:31Z",
+    "description": "The Mistral-7B-Instruct-v0.3 model, developed by Mistral AI, is a fine-tuned version of the Mistral 7B base model, optimized for instruction-following tasks. Released in 2023, it is intended for demonstration purposes and does not include built-in guardrails or moderation features.\n",
+    "documentation_url": "https://mistral-7b-instruct-v0-3.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/Mistral-7B-Instruct-v0.3",
+    "id": "8b5793fb-89a1-484f-b691-ae45793d6ade",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "mistralai/Mistral-7B-Instruct-v0.3"
+      ],
+      "api_base_url": "https://mistral-7b-instruct-v0-3.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "Average OpenLLM",
+          "benchmark_score": 19.23
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 19.23
+        }
+      ],
+      "context": "127k",
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text",
+            "json_object",
+            "json_schema"
+          ],
+          "streaming": true,
+          "use_case_tag": [
+            "code_chat",
+            "code_completion",
+            "code_explanation",
+            "emotion_detection",
+            "entity_extraction",
+            "multi_language_coding",
+            "multilingual",
+            "paraphrasing",
+            "sentiment_analysis",
+            "summarization",
+            "text_generation",
+            "text_only_compatible",
+            "translation"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "llm",
+          "params": {
+            "context_size_k": 127,
+            "max_output_token_k": 127
+          }
+        },
+        "nb_of_billion_parameters": 7,
+        "quantization": "fp16"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/Mistral-7B-Instruct-v0.3",
+      "publishing_information": {
+        "endpoint_publication_date": "06/03/2025",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "Apache 2.0",
+        "licence_url": "https://mistral-7b-instruct-v0-3.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "22/05/2024",
+        "publisher": "mistralai",
+        "series": "mistral",
+        "source": "huggingface"
+      },
+      "tags": [
+        "Streaming"
+      ],
+      "usage_information": {
+        "avg_throughtput": 2,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.1,
+            "price_unit": "million_input_tokens"
+          },
+          {
+            "price": 0.1,
+            "price_unit": "million_output_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "new"
+      }
+    },
+    "name": "Mistral-7B-Instruct-v0.3",
+    "openapi_url": "https://mistral-7b-instruct-v0-3.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v0.3"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:18:44.762016+00:00",
+      "description": "Audio tasks in AI focus on accurately recognize, transcribe and understand spoken language and other audio signals.",
+      "order": 8,
+      "usecase": "Audio Analysis"
+    },
+    "created_at": "2024-10-21T13:04:36Z",
+    "description": "This NVIDIA TTS model generates natural-sounding European Spanish speech from raw text without requiring additional information.\n",
+    "documentation_url": "https://nvr-tts-es-es.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/nvr-tts-es-es",
+    "id": "bd376b72-e0c3-4337-8703-bb12f4333975",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "NVIDIA-RIVA"
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "sound"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "audio"
+          ],
+          "streaming": false,
+          "use_case_tag": [
+            "text-to-speech"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "tts",
+          "params": {
+            "input_languages": [
+              "es-es"
+            ],
+            "output_languages": [
+              "es-es"
+            ]
+          }
+        },
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/nvr-tts-es-es",
+      "publishing_information": {
+        "endpoint_publication_date": "28/06/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "es-es"
+        ],
+        "licence_name": "Riva license",
+        "licence_url": "https://nvr-tts-es-es.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "None",
+        "publisher": "NVIDIA Riva",
+        "series": "NVIDIA Riva",
+        "source": "NVIDIA"
+      },
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "million_input_chars"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "nvr-tts-es-es",
+    "openapi_url": "https://nvr-tts-es-es.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Text To Speech"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-10-24T14:48:10.824392+00:00",
+      "description": "Text-to-image is the task of generating images from input text. These pipelines can also be used to modify and edit images based on text prompts.",
+      "order": 7,
+      "usecase": "Image Generation"
+    },
+    "created_at": "2024-10-30T14:13:18Z",
+    "description": "SDXL, developed by Stability AI, is an advanced text-to-image model released in July 2023, offering enhanced image generation capabilities.\n",
+    "documentation_url": "https://stable-diffusion-xl.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/stable-diffusion-xl-base-v10",
+    "id": "a363a190-ff7b-4c38-a1b9-147f9aae9328",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "stabilityai/stable-diffusion-xl-base-1.0"
+      ],
+      "api_base_url": "https://stable-diffusion-xl.endpoints.kepler.ai.cloud.ovh.net/api/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "Arena-elo",
+          "benchmark_score": 886
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 886
+        }
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "image"
+          ],
+          "reasoning": false,
+          "response_format": [],
+          "streaming": false,
+          "use_case_tag": [
+            "image_generation"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "image_generation",
+          "params": []
+        },
+        "nb_of_billion_parameters": 3.5,
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/stable-diffusion-xl-base-v10",
+      "publishing_information": {
+        "endpoint_publication_date": "24/10/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "OpenRail++",
+        "licence_url": "https://stable-diffusion-xl.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "25/07/2023",
+        "publisher": "stabilityai",
+        "series": "stable-diffusion",
+        "source": "huggingface"
+      },
+      "tags": [
+        ""
+      ],
+      "usage_information": {
+        "avg_throughtput": 2,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "per_image"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "stable-diffusion-xl-base-v10",
+    "openapi_url": "https://stable-diffusion-xl.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Image Generation"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-30T14:18:00.158256+00:00",
+      "description": "Embeddings transform complex data into numerical vectors, capturing essential properties for efficient processing and similarity analysis in AI systems.",
+      "order": 5,
+      "usecase": "Embeddings"
+    },
+    "created_at": "2025-04-01T15:10:30Z",
+    "description": "This model converts English text into dense vector embeddings, facilitating tasks like semantic similarity search and information retrieval. It was released in September 2023 and was developed by the BAAI (the Beijing Academy of Artificial Intelligence).\n",
+    "documentation_url": "https://bge-base-en-v1-5.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/bge-base-en-v1.5",
+    "id": "93cd7f6d-f064-438c-bc79-6877de8f33f3",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "BAAI/bge-base-en-v1.5"
+      ],
+      "api_base_url": "https://bge-base-en-v1-5.endpoints.kepler.ai.cloud.ovh.net/api/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "mteb_mean_ask",
+          "benchmark_score": 44.58
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 44.58
+        }
+      ],
+      "context_size": 512,
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "embedding_vector"
+          ],
+          "reasoning": false,
+          "response_format": [],
+          "streaming": false,
+          "use_case_tag": [
+            "monolingual"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "embedding",
+          "params": {
+            "context_size": 512,
+            "output_dimension": 768
+          }
+        },
+        "nb_of_billion_parameters": 0.109,
+        "quantization": "fp16"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/bge-base-en-v1.5",
+      "publishing_information": {
+        "endpoint_publication_date": "26/09/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "en"
+        ],
+        "licence_name": "MIT",
+        "licence_url": "https://bge-base-en-v1-5.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "11/09/2023",
+        "publisher": "BAAI",
+        "series": "bge",
+        "source": "huggingface"
+      },
+      "tags": [
+        ""
+      ],
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.01,
+            "price_unit": "million_input_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "bge-base-en-v1.5",
+    "openapi_url": "https://bge-base-en-v1-5.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2025-02-03T08:50:42.505265+00:00",
+      "description": null,
+      "order": 1,
+      "usecase": "Large Language Models (LLM)"
+    },
+    "created_at": "2025-03-06T13:06:44Z",
+    "description": "Llama 3.1 (8B parameters version) is an auto-regressive language model that uses an optimized transformer architecture. It was released by Meta AI on July 23, 2024, and utilizes supervised fine-tuning (SFT) and reinforcement learning with human feedback (RLHF) to align with human preferences for helpfulness and safety. The knowledge cutoff for this model is December 31, 2023.\n",
+    "documentation_url": "https://llama-3-1-8b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/Llama-3.1-8B-Instruct",
+    "id": "c34e7c87-335b-4d3b-b789-665a68903dac",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "meta-llama/Llama-3.1-8B-Instruct"
+      ],
+      "api_base_url": "https://llama-3-1-8b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "MMLU-Pro",
+          "benchmark_score": 31.09
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 23.76
+        }
+      ],
+      "context": "131k",
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text",
+            "json_object",
+            "json_schema"
+          ],
+          "streaming": true,
+          "use_case_tag": [
+            "code_chat",
+            "code_completion",
+            "code_explanation",
+            "emotion_detection",
+            "entity_extraction",
+            "multi_language_coding",
+            "multilingual",
+            "paraphrasing",
+            "sentiment_analysis",
+            "summarization",
+            "text_generation",
+            "text_only_compatible",
+            "translation"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "llm",
+          "params": {
+            "context_size_k": 131,
+            "max_output_token_k": 131
+          }
+        },
+        "nb_of_billion_parameters": 8,
+        "quantization": "fp16"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/Llama-3.1-8B-Instruct",
+      "publishing_information": {
+        "endpoint_publication_date": "06/03/2025",
+        "knowledge_cutoff": "31/12/2023",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "Llama 3.1 Community",
+        "licence_url": "https://llama-3-1-8b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "23/07/2024",
+        "publisher": "meta-llama",
+        "series": "llama",
+        "source": "huggingface"
+      },
+      "tags": [
+        "Streaming"
+      ],
+      "usage_information": {
+        "avg_throughtput": 2,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.1,
+            "price_unit": "million_input_tokens"
+          },
+          {
+            "price": 0.1,
+            "price_unit": "million_output_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "new"
+      }
+    },
+    "name": "Llama-3.1-8B-Instruct",
+    "openapi_url": "https://llama-3-1-8b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v3.1"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-30T14:18:00.158256+00:00",
+      "description": "Embeddings transform complex data into numerical vectors, capturing essential properties for efficient processing and similarity analysis in AI systems.",
+      "order": 5,
+      "usecase": "Embeddings"
+    },
+    "created_at": "2024-11-18T15:34:10Z",
+    "description": "The BGE-M3 model, developed by the BAAI and released in early 2024, is a powerful multilingual multifunctional and multigranular embedding model designed for retrieval tasks. It supports dense, multi-vector, and sparse retrieval while handling texts of varying lengths across over 100 languages.\n",
+    "documentation_url": "https://bge-m3.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/BGE-M3",
+    "id": "a0f77c47-1d6f-42ee-938d-dd4dee4ffbe1",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "BAAI/bge-m3"
+      ],
+      "api_base_url": "https://bge-m3.endpoints.kepler.ai.cloud.ovh.net/api/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "mteb_mean_ask",
+          "benchmark_score": 59.54
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 59.54
+        }
+      ],
+      "context_size": 8192,
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "embedding_vector"
+          ],
+          "reasoning": false,
+          "response_format": [],
+          "streaming": false,
+          "use_case_tag": [
+            "multilingual"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "embedding",
+          "params": {
+            "context_size": 8192,
+            "output_dimension": 1024
+          }
+        },
+        "nb_of_billion_parameters": 0.567,
+        "quantization": "fp16"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/BGE-M3",
+      "publishing_information": {
+        "endpoint_publication_date": "07/11/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "en"
+        ],
+        "licence_name": "MIT",
+        "licence_url": "https://bge-m3.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "27/01/2024",
+        "publisher": "BAAI",
+        "series": "bge",
+        "source": "huggingface"
+      },
+      "tags": [
+        ""
+      ],
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.01,
+            "price_unit": "million_input_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "BGE-M3",
+    "openapi_url": "https://bge-m3.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2025-02-03T08:51:11.219452+00:00",
+      "description": null,
+      "order": 4,
+      "usecase": "Visual LLM"
+    },
+    "created_at": "2025-01-08T16:38:35Z",
+    "description": "LLaVa combines a pre-trained large language model with a pre-trained vision encoder for multimodal (image + text) chatbot use cases. LLaVa-NeXT (also known as LLaVa-1.6) improves upon the 1.5 series by incorporating higher image resolutions and more reasoning/OCR datasets.\n",
+    "documentation_url": "https://llava-next-mistral-7b.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/llava-next-mistral-7b",
+    "id": "ae265ea3-2a5f-439f-91f2-65c7992661ef",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "llava-hf/llava-v1.6-mistral-7b-hf"
+      ],
+      "api_base_url": "https://llava-next-mistral-7b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "AVG OpenVLM",
+          "benchmark_score": 45.8
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 45.8
+        }
+      ],
+      "context": "32k",
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text",
+            "image"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text",
+            "json_object",
+            "json_schema"
+          ],
+          "streaming": true,
+          "use_case_tag": [
+            "multimodal"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "vlm",
+          "params": {
+            "context_size_k": 32,
+            "max_images_per_prompt": 5,
+            "max_output_token_k": 32,
+            "supported_aspect_ratios": [
+              "336x336",
+              "672x672",
+              "336x672",
+              "672x336",
+              "336x1008",
+              "1008x336",
+              "336x1344",
+              "1344x336"
+            ]
+          }
+        },
+        "nb_of_billion_parameters": 7,
+        "quantization": "fp16"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/llava-next-mistral-7b",
+      "publishing_information": {
+        "endpoint_publication_date": "08/01/2025",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "Apache 2.0",
+        "licence_url": "https://llava-next-mistral-7b.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "20/02/2024",
+        "publisher": "llava-hf",
+        "series": "llava-next",
+        "source": "huggingface"
+      },
+      "tags": [
+        "Streaming"
+      ],
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.29,
+            "price_unit": "million_input_tokens"
+          },
+          {
+            "price": 0.29,
+            "price_unit": "million_output_tokens"
+          },
+          {
+            "price": 0,
+            "price_unit": "pixels_to_token"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "llava-next-mistral-7b",
+    "openapi_url": "https://llava-next-mistral-7b.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Multimodal"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:18:44.762016+00:00",
+      "description": "Audio tasks in AI focus on accurately recognize, transcribe and understand spoken language and other audio signals.",
+      "order": 8,
+      "usecase": "Audio Analysis"
+    },
+    "created_at": "2024-10-21T13:04:36Z",
+    "description": "This NVIDIA TTS model generates natural-sounding German speech from raw text without requiring additional information.\n",
+    "documentation_url": "https://nvr-tts-de-de.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/nvr-tts-de-de",
+    "id": "a677c6f0-59bd-4df0-a300-719d20628517",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "NVIDIA-RIVA"
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "sound"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "audio"
+          ],
+          "streaming": false,
+          "use_case_tag": [
+            "text-to-speech"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "tts",
+          "params": {
+            "input_languages": [
+              "de-de"
+            ],
+            "output_languages": [
+              "de-de"
+            ]
+          }
+        },
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/nvr-tts-de-de",
+      "publishing_information": {
+        "endpoint_publication_date": "28/06/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "de-de"
+        ],
+        "licence_name": "Riva license",
+        "licence_url": "https://nvr-tts-de-de.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "None",
+        "publisher": "NVIDIA Riva",
+        "series": "NVIDIA Riva",
+        "source": "NVIDIA"
+      },
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "million_input_chars"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "nvr-tts-de-de",
+    "openapi_url": "https://nvr-tts-de-de.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Text To Speech"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:17:39.93625+00:00",
+      "description": "Natural Language Processing AI models are able to understand human language to perform tasks such as information extraction or summarization.",
+      "order": 6,
+      "usecase": "Natural Language Processing"
+    },
+    "created_at": "2024-10-21T13:04:35Z",
+    "description": "The Bart large CNN model, published by Meta AI, is a fine-tuned version of BART specifically trained for summarization tasks using the CNN/Daily Mail dataset. It is one of the best pre-trained models available for abstractive text summarization.\n",
+    "documentation_url": "https://bart-large-cnn.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/bart-large-cnn",
+    "id": "6f662ffe-4866-45a1-bdf1-86764294c6ad",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "facebook/bart-large-cnn"
+      ],
+      "api_base_url": "https://bart-large-cnn.endpoints.kepler.ai.cloud.ovh.net/api/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "glue_mnli",
+          "benchmark_score": 89.9
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 89.9
+        }
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text"
+          ],
+          "streaming": false,
+          "use_case_tag": [
+            "summarization"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "summarization",
+          "params": []
+        },
+        "nb_of_billion_parameters": 0.406,
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/bart-large-cnn",
+      "publishing_information": {
+        "endpoint_publication_date": "26/09/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "en"
+        ],
+        "licence_name": "MIT",
+        "licence_url": "https://bart-large-cnn.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "21/02/2020",
+        "publisher": "facebook",
+        "series": "bart",
+        "source": "huggingface"
+      },
+      "tags": [
+        ""
+      ],
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "million_input_chars"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "bart-large-cnn",
+    "openapi_url": "https://bart-large-cnn.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:17:39.93625+00:00",
+      "description": "Natural Language Processing AI models are able to understand human language to perform tasks such as information extraction or summarization.",
+      "order": 6,
+      "usecase": "Natural Language Processing"
+    },
+    "created_at": "2024-10-21T13:04:35Z",
+    "description": "This Bert base model is a fine-tuned version of BERT, developed by NLP Town. This model is specifically trained for sentiment analysis across six languages: English, Dutch, German, French, Spanish, and Italian. It predicts the sentiment of a review on a scale of 1 to 5 stars.\n",
+    "documentation_url": "https://bert-base-multilingual-uncased-sentiment.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/bert-base-multilingual-uncased-sentiment",
+    "id": "fb0df327-3483-45bc-a7b3-5bfb183a22e0",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "nlptown/bert-base-multilingual-uncased-sentiment"
+      ],
+      "api_base_url": "https://bert-base-multilingual-uncased-sentiment.endpoints.kepler.ai.cloud.ovh.net/api/",
+      "benchmark_results": [
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 100
+        }
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "bert_5_starts_ranking"
+          ],
+          "reasoning": false,
+          "response_format": [],
+          "streaming": false,
+          "use_case_tag": [
+            "sentiment_analysis"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "sentiment_detection",
+          "params": []
+        },
+        "nb_of_billion_parameters": 0.167,
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/bert-base-multilingual-uncased-sentiment",
+      "publishing_information": {
+        "endpoint_publication_date": "26/09/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "en",
+          "du",
+          "de",
+          "fr",
+          "it",
+          "es"
+        ],
+        "licence_name": "MIT",
+        "licence_url": "https://bert-base-multilingual-uncased-sentiment.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "14/02/2020",
+        "publisher": "nlptown",
+        "series": "bert",
+        "source": "huggingface"
+      },
+      "tags": [
+        ""
+      ],
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "million_input_chars"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "bert-base-multilingual-uncased-sentiment",
+    "openapi_url": "https://bert-base-multilingual-uncased-sentiment.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Sentiment Analysis"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:18:44.762016+00:00",
+      "description": "Audio tasks in AI focus on accurately recognize, transcribe and understand spoken language and other audio signals.",
+      "order": 8,
+      "usecase": "Audio Analysis"
+    },
+    "created_at": "2024-10-21T13:04:36Z",
+    "description": "This NVIDIA TTS model generates natural-sounding American English speech from raw text without requiring additional information.\n",
+    "documentation_url": "https://nvr-tts-en-us.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/nvr-tts-en-us",
+    "id": "520bbfcc-a198-43b1-af5b-a1691dc70f9f",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "NVIDIA-RIVA"
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "sound"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "audio"
+          ],
+          "streaming": false,
+          "use_case_tag": [
+            "text-to-speech"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "tts",
+          "params": {
+            "input_languages": [
+              "en-us"
+            ],
+            "output_languages": [
+              "en-us"
+            ]
+          }
+        },
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/nvr-tts-en-us",
+      "publishing_information": {
+        "endpoint_publication_date": "28/06/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "en-us"
+        ],
+        "licence_name": "Riva license",
+        "licence_url": "https://nvr-tts-en-us.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "None",
+        "publisher": "NVIDIA Riva",
+        "series": "NVIDIA Riva",
+        "source": "NVIDIA"
+      },
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "million_input_chars"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "nvr-tts-en-us",
+    "openapi_url": "https://nvr-tts-en-us.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Text To Speech"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2024-04-17T10:18:44.762016+00:00",
+      "description": "Audio tasks in AI focus on accurately recognize, transcribe and understand spoken language and other audio signals.",
+      "order": 8,
+      "usecase": "Audio Analysis"
+    },
+    "created_at": "2024-10-21T13:04:36Z",
+    "description": "This NVIDIA ASR model allows you to recognize and transcribe European French audio speech into text. It is trained on diverse datasets to ensure high accuracy across different accents and domains.\n",
+    "documentation_url": "https://nvr-asr-fr-fr.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/nvr-asr-fr-fr",
+    "id": "c9a45048-d4de-43f2-a84c-8aad36ca9c2d",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "NVIDIA-RIVA"
+      ],
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "sound"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text"
+          ],
+          "streaming": false,
+          "use_case_tag": [
+            "speech_to_text"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "asr",
+          "params": {
+            "input_languages": [
+              "fr-fr"
+            ],
+            "output_languages": [
+              "fr-fr"
+            ]
+          }
+        },
+        "quantization": "fp32"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/nvr-asr-fr-fr",
+      "publishing_information": {
+        "endpoint_publication_date": "28/06/2024",
+        "knowledge_cutoff": "None",
+        "languages": [
+          "fr-fr"
+        ],
+        "licence_name": "Riva license",
+        "licence_url": "https://nvr-asr-fr-fr.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "None",
+        "publisher": "NVIDIA",
+        "series": "Riva",
+        "source": "NVIDIA"
+      },
+      "usage_information": {
+        "avg_throughtput": 1,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0,
+            "price_unit": "audio_duration_seconds"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "live"
+      }
+    },
+    "name": "nvr-asr-fr-fr",
+    "openapi_url": "https://nvr-asr-fr-fr.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [
+      "Automatic Speech Recognition"
+    ],
+    "version": "v1.0"
+  },
+  {
+    "available": true,
+    "category": {
+      "created_at": "2025-02-03T08:50:42.505265+00:00",
+      "description": null,
+      "order": 1,
+      "usecase": "Large Language Models (LLM)"
+    },
+    "created_at": "2025-04-01T15:10:31Z",
+    "description": "Llama 3.3 is an instruction-tuned generative language model optimized for multilingual dialogue use cases. It was released by Meta AI on December 6, 2024, and utilizes an advanced transformer architecture and is designed to align with human preferences for helpfulness and safety through supervised fine-tuning (SFT) and reinforcement learning with human feedback (RLHF). The knowledge cutoff for this 70B model is December 31, 2023.\n",
+    "documentation_url": "https://llama-3-3-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/readme",
+    "gradio_url": "https://playground.endpoints.ai.ovh.net/Meta-Llama-3_3-70B-Instruct",
+    "id": "c968b503-27fa-451d-b59d-1b0ff91d304d",
+    "isNew": false,
+    "metadata": {
+      "aliases": [
+        "meta-llama/Llama-3.3-70B-Instruct"
+      ],
+      "api_base_url": "https://llama-3-3-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/",
+      "api_model_name": "Meta-Llama-3_3-70B-Instruct",
+      "benchmark_results": [
+        {
+          "benchmark_name": "MMLU-Pro",
+          "benchmark_score": 48
+        },
+        {
+          "benchmark_name": "default",
+          "benchmark_score": 44.85
+        }
+      ],
+      "context": "131k",
+      "model_specs": {
+        "capabilities": {
+          "fill_in_the_middle": false,
+          "function_calling": false,
+          "input_modality": [
+            "text"
+          ],
+          "output_modality": [
+            "text"
+          ],
+          "reasoning": false,
+          "response_format": [
+            "raw_text",
+            "json_object",
+            "json_schema"
+          ],
+          "streaming": true,
+          "use_case_tag": [
+            "code_chat",
+            "code_completion",
+            "code_explanation",
+            "emotion_detection",
+            "entity_extraction",
+            "multi_language_coding",
+            "multilingual",
+            "paraphrasing",
+            "sentiment_analysis",
+            "summarization",
+            "text_generation",
+            "text_only_compatible",
+            "translation"
+          ]
+        },
+        "model_parameters": {
+          "parameters_type": "llm",
+          "params": {
+            "context_size_k": 131,
+            "max_output_token_k": 131
+          }
+        },
+        "nb_of_billion_parameters": 70,
+        "quantization": "fp8"
+      },
+      "playground_url": "https://playground.endpoints.ai.ovh.net/Meta-Llama-3_3-70B-Instruct",
+      "publishing_information": {
+        "endpoint_publication_date": "20/02/2025",
+        "knowledge_cutoff": "31/12/2023",
+        "languages": [
+          "*"
+        ],
+        "licence_name": "Llama 3.3 Community",
+        "licence_url": "https://llama-3-3-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/license",
+        "model_eol_date": "None",
+        "model_publication_date": "06/12/2024",
+        "publisher": "meta-llama",
+        "series": "llama",
+        "source": "huggingface"
+      },
+      "tags": [
+        "Streaming"
+      ],
+      "usage_information": {
+        "avg_throughtput": 2,
+        "avg_throughtput_unit": "empirical",
+        "pricing": [
+          {
+            "price": 0.67,
+            "price_unit": "million_input_tokens"
+          },
+          {
+            "price": 0.67,
+            "price_unit": "million_output_tokens"
+          }
+        ],
+        "rate_limit": {
+          "rate_limit_api": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 400
+            }
+          ],
+          "rate_limit_api_anonymous": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ],
+          "rate_limit_playground": [
+            {
+              "rate_limit_unit": "req/m",
+              "rate_limit_value": 2
+            }
+          ]
+        },
+        "status": "new"
+      }
+    },
+    "name": "Meta-Llama-3_3-70B-Instruct",
+    "openapi_url": "https://llama-3-3-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/doc/openapi.json",
+    "tags": [],
+    "version": "v1.0"
+  }
+]
