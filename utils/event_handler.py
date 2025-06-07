@@ -1,14 +1,30 @@
 import logging
 import re
-from typing import Any, Dict
+from typing import Any
 
 from utils.command_router import CommandRouter
 from utils.zulip_client import ZulipBotClient
 from utils.bot_ai import BotAI
-from utils.command_router import CommandRouter
 
 class ZulipEventHandler:
-    def __init__(self, zulip_client: ZulipBotClient, bot_ai: BotAI, db, session_manager, contexts, bot_name, version, permissions_set_context, whitelist_set, command_router : CommandRouter):
+    """
+    Handles all incoming Zulip events (messages) and dispatches them
+    to the appropriate command or bot logic.
+    """
+
+    def __init__(
+        self,
+        zulip_client: ZulipBotClient,
+        bot_ai: BotAI,
+        db,
+        session_manager,
+        contexts,
+        bot_name,
+        version,
+        permissions_set_context,
+        whitelist_set,
+        command_router: CommandRouter,
+    ):
         self.zulip_client = zulip_client
         self.bot_ai = bot_ai
         self.db = db
@@ -20,101 +36,155 @@ class ZulipEventHandler:
         self.whitelist_set = whitelist_set
         self.command_router = command_router
 
-    def is_user_whitelisted(self, email):
-        return email in self.whitelist_set
+        logging.info(
+            "[ZulipEventHandler] Initialized with bot: %s, version: %s, contexts: %s, whitelist size: %d",
+            bot_name,
+            version,
+            list(contexts.keys()) if isinstance(contexts, dict) else contexts,
+            len(whitelist_set) if whitelist_set else 0
+        )
 
-    def handle(self, event):
-        if event["type"] != "message":
+    def is_user_whitelisted(self, email: str) -> bool:
+        whitelisted = email in self.whitelist_set
+        logging.debug("[ZulipEventHandler] is_user_whitelisted(%s): %s", email, whitelisted)
+        return whitelisted
+
+    def handle(self, event: dict):
+        """
+        Main entrypoint for event handling.
+        Routes messages to commands or AI as appropriate.
+        """
+        logging.debug("[ZulipEventHandler] Received event: %s", event)
+
+        if event.get("type") != "message":
+            logging.debug("[ZulipEventHandler] Ignored non-message event: %s", event.get("type"))
             return
-        msg = event["message"]
-        content = msg["content"].strip()
 
-        if msg["sender_email"] == self.zulip_client.client.email or msg["sender_email"] == "notification-bot@zulip.com":
+        msg = event.get("message")
+        if not msg:
+            logging.warning("[ZulipEventHandler] No message found in event.")
             return
 
-        if not self.is_user_whitelisted(msg["sender_email"]):
+        content = msg.get("content", "").strip()
+        sender_email = msg.get("sender_email")
+        logging.info("[ZulipEventHandler] Handling message from %s: %r", sender_email, content)
+
+        # Ignore self or notification bot messages
+        if sender_email == self.zulip_client.client.email or sender_email == "notification-bot@zulip.com":
+            logging.debug("[ZulipEventHandler] Ignoring message from self or notification bot.")
+            return
+
+        # Whitelist check
+        if not self.is_user_whitelisted(sender_email):
+            logging.warning("[ZulipEventHandler] Unauthorized sender: %s", sender_email)
             self.zulip_client.send_reply(
                 "You are not authorized to use this bot. Please contact an administrator.", msg)
             return
 
+        # Ignore unmentioned public messages
         if (
-            msg["type"] != "private"
+            msg.get("type") != "private"
             and not re.search(r"@\*\*{bot}\*\*".format(bot=self.bot_name), content)
             and not re.search(r"@{bot}".format(bot=self.bot_name), content)
         ):
+            logging.debug("[ZulipEventHandler] Message not addressed to bot, ignoring.")
             return
 
+        # Subcommand parsing and content cleanup
         subcommands = self.command_router.get_subcommands(content)
+        logging.debug("[ZulipEventHandler] Extracted subcommands: %s", subcommands)
+
         content = re.sub(r"@\*\*{bot}\*\*".format(bot=self.bot_name), "", content)
         content = re.sub("@{bot}".format(bot=self.bot_name), "", content)
         content = content.strip()
         content = self.command_router.remove_subcommands(content, subcommands)
+        logging.debug("[ZulipEventHandler] Cleaned message content: %r", content)
 
-        # Dispatch commands
+        # Dispatch admin/context/ai commands
         if subcommands and "help" in subcommands:
+            logging.info("[ZulipEventHandler] !help command invoked.")
             self.command_router.print_help(msg, self.version)
             return
         if "contexts" in subcommands:
+            logging.info("[ZulipEventHandler] !contexts command invoked.")
             help_message = "Available contexts:\n"
-            for context_name, context_value in self.contexts:
+            for context_name, context_value in (self.contexts if isinstance(self.contexts, list) else self.contexts.items()):
                 help_message += f"- `!{context_name}`: {context_value}\n"
             self.zulip_client.send_reply(help_message, msg)
             return
         if "me" in subcommands:
+            logging.info("[ZulipEventHandler] !me command invoked (not implemented).")
             self.zulip_client.send_reply("This functionality is not implemented yet.", msg)
             return
         if "set" in subcommands:
+            logging.info("[ZulipEventHandler] !set command invoked.")
             self.command_router.process_set(self.zulip_client.client, msg, subcommands, content)
             return
         if "unset" in subcommands:
+            logging.info("[ZulipEventHandler] !unset command invoked.")
             self.command_router.process_unset(self.zulip_client.client, msg, subcommands, content)
             return
         if "whitelist" in subcommands:
+            logging.info("[ZulipEventHandler] !whitelist command invoked.")
             self.command_router.process_whitelist(self.zulip_client.client, msg, subcommands, content)
             return
+        if "ai" in subcommands:
+            logging.info("[ZulipEventHandler] !ai command invoked.")
+            self.command_router.process_ai(self.zulip_client.client, msg, subcommands, content)
+            return
 
-        # --- Context injection (contexts are handled as extra system messages) ---
+        # Context injection for conversation (add contexts as extra system messages if present)
         append_after_index = 1
-        context_names = [context[0] for context in self.contexts]
-        context_map = {context[0]: context[1] for context in self.contexts}
-        messages = [{"role": "system", "content": self.bot_ai.prompt}, {"role": "user", "content": f"{content}"}]
+        if isinstance(self.contexts, list):
+            context_names = [context[0] for context in self.contexts]
+            context_map = {context[0]: context[1] for context in self.contexts}
+        elif isinstance(self.contexts, dict):
+            context_names = list(self.contexts.keys())
+            context_map = self.contexts
+        else:
+            context_names = []
+            context_map = {}
+
+        messages = [{"role": "system", "content": self.bot_ai.bot_prompt}, {"role": "user", "content": f"{content}"}]
         for context_name in context_names:
             if context_name in subcommands:
                 context_value = context_map[context_name]
                 messages.insert(append_after_index, {"role": "system", "content": f"{context_value}"})
                 append_after_index += 1
 
-        # --- Conversation/Session Memory & RAG Handling ---
+        # Conversation/session memory & (optional) RAG handling
         session_id = self.session_manager.get_session_id(msg)
         memory = self.bot_ai.get_message_history(session_id)
-        logging.debug(f"Session {session_id} current memory: {memory.messages}")
+        logging.debug("[ZulipEventHandler] Session %s current memory: %s", session_id, memory.messages)
 
         try:
-            if self.bot_ai.enable_rag or ("rag" in subcommands):
-                logging.debug(f"RAG query: {content}")
-                rag_result = self.bot_ai.enable_rag.invoke({"query": content})
+            # Use RAG if enabled or requested, else normal chat
+            if getattr(self.bot_ai, "enable_rag", False) or ("rag" in subcommands):
+                logging.info("[ZulipEventHandler] RAG mode invoked.")
+                rag_result = self.bot_ai.rag_chain.invoke({"query": content})
                 response = rag_result["result"]
-                logging.debug(f"RAG raw result: {rag_result!r}")
+                logging.debug("[ZulipEventHandler] RAG raw result: %r", rag_result)
             else:
-                logging.debug(f"LangChain input (content): {content!r}")
+                logging.info("[ZulipEventHandler] Passing to LangChain chatbot. Content: %r", content)
                 result = self.bot_ai.chatbot.invoke({"input": content}, config={"configurable": {"session_id": session_id}})
-                response = result.content
-                logging.debug(f"LangChain result raw object: {result!r}")
-
+                response = getattr(result, "content", result)
+                logging.debug("[ZulipEventHandler] LangChain result raw object: %r", result)
                 # Token usage logging
                 if hasattr(result, "response_metadata") and "token_usage" in result.response_metadata:
                     usage = result.response_metadata["token_usage"]
                     prompt_tokens = usage.get("prompt_tokens", "?")
                     completion_tokens = usage.get("completion_tokens", "?")
                     total_tokens = usage.get("total_tokens", "?")
-                    logging.info(f"TOKENS: Prompt: {prompt_tokens}, Completion: {completion_tokens}, Total: {total_tokens}")
+                    logging.info("[ZulipEventHandler] TOKENS: Prompt: %s, Completion: %s, Total: %s", prompt_tokens, completion_tokens, total_tokens)
                 else:
-                    logging.info("No token usage information available.")
-
-                if "</think>" in response:
+                    logging.info("[ZulipEventHandler] No token usage information available.")
+                # Remove any internal tags, e.g. </think>
+                if isinstance(response, str) and "</think>" in response:
                     response = response.split("</think>", 1)[-1].strip()
         except Exception as e:
-            logging.error(f"AI error: {e}", exc_info=True)
+            logging.error("[ZulipEventHandler] AI error: %s", e, exc_info=True)
             response = "Sorry, there was a problem with the AI backend."
 
+        # Finally, send reply
+        logging.info("[ZulipEventHandler] Sending reply to %s", sender_email)
         self.zulip_client.send_reply(response, msg)

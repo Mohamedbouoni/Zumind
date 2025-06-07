@@ -1,9 +1,13 @@
+import logging
 from langchain_mistralai import ChatMistralAI
 
 class OVHCloudBackend:
+    """
+    OVHCloud LLM backend for LangChain. Supports multiple OVHCloud-hosted models.
+    """
     PROVIDER_KEY = "ovhcloud"
 
-    # List your models and endpoints here
+    # Define available OVHCloud models and their API endpoints
     MODELS = {
         "DeepSeek-R1-Distill-Llama-70B": {
             "model_name": "DeepSeek-R1-Distill-Llama-70B",
@@ -15,22 +19,46 @@ class OVHCloudBackend:
         }
     }
 
-    def __init__(self, api_key):
+    def __init__(self, api_key: str):
         self.api_key = api_key
+        logging.info("[OVHCloudBackend] Initialized with provided API key.")
 
-    def build_llm(self, model_name, prompt):
+    def build_llm(self, model_name: str, prompt) -> ChatMistralAI:
+        """
+        Constructs and returns a ChatMistralAI instance for the given model name.
+        """
+        logging.info(f"[OVHCloudBackend] Building LLM for model: {model_name}")
         model_info = self.MODELS.get(model_name)
         if not model_info:
+            logging.error(f"Requested unknown OVHCloud model: {model_name}")
             raise ValueError(f"Unknown OVHCloud model: {model_name}")
-        return ChatMistralAI(
+        llm = ChatMistralAI(
             model=model_info["model_name"],
             api_key=self.api_key,
             endpoint=model_info["endpoint"],
             max_tokens=4096
         )
+        logging.debug(f"[OVHCloudBackend] Created ChatMistralAI instance for '{model_name}'")
+        return llm
 
     def list_models(self):
+        """
+        Lists all available OVHCloud models.
+        """
+        logging.info("[OVHCloudBackend] Listing all supported OVHCloud models.")
         return list(self.MODELS.keys())
 
-    def get_model_info(self, model_name):
+    def get_model_info(self, model_name: str):
+        """
+        Retrieves info (name, endpoint) for the specified model.
+        """
+        logging.info(f"[OVHCloudBackend] Getting info for model: {model_name}")
         return self.MODELS.get(model_name)
+
+    def is_model_valid(self, model_name: str) -> bool:
+        """
+        Returns True if the specified model_name is available in OVHCloud.
+        """
+        valid = model_name in self.MODELS
+        logging.debug(f"[OVHCloudBackend] Model '{model_name}' valid: {valid}")
+        return valid

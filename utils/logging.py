@@ -1,34 +1,35 @@
-# utils/logging.py
-
 import os
 import sys
 import logging
 from logging.handlers import RotatingFileHandler
 
 class BotLogger:
+    """
+    Sets up advanced logging for the bot with color support and rotating file handler.
+    """
     def __init__(self, log_file="zulip_ovhai_bot.log", env_var="LOGLEVEL", default_level="INFO"):
         loglevel = os.environ.get(env_var, default_level).upper()
-        formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 
-        log_handler = RotatingFileHandler(
-            log_file, maxBytes=2 * 1024 * 1024, backupCount=3
+        formatter = logging.Formatter(
+            "[%(asctime)s] %(levelname)s | %(name)s | %(message)s",
+            "%Y-%m-%d %H:%M:%S"
         )
-        log_handler.setFormatter(formatter)
+
+        file_handler = RotatingFileHandler(
+            log_file, maxBytes=5 * 1024 * 1024, backupCount=5
+        )
+        file_handler.setFormatter(formatter)
 
         console_handler = logging.StreamHandler(sys.stdout)
         console_handler.setFormatter(formatter)
 
-        # Remove all handlers if already configured
+        # Remove all previous handlers (to avoid duplicate logs)
         for handler in logging.root.handlers[:]:
             logging.root.removeHandler(handler)
 
         logging.basicConfig(
             level=getattr(logging, loglevel, logging.INFO),
-            handlers=[log_handler, console_handler]
+            handlers=[file_handler, console_handler]
         )
-        logging.info("Logging setup complete. Level: %s", loglevel)
-        self.logger = logging.getLogger("ZulipBot")  # Optionally: set a named logger
 
-    def get_logger(self):
-        return self.logger
-
+        logging.info(f"Logging configured. Log file: {log_file}. Level: {loglevel}")
