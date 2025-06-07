@@ -1,9 +1,10 @@
 import os
 import sys
 from dotenv import load_dotenv
+
 from utils.logging import BotLogger
 from utils.db import BotDB
-from utils.ai import BotAI
+from utils.bot_ai import BotAI
 from utils.zulip_client import ZulipBotClient
 from utils.session import SessionManager
 from utils.command_router import CommandRouter
@@ -11,12 +12,32 @@ from utils.event_handler import ZulipEventHandler
 from utils.config import BotConfig
 
 def main():
-    load_dotenv()
-    BotLogger(log_file="zulip_ovhai_bot.log", env_var="LOGLEVEL", default_level="DEBUG")
+    """
+    Main entry point for the Zulip AI-powered bot.
+    Initializes dependencies, loads config, and starts the Zulip event handler loop.
+    """
+    load_dotenv()  # Load environment variables from .env file
+
+    # Logging setup
+    BotLogger(
+        log_file="zulip_ovhai_bot.log",
+        env_var="LOGLEVEL",
+        default_level="DEBUG"
+    )
+
+    # Initialize dependencies
     db = BotDB()
     zulip_client = ZulipBotClient()
     config = BotConfig(zulip_client.client)
-    bot_ai = BotAI(db=db, model_name=config.MODEL_NAME, api_key=config.API_KEY, model_url=config.MODEL_URL, bot_prompt=config.BOT_PROMPT)
+
+    # Initialize core services
+    bot_ai = BotAI(
+        db=db,
+        default_model_name=config.MODEL_NAME,
+        default_api_key=config.API_KEY,
+        # model_url=config.MODEL_URL,
+        bot_prompt=config.BOT_PROMPT
+    )
     session_manager = SessionManager()
     command_router = CommandRouter(
         db=db,
@@ -25,6 +46,7 @@ def main():
         permissions_set_context=config.PERMISSIONS_SET_CONTEXT,
         contexts={},
         whitelist_set=config.whitelisted_users_set,
+        ai=bot_ai
     )
     event_handler = ZulipEventHandler(
         zulip_client=zulip_client,
@@ -38,10 +60,17 @@ def main():
         whitelist_set=config.whitelisted_users_set,
         command_router=command_router,
     )
+
+    # Initial database context sync
     db.refetch_contexts()
+
+    # Check Zulip authentication
     result = zulip_client.client.get_profile()
     if result.get("code") == "UNAUTHORIZED":
+        print("Invalid Zulip API key. Exiting.", file=sys.stderr)
         sys.exit(1)
+
+    # Start main Zulip event loop
     zulip_client.client.call_on_each_event(event_handler.handle)
 
 if __name__ == "__main__":

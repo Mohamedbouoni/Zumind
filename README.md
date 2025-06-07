@@ -140,7 +140,7 @@ python3 -m venv env # optional
 source env/bin/activate # optional
 
 pip install -r requirements.txt
-python3 bot.py
+python3 main.py
 ```
 
 4. You may also want to modify the bot role in `.env` which says: `"You are an internal chatbot assistant in a software development company."`

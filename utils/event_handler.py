@@ -1,11 +1,14 @@
 import logging
 import re
 from typing import Any, Dict
+
+from utils.command_router import CommandRouter
 from utils.zulip_client import ZulipBotClient
-from utils.ai import BotAI
+from utils.bot_ai import BotAI
+from utils.command_router import CommandRouter
 
 class ZulipEventHandler:
-    def __init__(self, zulip_client: ZulipBotClient, bot_ai: BotAI, db, session_manager, contexts, bot_name, version, permissions_set_context, whitelist_set, command_router):
+    def __init__(self, zulip_client: ZulipBotClient, bot_ai: BotAI, db, session_manager, contexts, bot_name, version, permissions_set_context, whitelist_set, command_router : CommandRouter):
         self.zulip_client = zulip_client
         self.bot_ai = bot_ai
         self.db = db
