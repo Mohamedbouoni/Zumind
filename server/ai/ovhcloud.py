@@ -22,47 +22,47 @@ class OVHCloudBackend:
         # OpenAI-Compatible Models (LLMs, VLMs, Code Models)
         "Qwen2.5-Coder-32B-Instruct"              : {
             "model_name": "Qwen2.5-Coder-32B-Instruct",
-            "endpoint"  : "https://qwen-2-5-coder-32b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+            "endpoint"  : "https://qwen-2-5-coder-32b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/"
         },
         "Qwen2.5-VL-72B-Instruct"                 : {
             "model_name": "Qwen2.5-VL-72B-Instruct",
-            "endpoint"  : "https://qwen-2-5-vl-72b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+            "endpoint"  : "https://qwen-2-5-vl-72b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/"
         },
         "Mistral-Nemo-Instruct-2407"              : {
             "model_name": "Mistral-Nemo-Instruct-2407",
-            "endpoint"  : "https://mistral-nemo-instruct-2407.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+            "endpoint"  : "https://mistral-nemo-instruct-2407.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/"
         },
         "Mixtral-8x7B-Instruct-v0.1"              : {
             "model_name": "Mixtral-8x7B-Instruct-v0.1",
-            "endpoint"  : "https://mixtral-8x7b-instruct-v01.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+            "endpoint"  : "https://mixtral-8x7b-instruct-v01.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/"
         },
         "Meta-Llama-3_1-70B-Instruct"             : {
             "model_name": "Meta-Llama-3_1-70B-Instruct",
-            "endpoint"  : "https://llama-3-1-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+            "endpoint"  : "https://llama-3-1-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/"
         },
         "DeepSeek-R1-Distill-Llama-70B"           : {
             "model_name": "DeepSeek-R1-Distill-Llama-70B",
-            "endpoint"  : "https://deepseek-r1-distill-llama-70b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+            "endpoint"  : "https://deepseek-r1-distill-llama-70b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/"
         },
         "mamba-codestral-7B-v0.1"                 : {
             "model_name": "mamba-codestral-7B-v0.1",
-            "endpoint"  : "https://mamba-codestral-7b-v0-1.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+            "endpoint"  : "https://mamba-codestral-7b-v0-1.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/"
         },
         "Mistral-7B-Instruct-v0.3"                : {
             "model_name": "Mistral-7B-Instruct-v0.3",
-            "endpoint"  : "https://mistral-7b-instruct-v0-3.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+            "endpoint"  : "https://mistral-7b-instruct-v0-3.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/"
         },
         "Llama-3.1-8B-Instruct"                   : {
             "model_name": "Llama-3.1-8B-Instruct",
-            "endpoint"  : "https://llama-3-1-8b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+            "endpoint"  : "https://llama-3-1-8b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/"
         },
         "llava-next-mistral-7b"                   : {
             "model_name": "llava-next-mistral-7b",
-            "endpoint"  : "https://llava-next-mistral-7b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+            "endpoint"  : "https://llava-next-mistral-7b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/"
         },
         "Meta-Llama-3_3-70B-Instruct"             : {
             "model_name": "Meta-Llama-3_3-70B-Instruct",
-            "endpoint"  : "https://llama-3-3-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/"
+            "endpoint"  : "https://llama-3-3-70b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/"
         },
 
         # Non-OpenAI-Compatible Models (ASR, TTS, NER, etc.)
