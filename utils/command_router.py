@@ -48,15 +48,48 @@ class CommandRouter:
         return member.get("user", {}).get("is_admin")
 
     def print_help(self, msg, version):
-        help_message = f"""# Zulip AI Assistant
-This is a chatbot assistant powered by OVHcloud AI using LangChain.
+        help_message = f"""# AI Assistant
+
+This is a chatbot assistant supporting multiple AI providers (OpenAI, OVHcloud Mistral, etc.).  
+It uses your selected model to generate replies.
 
 ## How to use
 
-To use the bot, simply mention it in a message, e.g. @**{self.bot_name}** hello!.
-...
+Mention the bot, e.g. `@**{self.bot_name}** hello!`, or send a private message.
+
+## Subcommands
+
+**General**
+- `!help` — Show this help message
+
+**AI provider/model management**
+- `!ai providers` — List all available AI providers
+- `!ai provider` — Show current provider
+- `!ai provider <provider>` — Set provider (e.g. `openai`, `ovhcloud`)
+- `!ai models` — List models for the current provider
+- `!ai model` — Show current model
+- `!ai model <model name>` — Set current model for provider
+
+**Context management**
+- `!contexts` — List all available contexts and their values
+- `!set context <name> <value>` — Upsert a context (e.g. `!set context cicada Cicada is a business wallet`)
+- `!unset context <name>` — Delete a context
+
+**Other**
+- `!new` — Start a new conversation (clear previous context)
+- `!me` — Show your user settings (if implemented)
+- `!whitelist add/remove <email>` — (Admin) Add or remove an email from the whitelist
+
+---
+
+**Examples:**
+- `@{self.bot_name} !ai provider openai !ai model gpt-4o What's the weather today?`
+- `@{self.bot_name} !contexts`
+- `@{self.bot_name} !set context cicada Cicada is a business wallet`
+- `@{self.bot_name} !new Hello!`
+
 Bot version: {version}
-"""
+    """
         self.zulip_client.send_reply(help_message, msg)
 
     # ----- Context and Whitelist Commands -----
