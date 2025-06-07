@@ -28,7 +28,7 @@ After=network.target
 [Service]
 Type=simple
 WorkingDirectory=$APP_DIR
-ExecStart=$VENV_DIR/bin/python3 $APP_DIR/bot.py
+ExecStart=$VENV_DIR/bin/python3 $APP_DIR/main.py
 Restart=always
 User=$USER
 
