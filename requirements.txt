@@ -4,6 +4,7 @@ langchain==0.3.25
 langchain_chroma==0.2.4
 langchain_community==0.3.24
 langchainhub==0.1.21
+langchain-openai==0.3.21
 openai==1.84.0
 python-dotenv
 requests==2.32.3

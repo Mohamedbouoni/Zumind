@@ -35,6 +35,9 @@ class OpenAIBackend:
         if model_name not in self.MODELS:
             logging.error(f"Requested unknown OpenAI model: {model_name}")
             raise ValueError(f"Unknown OpenAI model: {model_name}")
+        # https://python.langchain.com/docs/integrations/chat/openai/
+        # https://python.langchain.com/docs/integrations/llms/openai/
+        # https://python.langchain.com/docs/integrations/text_embedding/
         llm = ChatOpenAI(model_name=model_name, api_key=self.api_key, max_tokens=4096)
         logging.debug(f"[OpenAIBackend] Created ChatOpenAI instance for '{model_name}'")
         return llm
