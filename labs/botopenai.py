@@ -22,7 +22,7 @@ import sqlite3
 import datetime
 
 # --- 1. ENV, Folders, Logging ---
-setup_logging(log_file="zulip_chatgpt_bot.log", env_var="LOGLEVEL", default_level="DEBUG")
+setup_logging(log_file="../zulip_chatgpt_bot.log", env_var="LOGLEVEL", default_level="DEBUG")
 logging.info("Logging setup complete.")
 
 # Load the .env file
@@ -38,7 +38,7 @@ db_file, sqlite_url, conn, cur = setup_db(db_name="zulip_openai.db")
 client_openai = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
 # Set up Zulip client
-client = zulip.Client(config_file=".zuliprc")
+client = zulip.Client(config_file="../.zuliprc")
 
 PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT", "admin")
 DEFAULT_MODEL_NAME = os.environ.get("DEFAULT_MODEL_NAME", "gpt-4o")

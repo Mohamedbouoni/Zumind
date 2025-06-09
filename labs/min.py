@@ -11,7 +11,7 @@ import zulip
 import logging
 
 logging.basicConfig(level=logging.DEBUG)
-client = zulip.Client(config_file=".zuliprc")
+client = zulip.Client(config_file="../.zuliprc")
 
 def handle_message(event):
     logging.info(f"Received event: {event}")
