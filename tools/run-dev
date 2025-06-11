@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+import subprocess
+import sys
+import os
+import signal
+import time
+
+# ---- CONFIGURABLE ----
+DJANGO_CMD = [
+    sys.executable, "-m", "debugpy", "--listen", "0.0.0.0:5678",  # Remove "-m", "debugpy", ... for normal run
+    "manage.py", "runserver", "0.0.0.0:8000"
+]
+ZULIP_BOT_CMD = [sys.executable, "manage.py", "runzulipbot"]
+
+USE_DEBUGPY = True    # Set False for no remote debugging
+
+# ---- PROCESS LAUNCHING ----
+
+processes = []
+
+def start_process(cmd, name, env=None):
+    print(f"\n[run-dev] Starting: {name}\n  CMD: {' '.join(cmd)}")
+    proc = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        env=env or os.environ.copy(),
+        text=True,
+        bufsize=1,
+        universal_newlines=True,
+    )
+    processes.append((proc, name))
+    return proc
+
+def stream_output(proc, name):
+    for line in proc.stdout:
+        print(f"[{name}] {line}", end='')
+
+def kill_all_processes():
+    print("\n[run-dev] Shutting down all subprocesses...")
+    for proc, name in processes:
+        if proc.poll() is None:
+            print(f"  Terminating {name}...")
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                print(f"  Force killing {name}...")
+                proc.kill()
+    print("[run-dev] Shutdown complete.")
+
+def signal_handler(sig, frame):
+    kill_all_processes()
+    sys.exit(0)
+
+signal.signal(signal.SIGINT, signal_handler)
+signal.signal(signal.SIGTERM, signal_handler)
+
+def main():
+    print("=== RIADVICE ZulipBot Dev Runner ===")
+    print("This will run Django (manage.py runserver) and your bot (manage.py runzulipbot) in parallel.")
+    print("Remote debugging is ENABLED on port 5678." if USE_DEBUGPY else "Remote debugging is OFF.")
+
+    # Adjust Django command if debugpy is not used
+    django_cmd = DJANGO_CMD if USE_DEBUGPY else [sys.executable, "manage.py", "runserver", "0.0.0.0:8000"]
+
+    # Start Django and ZulipBot
+    django_proc = start_process(django_cmd, "django")
+    zulip_proc = start_process(ZULIP_BOT_CMD, "zulipbot")
+
+    try:
+        # Stream logs for both
+        while True:
+            for proc, name in list(processes):
+                if proc.poll() is not None:
+                    print(f"[run-dev] Process {name} exited with code {proc.returncode}.")
+                    kill_all_processes()
+                    sys.exit(proc.returncode)
+                # Non-blocking stream output
+                if not proc.stdout.closed:
+                    for line in proc.stdout:
+                        print(f"[{name}] {line}", end='')
+            time.sleep(0.2)
+    except KeyboardInterrupt:
+        kill_all_processes()
+        sys.exit(0)
+
+if __name__ == "__main__":
+    main()
