@@ -172,7 +172,7 @@ class OVHCloudProvider:
             ctx = 4096
         return ChatMistralAI(
             model=model["name"],
-            api_key=os.environ.get("OVH_AI_ENDPOINTS_ACCESS_TOKEN"),
+            api_key=os.environ.get("OVH_AI_ACCESS_TOKEN"),
             endpoint=model["endpoint"],
             max_tokens=ctx
         )

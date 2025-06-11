@@ -24,7 +24,7 @@ from server.session import SessionManager
 from server.zulip_client import ZulipBotClient
 
 
-def main():
+def main() -> None:
     """
     Main entry point for the Zulip AI-powered bot.
     Initializes all dependencies, loads configuration, and starts the Zulip event loop.
@@ -32,7 +32,6 @@ def main():
 
     # --- Load environment variables ---
     load_dotenv()
-    logging.info("Environment variables loaded from .env file.")
 
     # --- Logging setup ---
     BotLogger(

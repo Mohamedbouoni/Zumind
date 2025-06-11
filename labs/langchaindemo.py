@@ -17,17 +17,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-_OVH_AI_ENDPOINTS_ACCESS_TOKEN = os.environ.get('OVH_AI_ENDPOINTS_ACCESS_TOKEN')
-_OVH_AI_ENDPOINTS_MODEL_NAME = os.environ.get('OVH_AI_ENDPOINTS_MODEL_NAME')
-_OVH_AI_ENDPOINTS_MODEL_URL = os.environ.get('OVH_AI_ENDPOINTS_MODEL_URL')
-
-# Model config
 model = ChatMistralAI(
-    model=_OVH_AI_ENDPOINTS_MODEL_NAME,
-    api_key=_OVH_AI_ENDPOINTS_ACCESS_TOKEN,
-    endpoint=_OVH_AI_ENDPOINTS_MODEL_URL,
+    model=os.environ.get('OVH_AI_ENDPOINTS_MODEL_NAME'),
+    api_key=os.environ.get('OVH_AI_ACCESS_TOKEN'),
+    endpoint=os.environ.get('OVH_AI_ENDPOINTS_MODEL_URL'),
     max_tokens=1500
 )
+# Model config
 
 # Prompt template
 prompt = ChatPromptTemplate.from_messages([
