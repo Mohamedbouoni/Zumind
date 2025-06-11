@@ -9,8 +9,8 @@
 # ===============================================================
 import logging
 import re
-from server.providers.ovhcloud import OVHCloudProvider
-from server.providers.openai import OpenAIProvider
+from botserver.providers.ovhcloud import OVHCloudProvider
+from botserver.providers.openai import OpenAIProvider
 
 
 class CommandRouter:

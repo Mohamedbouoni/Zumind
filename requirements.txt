@@ -1,4 +1,4 @@
-nicegui==2.19.0
+django==5.2.3
 langchain-mistralai==0.2.10
 langchain==0.3.25
 langchain_chroma==0.2.4

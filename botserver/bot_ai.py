@@ -17,8 +17,8 @@ from langchain_community.embeddings import OVHCloudEmbeddings
 from langchain.chains import RetrievalQA
 
 PROVIDER_REGISTRY = {
-    "openai"  : "server.ai.openai.OpenAIBackend",
-    "ovhcloud": "server.ai.ovhcloud.OVHCloudBackend"
+    "openai"  : "botserver.ai.openai.OpenAIBackend",
+    "ovhcloud": "botserver.ai.ovhcloud.OVHCloudBackend"
 }
 
 

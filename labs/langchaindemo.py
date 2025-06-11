@@ -18,7 +18,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 model = ChatMistralAI(
-    model=os.environ.get('OVH_AI_ENDPOINTS_MODEL_NAME'),
+    model=os.environ.get('OVH_AI_DEFAULT_MODEL'),
     api_key=os.environ.get('OVH_AI_ACCESS_TOKEN'),
     endpoint=os.environ.get('OVH_AI_ENDPOINTS_MODEL_URL'),
     max_tokens=1500

@@ -14,11 +14,9 @@ import re
 from openai import OpenAI
 import zulip
 from dotenv import load_dotenv
-from server.logging import setup_logging
-from server.db import setup_db
-from logging.handlers import RotatingFileHandler
+from server import setup_logging
+from server import setup_db
 import tiktoken
-import sqlite3
 import datetime
 
 # --- 1. ENV, Folders, Logging ---

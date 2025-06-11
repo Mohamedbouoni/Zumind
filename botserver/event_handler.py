@@ -9,11 +9,10 @@
 # ===============================================================
 import logging
 import re
-from typing import Any
 
-from server.command_router import CommandRouter
-from server.zulip_client import ZulipBotClient
-from server.bot_ai import BotAI
+from botserver.command_router import CommandRouter
+from botserver.zulip_client import ZulipBotClient
+from botserver.bot_ai import BotAI
 
 
 class ZulipEventHandler:

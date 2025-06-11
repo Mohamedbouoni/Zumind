@@ -30,7 +30,7 @@ class BotConfig:
         self.whitelisted_users_set.add(client.email)
         self.logger.debug(f"Whitelisted users: {self.whitelisted_users_set}")
 
-        self.MODEL_NAME = os.environ.get("OVH_AI_ENDPOINTS_MODEL_NAME")
+        self.MODEL_NAME = os.environ.get("OVH_AI_DEFAULT_MODEL")
         self.API_KEY = os.environ.get("OVH_AI_ACCESS_TOKEN")
         self.MODEL_URL = os.environ.get("OVH_AI_ENDPOINTS_MODEL_URL")
         self.BOT_PROMPT = os.environ.get(
