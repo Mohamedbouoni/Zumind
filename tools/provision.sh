@@ -68,6 +68,10 @@ EOF
   update_env_var "DB_USER" "$DB_USER"
   update_env_var "DB_PASS" "$DB_PASS"
   update_env_var "REDIS_URL" "$REDIS_URL"
+
+  # ===== Create Django superuser =====
+  echo "Creating Django superuser..."
+  echo "from django.contrib.auth import get_user_model; User = get_user_model(); User.objects.create_superuser('riadvice', 'contact@riadvice.tn', 'riadvice')" | python manage.py shell || true
 }
 
 # ===== Set up virtual environment if missing =====
@@ -104,10 +108,6 @@ python manage.py makemigrations botscheduler || true
 python manage.py migrate
 python manage.py migrate django_celery_beat
 
-# ===== Create Django superuser =====
-echo "Creating Django superuser..."
-echo "from django.contrib.auth import get_user_model; User = get_user_model(); User.objects.create_superuser('riadvice', 'contact@riadvice.tn', 'riadvice')" | python manage.py shell || true
-
 # ===== Output credentials =====
 echo "=============================================="
 echo "Setup complete!"
@@ -122,8 +122,8 @@ echo "  Username: riadvice"
 echo "  Password: riadvice"
 echo "=============================================="
 echo "To activate virtual environment:"
-echo "  source $VENV_DIR/bin/activate"
+echo " ↳ source $VENV_DIR/bin/activate"
 echo "To start development server:"
-echo "  cd $PROJECT_DIR && python manage.py runserver"
+echo " ↳ cd $PROJECT_DIR && python manage.py runserver"
 echo "To start Celery worker:"
-echo "  cd $PROJECT_DIR && celery -A zulipaibot_project worker -l info -B"
+echo " ↳ cd $PROJECT_DIR && celery -A zulipaibot_project worker -l info -B"
