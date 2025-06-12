@@ -27,6 +27,6 @@ from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
-    path("polls/", include("botserver.urls")),
     path('admin/', admin.site.urls),
+    path("help/", include("botserver.urls"))
 ]

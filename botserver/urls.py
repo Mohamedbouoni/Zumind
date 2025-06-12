@@ -9,8 +9,8 @@
 # ===============================================================
 from django.urls import path
 
-from botserver.views.index import index
+from botserver.views.show_help import show_help
 
 urlpatterns = [
-    path("", index, name="index"),
+    path("", show_help, name="show-help"),
 ]

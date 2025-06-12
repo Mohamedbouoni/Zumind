@@ -8,7 +8,7 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 from django.http import HttpResponse
+from django.shortcuts import render
 
-
-def index(request):
-    return HttpResponse("Hello, world. You're at the bot AI index.")
+def show_help(request):
+    return render(request, 'show_help.html')
