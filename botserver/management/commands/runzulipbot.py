@@ -18,14 +18,14 @@ from django.core.management.base import BaseCommand
 
 from dotenv import load_dotenv
 
-from botserver.bot_ai import BotAI
-from botserver.command_router import CommandRouter
-from botserver.config import BotConfig
-from botserver.db import BotDB
-from botserver.event_handler import ZulipEventHandler
-from botserver.logging import BotLogger
-from botserver.session import SessionManager
-from botserver.zulip_client import ZulipBotClient
+from botserver.lib.bot_ai import BotAI
+from botserver.lib.command_router import CommandRouter
+from botserver.lib.config import BotConfig
+from botserver.lib.db import BotDB
+from botserver.lib.event_handler import ZulipEventHandler
+from botserver.lib.logging import BotLogger
+from botserver.lib.session import SessionManager
+from botserver.lib.zulip_client import ZulipBotClient
 
 
 def on_shutdown(signum, frame):

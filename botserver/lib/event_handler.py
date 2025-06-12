@@ -10,9 +10,9 @@
 import logging
 import re
 
-from botserver.command_router import CommandRouter
-from botserver.zulip_client import ZulipBotClient
-from botserver.bot_ai import BotAI
+from botserver.lib.command_router import CommandRouter
+from botserver.lib.zulip_client import ZulipBotClient
+from botserver.lib.bot_ai import BotAI
 
 
 class ZulipEventHandler:

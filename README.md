@@ -1,15 +1,17 @@
-# Zulip ChatGPT bot
+# Zulip AI Powered bot
 
-Mostly ChatGPT generated experimental bot. [You can read a related blog article.](https://blog.parallelo3301.org/blog/creating-a-zulip-bot-with-chatgpt/)
+Mostly ChatGPT generated experimental
+bot. [You can read a related blog article.](https://blog.parallelo3301.org/blog/creating-a-zulip-bot-with-chatgpt/)
 
 ## How to use the bot
 
-As it's a Chat bot style, it works in a conversation. This context may affect future questions, so if you want to start new conversation, you can use this:
-
+As it's a Chat bot style, it works in a conversation. This context may affect future questions, so if you want to start
+new conversation, you can use this:
 
 ## Help
 
 Write !help to a bot / mention him, to print this message:
+
 ```
 # ChatGPT Assistant
 This is a chatbot assistant that uses OpenAI's ChatGPT API to generate responses to your messages.
@@ -56,9 +58,10 @@ Example custom defined context: `!cicada` - add system context for Cicada; this 
 Bot version: {version}
 ```
 
-### New conversation 
+### New conversation
 
-To start a new conversation (as it fetches the history for up to 6K tokens, depends on the model and settings) just write `!new` subcommand anywhere in the message.
+To start a new conversation (as it fetches the history for up to 6K tokens, depends on the model and settings) just
+write `!new` subcommand anywhere in the message.
 
 #### Examples
 
@@ -96,8 +99,8 @@ To start a new conversation, you can do the same thing like in private messages.
 
 For private streams
 
-> Warning: I have not fully tested it with private streams yet, but there may be problems if the stream's history is Protected and bot is added as a subscriber there.
-
+> Warning: I have not fully tested it with private streams yet, but there may be problems if the stream's history is
+> Protected and bot is added as a subscriber there.
 
 #### Examples
 
@@ -113,7 +116,6 @@ GPT: ...
 # as the !new subcommand is used, GPT will not know your name
 Message: @GPT !new What is my name?
 ```
-
 
 ## Running the bot
 
@@ -140,15 +142,20 @@ python3 -m venv env # optional
 source env/bin/activate # optional
 
 pip install -r requirements.txt
-python3 main.py
 ```
 
 ```shell
 python3 generate_headers
 ```
 
-4. You may also want to modify the bot role in `.env` which says: `"You are an internal chatbot assistant in a software development company."`
+## Run dev
 
+```shell
+./tools/run-dev
+```
+
+4. You may also want to modify the bot role in `.env` which says:
+   `"You are an internal chatbot assistant in a software development company."`
 
 ## Running the bot in Docker container
 
