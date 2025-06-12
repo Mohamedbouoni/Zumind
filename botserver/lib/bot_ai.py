@@ -29,7 +29,7 @@ class BotAI:
     """
 
     def __init__(self, db, default_model_name, default_api_key, bot_prompt, default_provider="ovhcloud"):
-        self.logger = logging.getLogger("bot_ai.BotAI")
+        self.logger = logging.getLogger(__name__)
         self.db = db
         self.bot_prompt = bot_prompt
         self.default_provider = default_provider

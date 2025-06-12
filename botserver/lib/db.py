@@ -19,7 +19,7 @@ class BotDB:
     """
 
     def __init__(self, db_name: str = "zulip_ovhai.db", data_folder: str = "data"):
-        self.logger = logging.getLogger("db.BotDB")
+        self.logger = logging.getLogger(__name__)
         self.logger.info(f"Initializing DB at {os.path.join(data_folder, db_name)}")
 
         if not os.path.exists(data_folder):

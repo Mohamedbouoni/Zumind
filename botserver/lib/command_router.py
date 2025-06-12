@@ -20,6 +20,7 @@ class CommandRouter:
     """
 
     def __init__(self, db, zulip_client, bot_name, permissions_set_context, contexts, whitelist_set, ai):
+        self.logger = logging.getLogger(__name__)
         self.db = db
         self.zulip_client = zulip_client
         self.bot_name = bot_name
@@ -33,7 +34,7 @@ class CommandRouter:
             "ovhcloud": OVHCloudProvider(self.db),
             "openai"  : OpenAIProvider(self.db)
         }
-        logging.info("[CommandRouter] Initialized with providers: %s", list(self.providers.keys()))
+        self.logger.info("[CommandRouter] Initialized with providers: %s", list(self.providers.keys()))
 
     # ----- Utility Methods -----
 
@@ -41,20 +42,20 @@ class CommandRouter:
         """
         Extracts subcommands (e.g. !help, !ai) from the given message content.
         """
-        logging.debug("[CommandRouter] Extracting subcommands from content: '%s'", content)
+        self.logger.debug("[CommandRouter] Extracting subcommands from content: '%s'", content)
         subcommands = [w.lower().replace("!", "") for w in content.strip().split() if w.startswith("!")]
-        logging.debug("[CommandRouter] Subcommands found: %s", subcommands)
+        self.logger.debug("[CommandRouter] Subcommands found: %s", subcommands)
         return subcommands
 
     def remove_subcommands(self, content, subcommands):
         """
         Removes subcommands from content string, returning only the "plain" text.
         """
-        logging.debug("[CommandRouter] Removing subcommands %s from content: '%s'", subcommands, content)
+        self.logger.debug("[CommandRouter] Removing subcommands %s from content: '%s'", subcommands, content)
         for subcommand in subcommands:
             content = re.sub(f"!{subcommand} ", "", content, flags=re.IGNORECASE).strip()
             content = re.sub(f"!{subcommand}", "", content, flags=re.IGNORECASE).strip()
-        logging.debug("[CommandRouter] Content after removal: '%s'", content)
+        self.logger.debug("[CommandRouter] Content after removal: '%s'", content)
         return content
 
     def is_admin(self, client, msg):
@@ -62,14 +63,14 @@ class CommandRouter:
         Checks if the message sender is an admin.
         """
         sender_id = msg.get("sender_id")
-        logging.debug("[CommandRouter] Checking admin status for sender_id: %s", sender_id)
+        self.logger.debug("[CommandRouter] Checking admin status for sender_id: %s", sender_id)
         member = client.get_user_by_id(sender_id)
         is_admin = member.get("user", {}).get("is_admin")
-        logging.debug("[CommandRouter] is_admin=%s", is_admin)
+        self.logger.debug("[CommandRouter] is_admin=%s", is_admin)
         return is_admin
 
     def print_help(self, msg, version):
-        logging.info("[CommandRouter] Sending help message (version: %s)", version)
+        self.logger.info("[CommandRouter] Sending help message (version: %s)", version)
         help_message = f"""# AI Assistant
 
 This is a chatbot assistant supporting multiple AI providers (OpenAI, OVHcloud Mistral, etc.).
@@ -117,63 +118,63 @@ Bot version: {version}
     # ----- Context and Whitelist Commands -----
 
     def process_set(self, client, msg, subcommands, content):
-        logging.info("[CommandRouter] process_set called by sender %s with content: %s", msg.get('sender_email'),
+        self.logger.info("[CommandRouter] process_set called by sender %s with content: %s", msg.get('sender_email'),
                      content)
         chunks = content.strip().split()
         if len(chunks) < 3:
-            logging.warning("[CommandRouter] Not enough arguments to !set command: %s", content)
+            self.logger.warning("[CommandRouter] Not enough arguments to !set command: %s", content)
             return
         context_name = chunks[1].lower()
         disabled = ["topic", "stream", "new", "help", "contexts", "set", "unset", "me", "admin", "stats"]
         if context_name in disabled:
-            logging.warning("[CommandRouter] Attempt to set a disabled context: %s", context_name)
+            self.logger.warning("[CommandRouter] Attempt to set a disabled context: %s", context_name)
             self.zulip_client.send_reply(f"Sorry, you can't set context for {context_name}", msg)
             return
         if self.permissions_set_context == "admin" and not self.is_admin(client, msg):
-            logging.warning("[CommandRouter] Non-admin tried to set context: %s", context_name)
+            self.logger.warning("[CommandRouter] Non-admin tried to set context: %s", context_name)
             self.zulip_client.send_reply("Sorry, only admins can un/set contexts", msg)
             return
         context_value = " ".join(chunks[2:])
         self.db.upsert_context(context_name, context_value)
-        logging.info("[CommandRouter] Set context: %s = %s", context_name, context_value)
+        self.logger.info("[CommandRouter] Set context: %s = %s", context_name, context_value)
         self.zulip_client.send_reply(f"I have set !{context_name} to: {context_value}", msg)
 
     def process_unset(self, client, msg, subcommands, content):
-        logging.info("[CommandRouter] process_unset called by sender %s with content: %s", msg.get('sender_email'),
+        self.logger.info("[CommandRouter] process_unset called by sender %s with content: %s", msg.get('sender_email'),
                      content)
         chunks = content.strip().split()
         if len(chunks) < 2:
-            logging.warning("[CommandRouter] Not enough arguments to !unset command: %s", content)
+            self.logger.warning("[CommandRouter] Not enough arguments to !unset command: %s", content)
             return
         context_name = chunks[1].lower()
         if self.permissions_set_context == "admin" and not self.is_admin(client, msg):
-            logging.warning("[CommandRouter] Non-admin tried to unset context: %s", context_name)
+            self.logger.warning("[CommandRouter] Non-admin tried to unset context: %s", context_name)
             self.zulip_client.send_reply("Sorry, only admins can un/set contexts", msg)
             return
         self.db.delete_context(context_name)
-        logging.info("[CommandRouter] Unset context: %s", context_name)
+        self.logger.info("[CommandRouter] Unset context: %s", context_name)
         self.zulip_client.send_reply(f"I have unset !{context_name}", msg)
 
     def process_whitelist(self, client, msg, subcommands, content):
-        logging.info("[CommandRouter] process_whitelist called by sender %s with content: %s", msg.get('sender_email'),
+        self.logger.info("[CommandRouter] process_whitelist called by sender %s with content: %s", msg.get('sender_email'),
                      content)
         chunks = content.strip().split()
         if len(chunks) < 3:
-            logging.warning("[CommandRouter] Not enough arguments for whitelist command: %s", content)
+            self.logger.warning("[CommandRouter] Not enough arguments for whitelist command: %s", content)
             self.zulip_client.send_reply(
                 "Invalid whitelist command. Use '!whitelist add <email>' or '!whitelist remove <email>'", msg)
             return
         action, email = chunks[1], chunks[2]
         if action == "add" and self.is_admin(client, msg):
             self.whitelist_set.add(email)
-            logging.info("[CommandRouter] Added %s to whitelist", email)
+            self.logger.info("[CommandRouter] Added %s to whitelist", email)
             self.zulip_client.send_reply(f"Added {email} to the whitelist.", msg)
         elif action == "remove" and self.is_admin(client, msg):
             self.whitelist_set.remove(email)
-            logging.info("[CommandRouter] Removed %s from whitelist", email)
+            self.logger.info("[CommandRouter] Removed %s from whitelist", email)
             self.zulip_client.send_reply(f"Removed {email} from the whitelist.", msg)
         else:
-            logging.warning("[CommandRouter] Invalid whitelist action or insufficient permissions: %s", content)
+            self.logger.warning("[CommandRouter] Invalid whitelist action or insufficient permissions: %s", content)
             self.zulip_client.send_reply("Invalid command or insufficient permissions.", msg)
 
     # ----- AI Provider/Model Command -----
@@ -187,40 +188,40 @@ Bot version: {version}
           !ai models                  -> List models for current provider
           !ai model [name]            -> Show/set model for current provider
         """
-        logging.info("[CommandRouter] process_ai called by sender %s with content: %s", msg.get('sender_email'),
+        self.logger.info("[CommandRouter] process_ai called by sender %s with content: %s", msg.get('sender_email'),
                      content)
         chunks = content.strip().split()
-        logging.debug("[CommandRouter] chunks: %s", chunks)
+        self.logger.debug("[CommandRouter] chunks: %s", chunks)
         # Allow both: "!ai models" or just "models"
         if chunks and chunks[0].lower() == "!ai":
             chunks = chunks[1:]
         if not chunks:
-            logging.warning("[CommandRouter] Not enough arguments for !ai command: %s", content)
+            self.logger.warning("[CommandRouter] Not enough arguments for !ai command: %s", content)
             self.zulip_client.send_reply("Usage: !ai [providers|provider|models|model] [value]", msg)
             return
 
         cmd = chunks[0].lower()
         provider_key = self.db.get_user_setting("ai_provider") or "ovhcloud"
         provider_handler = self.providers.get(provider_key, self.providers["ovhcloud"])
-        logging.debug("[CommandRouter] AI command: %s, Provider: %s", cmd, provider_key)
+        self.logger.debug("[CommandRouter] AI command: %s, Provider: %s", cmd, provider_key)
 
         if cmd == "providers":
             providers_list = list(self.providers.keys())
-            logging.info("[CommandRouter] Listing providers: %s", providers_list)
+            self.logger.info("[CommandRouter] Listing providers: %s", providers_list)
             self.zulip_client.send_reply("Available providers:\n- " + "\n- ".join(providers_list), msg)
         elif cmd == "provider":
             if len(chunks) == 1:
-                logging.info("[CommandRouter] Showing current provider: %s", provider_key)
+                self.logger.info("[CommandRouter] Showing current provider: %s", provider_key)
                 self.zulip_client.send_reply(f"Current provider: **{provider_key}**", msg)
             else:
                 new_provider = chunks[1].lower()
                 if new_provider in self.providers:
                     self.db.set_user_setting("ai_provider", new_provider)
                     self.ai.configure_provider(new_provider)
-                    logging.info("[CommandRouter] Changed provider to %s", new_provider)
+                    self.logger.info("[CommandRouter] Changed provider to %s", new_provider)
                     self.zulip_client.send_reply(f"Provider set to **{new_provider}**", msg)
                 else:
-                    logging.warning("[CommandRouter] Unknown provider: %s", new_provider)
+                    self.logger.warning("[CommandRouter] Unknown provider: %s", new_provider)
                     self.zulip_client.send_reply(f"Unknown provider: {new_provider}", msg)
         elif cmd == "models":
             models_list = provider_handler.list_models()
@@ -245,7 +246,7 @@ Bot version: {version}
                 else:
                     self.zulip_client.send_reply(f"Model not available: {value}", msg)
         else:
-            logging.warning("[CommandRouter] Unknown AI subcommand: %s", cmd)
+            self.logger.warning("[CommandRouter] Unknown AI subcommand: %s", cmd)
             self.zulip_client.send_reply(
                 "Unknown AI command. Use `!ai providers`, `!ai provider`, `!ai models`, or `!ai model`.", msg)
 
@@ -255,11 +256,11 @@ Bot version: {version}
         """
         Route to the right command handler, e.g., 'help', 'set', etc.
         """
-        logging.debug("[CommandRouter] handle_command called for command: %s, kwargs: %s", command, kwargs)
+        self.logger.debug("[CommandRouter] handle_command called for command: %s, kwargs: %s", command, kwargs)
         method = getattr(self, f"process_{command}", None)
         if method:
-            logging.info("[CommandRouter] Dispatching to handler: process_%s", command)
+            self.logger.info("[CommandRouter] Dispatching to handler: process_%s", command)
             return method(**kwargs)
         else:
-            logging.warning("[CommandRouter] No handler found for command: %s", command)
+            self.logger.warning("[CommandRouter] No handler found for command: %s", command)
         # If no known handler, do nothing or show help (optionally)

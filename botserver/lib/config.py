@@ -18,7 +18,7 @@ class BotConfig:
     """
 
     def __init__(self, client: Any):
-        self.logger = logging.getLogger("config.BotConfig")
+        self.logger = logging.getLogger(__name__)
         self.logger.info("Loading bot configuration from environment variables and Zulip client.")
 
         self.PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT", "admin")

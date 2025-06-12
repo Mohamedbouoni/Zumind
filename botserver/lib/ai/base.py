@@ -9,6 +9,7 @@
 # ===============================================================
 import logging
 
+logger = logging.getLogger(__name__)
 
 class ProviderBase:
     """
@@ -19,26 +20,26 @@ class ProviderBase:
         """
         Should return an initialized LLM for the backend.
         """
-        logging.error("[ProviderBase] build_llm() called directly. Must be implemented by subclass.")
+        logger.error("[ProviderBase] build_llm() called directly. Must be implemented by subclass.")
         raise NotImplementedError("Provider must implement build_llm().")
 
     def list_models(self):
         """
         Should return a list of supported models for the backend.
         """
-        logging.error("[ProviderBase] list_models() called directly. Must be implemented by subclass.")
+        logger.error("[ProviderBase] list_models() called directly. Must be implemented by subclass.")
         raise NotImplementedError("Provider must implement list_models().")
 
     def get_model_info(self, model_name):
         """
         Should return a dict/info about a specific model.
         """
-        logging.error("[ProviderBase] get_model_info() called directly. Must be implemented by subclass.")
+        logger.error("[ProviderBase] get_model_info() called directly. Must be implemented by subclass.")
         raise NotImplementedError("Provider must implement get_model_info().")
 
     def is_model_valid(self, model_name):
         """
         Returns True if the model_name is valid for this provider, else False.
         """
-        logging.debug(f"[ProviderBase] Checking model validity for '{model_name}'.")
+        logger.debug(f"[ProviderBase] Checking model validity for '{model_name}'.")
         raise NotImplementedError("Provider must implement is_model_valid().")

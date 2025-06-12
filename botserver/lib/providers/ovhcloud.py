@@ -40,6 +40,7 @@ class OVHCloudProvider:
     ENDPOINT_TEMPLATE = "https://{id}.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1"
 
     def __init__(self, db):
+        self.logger = logging.getLogger(__name__)
         self.db = db
         self.models = []
         self._load_models_from_file()
@@ -110,9 +111,9 @@ class OVHCloudProvider:
                         "doc_url"     : item.get("documentation_url", ""),
                         "tags"        : item.get("tags", []),
                     })
-                logging.info("[OVHCloudProvider] Loaded %d models from %s", len(self.models), self.MODELS_JSON_PATH)
+                self.logger.info("[OVHCloudProvider] Loaded %d models from %s", len(self.models), self.MODELS_JSON_PATH)
         except Exception as e:
-            logging.error("[OVHCloudProvider] Failed to load models: %s", e)
+            self.logger.error("[OVHCloudProvider] Failed to load models: %s", e)
             self.models = []
 
     def list_models(self):
