@@ -58,7 +58,7 @@ class ZulipBotClient:
             self.logger.debug(
                 f"Reply content (truncated if long): {(reply[:60] + "...") if len(reply) > 100 else reply}")
 
-            result = self.client.update_message(response)
+            result = self.client.send_message(response)
             if result.get("result") != "success":
                 self.logger.error(f"Failed to send message. Response: {result}")
                 return 0
