@@ -29,5 +29,5 @@ class SessionManager:
             stream = msg.get('display_recipient')
             topic = msg.get('subject', '')
             session_id = f"{stream}:{topic}"
-        logging.info(f"[SESSION] Generated session_id: {session_id!r} from msg: {msg}")
+        logging.info(f"Generated session_id: {session_id!r} from msg: {msg}")
         return session_id

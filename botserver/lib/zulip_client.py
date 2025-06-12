@@ -29,7 +29,8 @@ class ZulipBotClient:
         """
         try:
             msg_type = message.get("type")
-            self.logger.info(f"Preparing to send reply. Message type: {msg_type}, To: {message.get('display_recipient')}")
+            self.logger.info(
+                f"Preparing to send reply. Message type: {msg_type}, To: {message.get('display_recipient')}")
 
             if msg_type == "private":
                 recipient_emails = [r["email"] for r in message["display_recipient"]]
@@ -70,6 +71,17 @@ class ZulipBotClient:
     def get_user_by_id(self, user_id: int) -> Any:
         self.logger.info(f"Fetching Zulip user by ID: {user_id}")
         return self.client.get_user_by_id(user_id)
+
+    def is_admin(self, msg):
+        """
+        Checks if the message sender is an admin.
+        """
+        sender_id = msg.get("sender_id")
+        self.logger.debug("Checking admin status for sender_id: %s", sender_id)
+        member = self.get_user_by_id(sender_id)
+        is_admin = member.get("user", {}).get("is_admin")
+        self.logger.debug("is_admin=%s", is_admin)
+        return is_admin
 
     def call_on_each_event(self, handler):
         self.logger.info("Entering Zulip event loop with handler.")

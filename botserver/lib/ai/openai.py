@@ -26,13 +26,13 @@ class OpenAIBackend:
     def __init__(self, api_key: str):
         self.logger = logging.getLogger(__name__)
         self.api_key = api_key
-        self.logger.info("[OpenAIBackend] Initialized with provided API key.")
+        self.logger.info("Initialized with provided API key.")
 
     def build_llm(self, model_name: str, prompt) -> ChatOpenAI:
         """
         Constructs and returns a ChatOpenAI instance for the given model name.
         """
-        self.logger.info(f"[OpenAIBackend] Building LLM for model: {model_name}")
+        self.logger.info(f"Building LLM for model: {model_name}")
         if model_name not in self.MODELS:
             self.logger.error(f"Requested unknown OpenAI model: {model_name}")
             raise ValueError(f"Unknown OpenAI model: {model_name}")
@@ -40,21 +40,21 @@ class OpenAIBackend:
         # https://python.langchain.com/docs/integrations/llms/openai/
         # https://python.langchain.com/docs/integrations/text_embedding/
         llm = ChatOpenAI(model_name=model_name, api_key=self.api_key, max_tokens=4096)
-        self.logger.debug(f"[OpenAIBackend] Created ChatOpenAI instance for '{model_name}'")
+        self.logger.debug(f"Created ChatOpenAI instance for '{model_name}'")
         return llm
 
     def list_models(self):
         """
         Lists all available OpenAI models.
         """
-        self.logger.info("[OpenAIBackend] Listing all supported OpenAI models.")
+        self.logger.info("Listing all supported OpenAI models.")
         return list(self.MODELS.keys())
 
     def get_model_info(self, model_name: str):
         """
         Retrieves info for the specified OpenAI model.
         """
-        self.logger.info(f"[OpenAIBackend] Getting info for model: {model_name}")
+        self.logger.info(f"Getting info for model: {model_name}")
         return self.MODELS.get(model_name)
 
     def is_model_valid(self, model_name: str) -> bool:
@@ -62,5 +62,5 @@ class OpenAIBackend:
         Returns True if the specified model_name is available in OpenAI.
         """
         valid = model_name in self.MODELS
-        self.logger.debug(f"[OpenAIBackend] Model '{model_name}' valid: {valid}")
+        self.logger.debug(f"Model '{model_name}' valid: {valid}")
         return valid
