@@ -8,8 +8,10 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 import logging
-from langchain_mistralai import ChatMistralAI
 
+from chromadb.app import settings
+from langchain_mistralai import ChatMistralAI
+from django.conf import settings
 
 class OVHCloudBackend:
     """
@@ -162,7 +164,8 @@ class OVHCloudBackend:
             model=model_info["model_name"],
             api_key=self.api_key,
             endpoint=model_info["endpoint"],
-            max_tokens=2048,
+            temperature=settings.AI_TEMPRATURE,
+            max_tokens=settings.AI_MAX_TOKENS,
             streaming=False
         )
         self.logger.debug(f"Created ChatMistralAI instance for '{model_name}'")

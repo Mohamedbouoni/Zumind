@@ -11,7 +11,7 @@ import logging
 from typing import Any, Dict
 
 
-class SessionManager:
+class SessionAI:
     """
     Handles session ID generation for conversations, used for context/memory.
     """

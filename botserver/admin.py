@@ -9,8 +9,9 @@
 # ===============================================================
 from django.contrib import admin
 
-from botserver.models import deletable_message
+from botserver.models.context import Context
 from botserver.models.deletable_message import DeletableMessage
+from botserver.models.user_setting import UserSetting
 
 
 # Register your models here.
@@ -27,3 +28,19 @@ class DeletableMessageAdmin(admin.ModelAdmin):
             'fields': ('expiry_date', 'created_at', 'updated_at', 'is_expired')
         }),
     )
+
+
+@admin.register(Context)
+class ContextAdmin(admin.ModelAdmin):
+    list_display = ('name', 'value', 'updated_at')
+    search_fields = ('name', 'value')
+    readonly_fields = ('created_at', 'updated_at')
+    list_per_page = 20
+
+
+@admin.register(UserSetting)
+class UserSettingAdmin(admin.ModelAdmin):
+    list_display = ('key', 'value', 'updated_at')
+    search_fields = ('key', 'value')
+    readonly_fields = ('created_at', 'updated_at')
+    list_per_page = 20

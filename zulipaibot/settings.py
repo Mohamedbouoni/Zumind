@@ -37,7 +37,7 @@ environ.Env.read_env(os.path.join(BASE_DIR, '.env'))  # reads .env
 SECRET_KEY = 'django-insecure-k9%r6v76#pi99$d2ga^v^$^dna9qisf*r+bw!gy&rus=1@=g5='
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env('DEBUG')
+DEBUG = env('DEBUG', False)
 
 ALLOWED_HOSTS = []
 
@@ -91,17 +91,17 @@ WSGI_APPLICATION = 'zulipaibot.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE'  : 'django.db.backends.postgresql_psycopg2',
-        'NAME'    : os.getenv('DB_NAME', 'zulipaibot'),
-        'USER'    : os.getenv('DB_USER', 'zulipai_user'),
-        'PASSWORD': os.getenv('DB_PASS'),
-        'HOST'    : 'localhost',
-        'PORT'    : '5432',
+        'NAME'    : env('DB_NAME', default='zulipaibot'),
+        'USER'    : env('DB_USER', default='zulipai_user'),
+        'PASSWORD': env('DB_PASS'),
+        'HOST'    : env('DB_HOST', default='localhost'),
+        'PORT'    : env('DB_PORT', default=5432)
     }
 }
 
 # Celery configuration
-CELERY_BROKER_URL = os.getenv('REDIS_URL')
-CELERY_RESULT_BACKEND = os.getenv('REDIS_URL')
+CELERY_BROKER_URL = env('REDIS_URL', default='redis://localhost:6379/0')
+CELERY_RESULT_BACKEND = env('REDIS_URL', default='redis://localhost:6379/0')
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 # Password validation
@@ -145,7 +145,17 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # settings.py
 
+# Bot configuration
+
+BOT_NAME = env('BOT_NAME', default='RIA-GPT')
+
 # ... other Django settings ...
+
+# AI Settings
+AI_TEMPERATURE = env('AI_TEMPERATURE', default=0.725)
+AI_MAX_TOKENS = env('AI_MAX_TOKENS', default=4096)
+OPEN_AI_DEFAULT_MODEL = env('OPEN_AI_DEFAULT_MODEL', default='gpt-4o')
+OVH_AI_DEFAULT_MODEL = env('OVH_AI_DEFAULT_MODEL', default='mamba-codestral-7B-v0.1')
 
 # Logging configuration
 LOG_DIR = BASE_DIR / "logs"
@@ -162,7 +172,7 @@ LOGGING = {
     },
     'handlers'                : {
         'app_file'  : {
-            'level'      : os.getenv('LOGLEVEL', 'INFO'),
+            'level'      : env('LOGLEVEL', default='INFO'),
             'class'      : 'logging.handlers.RotatingFileHandler',
             'filename'   : LOG_DIR / 'app.log',
             'maxBytes'   : 5 * 1024 * 1024,
@@ -196,7 +206,7 @@ LOGGING = {
         },
         'botserver': {
             'handlers' : ['app_file', 'error_file', 'console'],
-            'level'    : os.getenv('LOGLEVEL', 'DEBUG'),
+            'level'    : env('LOGLEVEL', default='DEBUG'),
             'propagate': False,
         },
     },
@@ -204,5 +214,5 @@ LOGGING = {
 
 # Log the logging configuration
 logging.getLogger(__name__).info(
-    f"Logging configured. Log file: zulip_ovhai_bot.log. Level: {os.environ.get('LOGLEVEL', 'DEBUG').upper()}"
+    f"Logging configured. Log file: zulip_ovhai_bot.log. Level: {env('LOGLEVEL', default='DEBUG').upper()}"
 )

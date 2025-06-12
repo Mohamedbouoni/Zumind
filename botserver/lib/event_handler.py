@@ -26,7 +26,7 @@ class ZulipEventHandler:
             zulip_client: ZulipBotClient,
             bot_ai: BotAI,
             db,
-            session_manager,
+            session_ai,
             contexts,
             bot_name,
             version,
@@ -38,7 +38,7 @@ class ZulipEventHandler:
         self.zulip_client = zulip_client
         self.bot_ai = bot_ai
         self.db = db
-        self.session_manager = session_manager
+        self.session_manager = session_ai
         self.contexts = contexts
         self.bot_name = bot_name
         self.version = version

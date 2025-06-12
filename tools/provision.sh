@@ -43,16 +43,17 @@ else
     echo "Redis is already installed"
 fi
 
-# ===== Clean database and user =====
-echo "Cleaning old database and user if they exist..."
-sudo -u postgres psql <<EOF
+recreate_db() {
+    # ===== Clean database and user =====
+  echo "Cleaning old database and user if they exist..."
+  sudo -u postgres psql <<EOF
 DROP DATABASE $DB_NAME;
 DROP ROLE $DB_USER;
 EOF
 
-# ===== Create database and user =====
-echo "Creating PostgreSQL database and user..."
-sudo -u postgres psql <<EOF
+  # ===== Create database and user =====
+  echo "Creating PostgreSQL database and user..."
+  sudo -u postgres psql <<EOF
 CREATE DATABASE $DB_NAME;
 CREATE USER $DB_USER WITH PASSWORD '$DB_PASS';
 ALTER ROLE $DB_USER SET client_encoding TO 'utf8';
@@ -61,6 +62,13 @@ ALTER ROLE $DB_USER SET timezone TO 'UTC';
 GRANT ALL PRIVILEGES ON DATABASE $DB_NAME TO $DB_USER;
 ALTER DATABASE $DB_NAME OWNER TO $DB_USER;
 EOF
+
+  echo "Updating .env file in $ENV_FILE..."
+  update_env_var "DB_NAME" "$DB_NAME"
+  update_env_var "DB_USER" "$DB_USER"
+  update_env_var "DB_PASS" "$DB_PASS"
+  update_env_var "REDIS_URL" "$REDIS_URL"
+}
 
 # ===== Set up virtual environment if missing =====
 if [[ ! -d "$VENV_DIR" ]]; then
@@ -87,11 +95,6 @@ update_env_var() {
         echo "$KEY=$VALUE" >> "$ENV_FILE"
     fi
 }
-echo "Updating .env file in $ENV_FILE..."
-update_env_var "DB_NAME" "$DB_NAME"
-update_env_var "DB_USER" "$DB_USER"
-update_env_var "DB_PASS" "$DB_PASS"
-update_env_var "REDIS_URL" "$REDIS_URL"
 
 # ===== Run migrations =====
 echo "Running Django migrations..."

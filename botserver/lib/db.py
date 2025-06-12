@@ -34,18 +34,7 @@ class BotDB:
         self.cur = self.conn.cursor()
 
         self.logger.info("Creating tables if they do not exist.")
-        self.cur.execute("""
-            CREATE TABLE IF NOT EXISTS contexts(
-                name TEXT PRIMARY KEY,
-                value TEXT
-            )
-        """)
-        self.cur.execute("""
-            CREATE TABLE IF NOT EXISTS user_settings(
-                key TEXT PRIMARY KEY,
-                value TEXT
-            )
-        """)
+
         self.conn.commit()
         self.logger.info("DB initialized.")
 
