@@ -45,7 +45,6 @@ class Command(BaseCommand):
         signal.signal(signal.SIGTERM, on_shutdown)
 
         # --- Load environment variables ---
-        load_dotenv()
         logger.info("Logger initialized.")
 
         # --- Initialize Database ---

@@ -20,12 +20,15 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 import logging
 import os
-import sys
 from pathlib import Path
+
+import environ
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+env = environ.Env(DEBUG=(bool, True))
+environ.Env.read_env(os.path.join(BASE_DIR, '.env'))  # reads .env
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -34,10 +37,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-k9%r6v76#pi99$d2ga^v^$^dna9qisf*r+bw!gy&rus=1@=g5='
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env('DEBUG')
 
 ALLOWED_HOSTS = []
-
 
 # Application definition
 
@@ -53,10 +55,6 @@ INSTALLED_APPS = [
     'botscheduler.apps.BotschedulerConfig'
 ]
 
-CELERY_BROKER_URL = 'redis://localhost:6379/0'
-CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
-CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
-
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -71,10 +69,10 @@ ROOT_URLCONF = 'zulipaibot.urls'
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'BACKEND' : 'django.template.backends.django.DjangoTemplates',
+        'DIRS'    : [],
         'APP_DIRS': True,
-        'OPTIONS': {
+        'OPTIONS' : {
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
@@ -86,17 +84,25 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'zulipaibot.wsgi.application'
 
-
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# Database configuration
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'data/db.sqlite3',
+        'ENGINE'  : 'django.db.backends.postgresql_psycopg2',
+        'NAME'    : os.getenv('DB_NAME', 'zulipaibot'),
+        'USER'    : os.getenv('DB_USER', 'zulipai_user'),
+        'PASSWORD': os.getenv('DB_PASS'),
+        'HOST'    : 'localhost',
+        'PORT'    : '5432',
     }
 }
 
+# Celery configuration
+CELERY_BROKER_URL = os.getenv('REDIS_URL')
+CELERY_RESULT_BACKEND = os.getenv('REDIS_URL')
+CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -116,7 +122,6 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
@@ -127,7 +132,6 @@ TIME_ZONE = 'Africa/Tunis'
 USE_I18N = True
 
 USE_TZ = True
-
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
@@ -148,51 +152,51 @@ LOG_DIR = BASE_DIR / "logs"
 LOG_DIR.mkdir(exist_ok=True)
 
 LOGGING = {
-    'version': 1,
+    'version'                 : 1,
     'disable_existing_loggers': False,
-    'formatters': {
+    'formatters'              : {
         'verbose': {
-            'format': '[%(asctime)s] %(levelname)s | %(name)s | %(message)s',
+            'format' : '[%(asctime)s] %(levelname)s | %(name)s | %(message)s',
             'datefmt': '%Y-%m-%d %H:%M:%S',
         },
     },
-    'handlers': {
-        'app_file': {
-            'level': os.getenv('LOGLEVEL', 'INFO'),
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': LOG_DIR / 'app.log',
-            'maxBytes': 5 * 1024 * 1024,
+    'handlers'                : {
+        'app_file'  : {
+            'level'      : os.getenv('LOGLEVEL', 'INFO'),
+            'class'      : 'logging.handlers.RotatingFileHandler',
+            'filename'   : LOG_DIR / 'app.log',
+            'maxBytes'   : 5 * 1024 * 1024,
             'backupCount': 5,
-            'formatter': 'verbose',
+            'formatter'  : 'verbose',
         },
         'error_file': {
-            'level': 'ERROR',
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': LOG_DIR / 'error.log',
-            'maxBytes': 5 * 1024 * 1024,
+            'level'      : 'ERROR',
+            'class'      : 'logging.handlers.RotatingFileHandler',
+            'filename'   : LOG_DIR / 'error.log',
+            'maxBytes'   : 5 * 1024 * 1024,
             'backupCount': 5,
-            'formatter': 'verbose',
+            'formatter'  : 'verbose',
         },
-        'console': {
-            'level': 'DEBUG',
-            'class': 'logging.StreamHandler',
+        'console'   : {
+            'level'    : 'DEBUG',
+            'class'    : 'logging.StreamHandler',
             'formatter': 'verbose',
-            'filters': ['require_debug_true'],
+            'filters'  : ['require_debug_true'],
         },
     },
-    'filters': {
+    'filters'                 : {
         'require_debug_true': {
             '()': 'django.utils.log.RequireDebugTrue',
         },
     },
-    'loggers': {
-        'django': {
+    'loggers'                 : {
+        'django'   : {
             'handlers': ['console'],
-            'level': 'INFO',
+            'level'   : 'INFO',
         },
         'botserver': {
-            'handlers': ['app_file', 'error_file', 'console'],
-            'level': os.getenv('LOGLEVEL', 'DEBUG'),
+            'handlers' : ['app_file', 'error_file', 'console'],
+            'level'    : os.getenv('LOGLEVEL', 'DEBUG'),
             'propagate': False,
         },
     },
