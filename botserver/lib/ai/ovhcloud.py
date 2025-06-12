@@ -13,6 +13,7 @@ from chromadb.app import settings
 from langchain_mistralai import ChatMistralAI
 from django.conf import settings
 
+
 class OVHCloudBackend:
     """
     OVHCloud LLM backend for LangChain. Supports multiple OVHCloud-hosted models.
@@ -156,6 +157,11 @@ class OVHCloudBackend:
         Constructs and returns a ChatMistralAI instance for the given model name.
         """
         self.logger.info(f"Building LLM for model: {model_name}")
+
+        if not model_name:
+            model_name = settings.OVH_AI_DEFAULT_MODEL
+            logging.info(f"Falling back to default model: {model_name}")
+
         model_info = self.MODELS.get(model_name)
         if not model_info:
             self.logger.error(f"Requested unknown OVHCloud model: {model_name}")
@@ -164,7 +170,7 @@ class OVHCloudBackend:
             model=model_info["model_name"],
             api_key=self.api_key,
             endpoint=model_info["endpoint"],
-            temperature=settings.AI_TEMPRATURE,
+            temperature=settings.AI_TEMPERATURE,
             max_tokens=settings.AI_MAX_TOKENS,
             streaming=False
         )

@@ -148,6 +148,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Bot configuration
 
 BOT_NAME = env('BOT_NAME', default='RIA-GPT')
+# Possible values are 'NONE', 'DELETE', 'UPDATE'
+MESSAGE_CLEAN_BEHAVIOUR = env('MESSAGE_CLEAN_BEHAVIOUR', default='NONE')
 
 # ... other Django settings ...
 

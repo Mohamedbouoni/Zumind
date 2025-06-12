@@ -1,26 +1,26 @@
 from django.db import models
 from django.utils import timezone
-from enum import Enum, unique
 
-@unique
-class MessageType(Enum):
+
+class MessageType(models.TextChoices):
     """Enum for different message types"""
-    COMMAND = 'COMMAND' # A command executed by the user
-    HELP = 'HELP' # Help reply shared by the AI bot
-    ERROR = 'ERROR' # Error shared by the AI bot
-    DEBUG = 'DEBUG' # A debug message by the bot
+    COMMAND = 'command', 'COMMAND'  # A command executed by the user
+    HELP = 'help', 'HELP'  # Help reply shared by the AI bot
+    ERROR = 'error', 'ERROR'  # Error shared by the AI bot
+    DEBUG = 'debug', 'DEBUG'  # A debug message by the bot
 
-    @classmethod
-    def choices(cls):
-        return [(key.value, key.name) for key in cls]
 
 class DeletableMessage(models.Model):
     """Message model with automatic expiry capability"""
-    id = models.AutoField(primary_key=True)
+    message_id = models.IntegerField(
+        unique=True,
+        null=True,
+        help_text="Unique message ID provided by Zulip"
+    )
     message_type = models.CharField(
         max_length=10,
-        choices=MessageType.choices(),
-        default=MessageType.COMMAND.value,
+        choices=MessageType.choices,
+        default=MessageType.COMMAND,
         help_text="Type of the message"
     )
     expiry_date = models.DateTimeField(
@@ -30,6 +30,7 @@ class DeletableMessage(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        db_table = "botserver_deletable_message"
         verbose_name = "Deletable Message"
         verbose_name_plural = "Deletable Messages"
         indexes = [

@@ -11,6 +11,7 @@ import logging
 import re
 from botserver.lib.providers.ovhcloud import OVHCloudProvider
 from botserver.lib.providers.openai import OpenAIProvider
+from botserver.models.deletable_message import DeletableMessage, MessageType
 
 
 class CommandRouter:
@@ -102,7 +103,9 @@ Mention the bot, e.g. `@**{self.bot_name}** hello!`, or send a private message.
 
 Bot version: {version}
         """
-        self.zulip_client.send_reply(help_message, msg)
+        message_id = self.zulip_client.send_reply(help_message, msg)
+        deletable_message = DeletableMessage(message_id=message_id, message_type=MessageType.HELP)
+        deletable_message.save()
 
     # ----- Context and Whitelist Commands -----
 

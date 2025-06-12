@@ -12,6 +12,7 @@ class UserSetting(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        db_table= "botserver_user_setting"
         verbose_name = "User Setting"
         verbose_name_plural = "User Settings"
         ordering = ['key']

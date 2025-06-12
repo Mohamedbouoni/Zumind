@@ -23,7 +23,7 @@ class ZulipBotClient:
         self.logger = logging.getLogger(__name__)
         self.logger.info("Initialized ZulipBotClient with email '%s'", self.email)
 
-    def send_reply(self, reply: str, message: Dict[str, Any]) -> None:
+    def send_reply(self, reply: str, message: Dict[str, Any]) -> int:
         """
         Send a reply to a Zulip message. Handles both private and stream messages.
         """
@@ -52,16 +52,19 @@ class ZulipBotClient:
                 )
             else:
                 self.logger.error(f"Unknown message type: {msg_type}")
-                return
+                # TODO: raise an exception
+                return 0
 
-            content_preview = (reply[:100] + "...") if len(reply) > 100 else reply
-            self.logger.debug(f"Reply content (truncated if long): {content_preview}")
+            self.logger.debug(
+                f"Reply content (truncated if long): {(reply[:60] + "...") if len(reply) > 100 else reply}")
 
-            result = self.client.send_message(response)
+            result = self.client.update_message(response)
             if result.get("result") != "success":
                 self.logger.error(f"Failed to send message. Response: {result}")
+                return 0
             else:
                 self.logger.info(f"Message sent successfully. Zulip API response: {result}")
+                return result.get("id")
         except KeyError as e:
             self.logger.error(f"Missing key in message for send_reply: {e}")
         except Exception as exc:

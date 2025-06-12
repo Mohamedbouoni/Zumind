@@ -199,6 +199,6 @@ class ZulipEventHandler:
             self.logger.error("AI error: %s", e, exc_info=True)
             response = "Sorry, there was a problem with the AI backend."
 
-        # Finally, send reply
+        # Finally, send a reply
         self.logger.info("Sending reply to %s", sender_email)
         self.zulip_client.send_reply(response, msg)
