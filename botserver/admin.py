@@ -9,4 +9,21 @@
 # ===============================================================
 from django.contrib import admin
 
+from botserver.models import deletable_message
+from botserver.models.deletable_message import DeletableMessage
+
+
 # Register your models here.
+@admin.register(DeletableMessage)
+class DeletableMessageAdmin(admin.ModelAdmin):
+    list_display = ('id', 'message_type', 'expiry_date', 'is_expired')
+    list_filter = ('message_type', 'expiry_date')
+    readonly_fields = ('created_at', 'updated_at', 'is_expired')
+    fieldsets = (
+        (None, {
+            'fields': ('content', 'message_type')
+        }),
+        ('Dates', {
+            'fields': ('expiry_date', 'created_at', 'updated_at', 'is_expired')
+        }),
+    )
