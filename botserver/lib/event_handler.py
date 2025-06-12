@@ -64,11 +64,11 @@ class ZulipEventHandler:
         Main entrypoint for event handling.
         Routes messages to commands or AI as appropriate.
         """
-        self.logger.debug("Received event: %s", event)
-
         if event.get("type") != "message":
             self.logger.debug("Ignored non-message event: %s", event.get("type"))
             return
+
+        self.logger.debug("Received event: %s", event)
 
         msg = event.get("message")
         if not msg:
@@ -189,7 +189,7 @@ class ZulipEventHandler:
                     completion_tokens = usage.get("completion_tokens", "?")
                     total_tokens = usage.get("total_tokens", "?")
                     self.logger.info("TOKENS: Prompt: %s, Completion: %s, Total: %s", prompt_tokens,
-                                 completion_tokens, total_tokens)
+                                     completion_tokens, total_tokens)
                 else:
                     self.logger.info("No token usage information available.")
                 # Remove any internal tags, e.g. </think>
