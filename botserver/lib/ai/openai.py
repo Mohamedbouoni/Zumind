@@ -39,7 +39,8 @@ class OpenAIBackend:
         # https://python.langchain.com/docs/integrations/chat/openai/
         # https://python.langchain.com/docs/integrations/llms/openai/
         # https://python.langchain.com/docs/integrations/text_embedding/
-        llm = ChatOpenAI(model_name=model_name, api_key=self.api_key, max_tokens=4096)
+        # api_key=self.api_key removed temporarily since it is loaded from env by default
+        llm = ChatOpenAI(model=model_name, max_tokens=4096)
         self.logger.debug(f"Created ChatOpenAI instance for '{model_name}'")
         return llm
 

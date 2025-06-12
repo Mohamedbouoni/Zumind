@@ -9,7 +9,6 @@
 # ===============================================================
 import logging
 
-from chromadb.app import settings
 from langchain_mistralai import ChatMistralAI
 from django.conf import settings
 
