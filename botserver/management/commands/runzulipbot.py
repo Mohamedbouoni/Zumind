@@ -32,7 +32,7 @@ def on_shutdown(signum, frame):
     logger.info("Application shutdown initiated")
     logger.info("Performing cleanup operations")
     logger.info("Waiting for background tasks to complete")
-    time.sleep(2)
+    time.sleep(1)
     logger.info("Application shutting down")
     sys.exit(0)
 

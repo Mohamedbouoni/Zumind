@@ -162,7 +162,7 @@ class OVHCloudBackend:
             model=model_info["model_name"],
             api_key=self.api_key,
             endpoint=model_info["endpoint"],
-            max_tokens=4096,
+            max_tokens=2048,
             streaming=False
         )
         self.logger.debug(f"Created ChatMistralAI instance for '{model_name}'")

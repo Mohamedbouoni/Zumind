@@ -15,6 +15,7 @@ from langchain_community.chat_message_histories.sql import SQLChatMessageHistory
 from langchain_community.vectorstores import Chroma
 from langchain_community.embeddings import OVHCloudEmbeddings
 from langchain.chains import RetrievalQA
+from django.conf import settings
 
 PROVIDER_REGISTRY = {
     "openai"  : "botserver.lib.ai.openai.OpenAIBackend",
@@ -103,9 +104,19 @@ class BotAI:
 
     def get_message_history(self, session_id):
         self.logger.debug(f"Getting message history for session: {session_id}")
+        """Get PostgreSQL-based chat message history for Django"""
+        # Construct PostgreSQL connection string from Django settings
+        connection_string = (
+            f"postgresql://{settings.DATABASES['default']['USER']}:"
+            f"{settings.DATABASES['default']['PASSWORD']}@"
+            f"{settings.DATABASES['default']['HOST']}:"
+            f"{settings.DATABASES['default']['PORT']}/"
+            f"{settings.DATABASES['default']['NAME']}"
+        )
+
         return SQLChatMessageHistory(
             session_id=session_id,
-            connection_string=self.db.sqlite_url
+            connection_string=connection_string
         )
 
     def chat(self, content, session_id):
