@@ -114,5 +114,5 @@ class Command(BaseCommand):
         logger.info("Zulip API credentials validated.")
 
         # --- Start Zulip event handler loop ---
-        logger.info("Starting the Zulip event handler loop. Bot is now running and awaiting messages...")
+        logger.info("Starting the Zulip long polling-based event handler. Bot is now running and awaiting messages...")
         zulip_client.client.call_on_each_event(event_handler.handle)
