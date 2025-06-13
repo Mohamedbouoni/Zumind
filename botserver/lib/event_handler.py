@@ -10,7 +10,12 @@
 import logging
 import re
 import logging
+
+from django.conf import settings
+
 from botserver.lib.command_router import CommandRouter
+from botserver.lib.ruleset import Ruleset
+from botserver.lib.session_ai import SessionAI
 from botserver.lib.zulip_client import ZulipBotClient
 from botserver.lib.bot_ai import BotAI
 
@@ -38,7 +43,6 @@ class ZulipEventHandler:
         self.zulip_client = zulip_client
         self.bot_ai = bot_ai
         self.db = db
-        self.session_manager = session_ai
         self.contexts = contexts
         self.bot_name = bot_name
         self.version = version
@@ -79,25 +83,33 @@ class ZulipEventHandler:
         sender_email = msg.get("sender_email")
         self.logger.info("Handling message from %s: %r", sender_email, content)
 
-        # Ignore self or notification bot messages
-        # TODO: put the ""notification-bot@zulip.com"" into a global variable or config vaiable
-        if sender_email == self.zulip_client.client.email or sender_email == "notification-bot@zulip.com":
-            self.logger.debug("Ignoring message from self or notification bot.")
+        # Ignore standard zulip commands
+        if re.match(r'^(/me|/todo|/poll)', content):
+            self.logger.debug("Ignoring zulip standard command message.")
             return
 
-        # Whitelist check
-        if not self.is_user_whitelisted(sender_email):
-            self.logger.warning("Unauthorized sender: %s", sender_email)
-            self.zulip_client.send_reply(
-                "You are not authorized to use this bot. Please contact an administrator.", msg)
+        # Ignore a self-sent message
+        if sender_email == self.zulip_client.client.email:
+            self.logger.debug("Ignoring self-sent message.")
             return
+
+        # Ignore notification bot messages
+        if sender_email == settings.ZULIP_NOTIFICATION_BOT_EMAIL:
+            self.logger.debug("Ignoring message from notification bot.")
+            return
+
+        if not self.zulip_client.is_admin(msg):
+            # Allowlist check
+            if not self.is_user_whitelisted(sender_email):
+                self.logger.warning("Unauthorized sender: %s", sender_email)
+                self.zulip_client.send_reply(
+                    "You are not authorized to use this bot. Please contact an administrator.", msg)
+                return
+        else:
+            self.logger.debug("Admin user sending message: %s", msg['sender_id'])
 
         # Ignore unmentioned public messages
-        if (
-                msg.get("type") != "private"
-                and not re.search(r"@\*\*{bot}\*\*".format(bot=self.bot_name), content)
-                and not re.search(r"@{bot}".format(bot=self.bot_name), content)
-        ):
+        if not Ruleset.should_respond_to_message(msg):
             self.logger.debug("Message not addressed to bot, ignoring.")
             return
 
@@ -165,7 +177,7 @@ class ZulipEventHandler:
                 append_after_index += 1
 
         # Conversation/session memory & (optional) RAG handling
-        session_id = self.session_manager.get_session_id(msg)
+        session_id = SessionAI.get_session_id(msg)
         memory = self.bot_ai.get_message_history(session_id)
         self.logger.debug("Session %s current memory: %s", session_id, memory.messages)
 

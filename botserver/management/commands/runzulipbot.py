@@ -16,19 +16,17 @@ import time
 
 from django.core.management.base import BaseCommand
 
-from dotenv import load_dotenv
-
 from botserver.lib.bot_ai import BotAI
 from botserver.lib.command_router import CommandRouter
 from botserver.lib.config import BotConfig
 from botserver.lib.db import BotDB
 from botserver.lib.event_handler import ZulipEventHandler
-from botserver.lib.session_ai import SessionAI
 from botserver.lib.zulip_client import ZulipBotClient
 
 logger = logging.getLogger(__name__)
 
 def on_shutdown(signum, frame):
+    # TODO: send a message to zulip/ai steam informing users
     logger.info("Application shutdown initiated")
     logger.info("Performing cleanup operations")
     logger.info("Waiting for background tasks to complete")
@@ -73,7 +71,6 @@ class Command(BaseCommand):
         logger.info("AI backend initialized.")
 
         logger.info("Initializing session manager...")
-        session_ai = SessionAI()
         logger.info("Session manager ready.")
 
         logger.info("Initializing command router...")
@@ -93,7 +90,6 @@ class Command(BaseCommand):
             zulip_client=zulip_client,
             bot_ai=bot_ai,
             db=db,
-            session_ai=session_ai,
             contexts={},
             bot_name=config.BOT_NAME,
             version=config.VERSION,
