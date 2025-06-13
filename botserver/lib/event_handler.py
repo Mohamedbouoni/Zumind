@@ -116,7 +116,7 @@ class ZulipEventHandler:
         self.logger.debug("Extracted subcommands: %s", subcommands)
 
         # Dispatch commands (updated for Zulip /command syntax)
-        if command == 'ai' or 'ai' in subcommands:
+        if command == 'ai':
             # Handle /ai commands and legacy !ai
             if not subcommands or 'help' in subcommands:
                 self.logger.info("/ai help command invoked")
