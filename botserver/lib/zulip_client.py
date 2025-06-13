@@ -70,7 +70,38 @@ class ZulipBotClient:
             self.logger.error("Exception while sending Zulip message reply.")
             self.logger.exception(exc)
 
-    def get_user_by_id(self, user_id: int) -> Any:
+    def bot_typing(self, msg: dict, is_typing: bool) -> dict:
+        """
+        Send typing notification to appropriate recipients
+        Args:
+            msg: Zulip message event dictionary
+            is_typing: Boolean indicating typing start/stop
+        Returns:
+            dict: API response from Zulip
+        """
+        # Initialize base request
+        request = {
+            "op": "start" if is_typing else "stop"
+        }
+
+        # Handle stream messages
+        if msg["type"] == "stream":
+            request.update({
+                "type"     : "stream",
+                "stream_id": msg["stream_id"],
+                "topic"    : msg["subject"]
+            })
+        # Handle private messages
+        else:
+            # Get recipient IDs (excluding our own bot)
+            recipient_ids = [
+                user["id"] for user in msg["display_recipient"]
+                if user["email"] != self.client.email
+            ]
+            request["to"] = recipient_ids
+        return self.client.set_typing_status(request)
+
+    def get_user_by_id(self, user_id: int) -> Dict[str, Any]:
         self.logger.info(f"Fetching Zulip user by ID: {user_id}")
         return self.client.get_user_by_id(user_id)
 

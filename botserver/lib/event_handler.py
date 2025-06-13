@@ -187,6 +187,7 @@ class ZulipEventHandler:
 
         self.logger.debug("Cleaned message content: %r", content)
 
+        self.zulip_client.bot_typing(msg, True)
         # Context injection for conversation (add contexts as extra system messages if present)
         append_after_index = 1
         if isinstance(self.contexts, list):
@@ -243,4 +244,5 @@ class ZulipEventHandler:
 
         # Finally, send a reply
         self.logger.info("Sending reply to %s", sender_email)
+        self.zulip_client.bot_typing(msg, False)
         self.zulip_client.send_reply(response, msg)
