@@ -165,6 +165,7 @@ class OVHCloudBackend:
         if not model_info:
             self.logger.error(f"Requested unknown OVHCloud model: {model_name}")
             raise ValueError(f"Unknown OVHCloud model: {model_name}")
+        # TODO: add max retries
         llm = ChatMistralAI(
             model=model_info["model_name"],
             api_key=self.api_key,

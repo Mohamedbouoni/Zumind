@@ -23,7 +23,7 @@ class ZulipBotClient:
         self.logger = logging.getLogger(__name__)
         self.logger.info("Initialized ZulipBotClient with email '%s'", self.email)
 
-    def send_reply(self, reply: str, message: Dict[str, Any]) -> int:
+    def send_reply(self, reply: str, message: Dict[str, Any]) -> int | None:
         """
         Send a reply to a Zulip message. Handles both private and stream messages.
         """
@@ -53,7 +53,6 @@ class ZulipBotClient:
             else:
                 self.logger.error(f"Unknown message type: {msg_type}")
                 # TODO: raise an exception
-                return 0
 
             self.logger.debug(
                 f"Reply content (truncated if long): {(reply[:60] + "...") if len(reply) > 100 else reply}")
