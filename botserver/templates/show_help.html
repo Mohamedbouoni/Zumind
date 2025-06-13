@@ -1,1 +1,133 @@
-This is help
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        :root {
+            --primary: #4e73df;
+            --dark: #2e3a4d;
+            --light: #f8f9fc;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: var(--light);
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .logo {
+            width: 50px;
+            height: 50px;
+        }
+        h1, h2 {
+            color: var(--primary);
+        }
+        h2 {
+            border-bottom: 1px solid #e1e4e8;
+            padding-bottom: 8px;
+            margin-top: 30px;
+        }
+        .command-group {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .command {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            margin: 10px 0;
+            font-family: 'SFMono-Regular', Consolas, monospace;
+        }
+        .command-code {
+            color: #d63384;
+            font-weight: 500;
+        }
+        .examples {
+            background: #f6f8fa;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+        .version {
+            text-align: right;
+            font-size: 0.8em;
+            color: #6c757d;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <img src="https://placehold.co/50" alt="Bot Logo" class="logo">
+        <div>
+            <h1>AI Assistant</h1>
+            <p>Chatbot supporting multiple AI providers (OpenAI, OVHcloud Mistral, etc.)</p>
+        </div>
+    </div>
+
+    <h2>How to Use</h2>
+    <p>Mention the bot (<code>@{{bot_name}} hello!</code>) or send a private message.</p>
+
+    <h2>Command Reference</h2>
+    
+    <div class="command-group">
+        <h3>Core Commands</h3>
+        <div class="command">
+            <span class="command-code">/help</span>
+            <span>Show this help message</span>
+        </div>
+        <div class="command">
+            <span class="command-code">/new</span>
+            <span>Start new conversation</span>
+        </div>
+    </div>
+
+    <div class="command-group">
+        <h3>AI Configuration</h3>
+        <div class="command">
+            <span class="command-code">/ai providers</span>
+            <span>List available AI providers</span>
+        </div>
+        <div class="command">
+            <span class="command-code">/ai provider &lt;name&gt;</span>
+            <span>Set provider (e.g. <code>openai</code>, <code>ovhcloud</code>)</span>
+        </div>
+        <div class="command">
+            <span class="command-code">/ai models</span>
+            <span>List models for current provider</span>
+        </div>
+    </div>
+
+    <div class="command-group">
+        <h3>Context Management</h3>
+        <div class="command">
+            <span class="command-code">/contexts</span>
+            <span>List available contexts</span>
+        </div>
+        <div class="command">
+            <span class="command-code">/set context &lt;name&gt; &lt;value&gt;</span>
+            <span>Set context value</span>
+        </div>
+    </div>
+
+    <h2>Examples</h2>
+    <div class="examples">
+        <p><code>@{{bot_name}} /ai provider openai /ai model gpt-4 What's the weather?</code></p>
+        <p><code>@{{bot_name}} /contexts</code></p>
+        <p><code>@{{bot_name}} /set context cicada "Cicada is a business wallet"</code></p>
+    </div>
+
+    <div class="version">
+        Bot version: {{version}}
+    </div>
+</body>
+</html>
