@@ -9,15 +9,14 @@
 # ===============================================================
 import logging
 import re
-import logging
 
 from django.conf import settings
 
+from botserver.lib.bot_ai import BotAI
 from botserver.lib.command_router import CommandRouter
 from botserver.lib.ruleset import Ruleset
 from botserver.lib.session_ai import SessionAI
 from botserver.lib.zulip_client import ZulipBotClient
-from botserver.lib.bot_ai import BotAI
 
 
 class ZulipEventHandler:
@@ -31,7 +30,6 @@ class ZulipEventHandler:
             zulip_client: ZulipBotClient,
             bot_ai: BotAI,
             db,
-            session_ai,
             contexts,
             bot_name,
             version,
@@ -98,7 +96,7 @@ class ZulipEventHandler:
             self.logger.debug("Ignoring message from notification bot.")
             return
 
-        if not self.zulip_client.is_admin(msg):
+        if not self.zulip_client.msg_sent_by_admin(msg):
             # Allowlist check
             if not self.is_user_whitelisted(sender_email):
                 self.logger.warning("Unauthorized sender: %s", sender_email)
@@ -109,53 +107,85 @@ class ZulipEventHandler:
             self.logger.debug("Admin user sending message: %s", msg['sender_id'])
 
         # Ignore unmentioned public messages
-        if not Ruleset.should_respond_to_message(msg):
+        if not Ruleset.should_respond_to_message(msg, content):
             self.logger.debug("Message not addressed to bot, ignoring.")
             return
 
         # Subcommand parsing and content cleanup
-        subcommands = self.command_router.get_subcommands(content)
+        command, subcommands, clean_content = self.command_router.get_subcommands(content)
         self.logger.debug("Extracted subcommands: %s", subcommands)
 
-        content = re.sub(r"@\*\*{bot}\*\*".format(bot=self.bot_name), "", content)
-        content = re.sub("@{bot}".format(bot=self.bot_name), "", content)
-        content = content.strip()
-        content = self.command_router.remove_subcommands(content, subcommands)
-        self.logger.debug("Cleaned message content: %r", content)
+        # Dispatch commands (updated for Zulip /command syntax)
+        if command == 'ai' or 'ai' in subcommands:
+            # Handle /ai commands and legacy !ai
+            if not subcommands or 'help' in subcommands:
+                self.logger.info("/ai help command invoked")
+                help_msg = f"""
+                **AI Command Help (v{self.version})**
+                `/ai help` - Show this help
+                `/ai contexts` - List available contexts
+                `/ai set <option=value>` - Configure settings
+                `/ai ask <question>` - Query the AI
+                """
+                # FIXME OLD TO USE self.command_router.print_help(msg, self.version)
+                self.zulip_client.send_reply(help_msg, msg)
+                return
 
-        # Dispatch admin/context/ai commands
+            if "contexts" in subcommands:
+                self.logger.info("/ai contexts command invoked")
+                help_message = "Available contexts:\n"
+                for context_name, context_value in (
+                        self.contexts if isinstance(self.contexts, list) else self.contexts.items()):
+                    help_message += f"- `{context_name}`: {context_value}\n"  # Removed ! prefix
+                self.zulip_client.send_reply(help_message, msg)
+                return
+
+            if "set" in subcommands:
+                self.logger.info("/ai set command invoked")
+                self.command_router.process_set(self.zulip_client.client, msg, subcommands, clean_content)
+                return
+
+            if "unset" in subcommands:
+                self.logger.info("/ai unset command invoked")
+                self.command_router.process_unset(self.zulip_client.client, msg, subcommands, clean_content)
+                return
+
+            if "whitelist" in subcommands:
+                self.logger.info("/ai whitelist command invoked")
+                self.command_router.process_whitelist(self.zulip_client.client, msg, subcommands, clean_content)
+                return
+
+            # Default AI processing if no subcommand matched
+            self.logger.info("/ai command with no valid subcommand - processing as query")
+            self.command_router.process_ai(self.zulip_client.client, msg, subcommands, clean_content)
+            return
+
+        # Legacy direct commands (now with / prefix)
         if subcommands and "help" in subcommands:
-            self.logger.info("!help command invoked.")
+            self.logger.info("/help command invoked")
             self.command_router.print_help(msg, self.version)
             return
+
         if "contexts" in subcommands:
-            self.logger.info("!contexts command invoked.")
+            self.logger.info("/contexts command invoked")
             help_message = "Available contexts:\n"
             for context_name, context_value in (
                     self.contexts if isinstance(self.contexts, list) else self.contexts.items()):
-                help_message += f"- `!{context_name}`: {context_value}\n"
+                help_message += f"- `{context_name}`: {context_value}\n"  # Removed ! prefix
             self.zulip_client.send_reply(help_message, msg)
             return
+
         if "me" in subcommands:
-            self.logger.info("!me command invoked (not implemented).")
+            self.logger.info("/me command invoked (not implemented)")
             self.zulip_client.send_reply("This functionality is not implemented yet.", msg)
             return
-        if "set" in subcommands:
-            self.logger.info("!set command invoked.")
-            self.command_router.process_set(self.zulip_client.client, msg, subcommands, content)
-            return
-        if "unset" in subcommands:
-            self.logger.info("!unset command invoked.")
-            self.command_router.process_unset(self.zulip_client.client, msg, subcommands, content)
-            return
-        if "whitelist" in subcommands:
-            self.logger.info("!whitelist command invoked.")
-            self.command_router.process_whitelist(self.zulip_client.client, msg, subcommands, content)
-            return
-        if "ai" in subcommands:
-            self.logger.info("!ai command invoked.")
-            self.command_router.process_ai(self.zulip_client.client, msg, subcommands, content)
-            return
+
+        # Clean mentions if needed (only when not using /ai syntax)
+        if not command:
+            content = re.sub(r"@\*\*{bot}\*\*".format(bot=self.bot_name), "", clean_content)
+            content = re.sub("@{bot}".format(bot=self.bot_name), "", content).strip()
+
+        self.logger.debug("Cleaned message content: %r", content)
 
         # Context injection for conversation (add contexts as extra system messages if present)
         append_after_index = 1

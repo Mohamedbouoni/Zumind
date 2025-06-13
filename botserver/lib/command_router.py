@@ -41,16 +41,35 @@ class CommandRouter:
 
     def get_subcommands(self, content):
         """
-        Extracts subcommands (e.g. !help, !ai) from the given message content.
+        Enhanced Zulip command parser with /ai handling
+        Returns: (main_command, subcommands, cleaned_content)
         """
-        self.logger.debug("Extracting subcommands from content: '%s'", content)
-        subcommands = [w.lower().replace("!", "") for w in content.strip().split() if w.startswith("!")]
-        self.logger.debug("Subcommands found: %s", subcommands)
-        return subcommands
+        content = content.strip()
+
+        # Case 1: Standalone /ai command (show help)
+        if content.lower() == '/ai':
+            return 'ai', ['help'], ""
+
+        # Case 2: /ai with subcommands
+        ai_match = re.match(r'^/ai\s+(\w+)(?:\s+(.*))?$', content, re.IGNORECASE)
+        if ai_match:
+            subcmd = ai_match.group(1).lower()
+            args = ai_match.group(2) or ""
+            return 'ai', [subcmd], args.strip()
+
+        # Case 3: Legacy direct subcommands (/help etc)
+        subcommands = [
+            word[1:].lower()
+            for word in content.split()
+            if word.startswith('/')
+        ]
+        cleaned = re.sub(r'^/\w+\s*', '', content).strip()
+
+        return None, subcommands, cleaned
 
     def remove_subcommands(self, content, subcommands):
         """
-        Removes subcommands from content string, returning only the "plain" text.
+        Removes subcommands from the content string, returning only the "plain" text.
         """
         self.logger.debug("Removing subcommands %s from content: '%s'", subcommands, content)
         for subcommand in subcommands:
@@ -122,7 +141,7 @@ Bot version: {version}
             self.logger.warning("Attempt to set a disabled context: %s", context_name)
             self.zulip_client.send_reply(f"Sorry, you can't set context for {context_name}", msg)
             return
-        if self.permissions_set_context == "admin" and not self.zulip_client.is_admin(msg):
+        if self.permissions_set_context == "admin" and not self.zulip_client.msg_sent_by_admin(msg):
             self.logger.warning("Non-admin tried to set context: %s", context_name)
             self.zulip_client.send_reply("Sorry, only admins can un/set contexts", msg)
             return
@@ -139,7 +158,7 @@ Bot version: {version}
             self.logger.warning("Not enough arguments to !unset command: %s", content)
             return
         context_name = chunks[1].lower()
-        if self.permissions_set_context == "admin" and not self.zulip_client.is_admin(msg):
+        if self.permissions_set_context == "admin" and not self.zulip_client.msg_sent_by_admin(msg):
             self.logger.warning("Non-admin tried to unset context: %s", context_name)
             self.zulip_client.send_reply("Sorry, only admins can un/set contexts", msg)
             return
@@ -157,11 +176,11 @@ Bot version: {version}
                 "Invalid whitelist command. Use '!whitelist add <email>' or '!whitelist remove <email>'", msg)
             return
         action, email = chunks[1], chunks[2]
-        if action == "add" and self.zulip_client.is_admin(msg):
+        if action == "add" and self.zulip_client.msg_sent_by_admin(msg):
             self.whitelist_set.add(email)
             self.logger.info("Added %s to whitelist", email)
             self.zulip_client.send_reply(f"Added {email} to the whitelist.", msg)
-        elif action == "remove" and self.zulip_client.is_admin(msg):
+        elif action == "remove" and self.zulip_client.msg_sent_by_admin(msg):
             self.whitelist_set.remove(email)
             self.logger.info("Removed %s from whitelist", email)
             self.zulip_client.send_reply(f"Removed {email} from the whitelist.", msg)

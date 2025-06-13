@@ -5,7 +5,7 @@ from django.conf import settings
 
 class Ruleset:
     @staticmethod
-    def should_respond_to_message(self, msg, content):
+    def should_respond_to_message(msg, content):
         """Determine if the bot should respond to this message"""
         # Always respond to private messages
         if msg.get("type") == "private":

@@ -74,7 +74,7 @@ class ZulipBotClient:
         self.logger.info(f"Fetching Zulip user by ID: {user_id}")
         return self.client.get_user_by_id(user_id)
 
-    def is_admin(self, msg):
+    def msg_sent_by_admin(self, msg):
         """
         Checks if the message sender is an admin.
         """
