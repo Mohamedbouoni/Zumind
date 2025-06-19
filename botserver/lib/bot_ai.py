@@ -50,6 +50,10 @@ class BotAI:
         self.configure_provider(self.default_provider, self.default_model_name, self.default_api_key)
         self._maybe_enable_rag()
 
+    @staticmethod
+    def get_providers():
+        return PROVIDER_REGISTRY
+
     def _load_provider_backend(self, provider_key):
         self.logger.debug(f"Loading provider backend for: {provider_key}")
         provider_path = PROVIDER_REGISTRY.get(provider_key)
@@ -106,7 +110,7 @@ class BotAI:
     def get_message_history(self, session_id):
         self.logger.debug(f"Getting message history for session: {session_id}")
         """Get PostgreSQL-based chat message history for Django"""
-        # Construct PostgreSQL connection string from Django settings
+        # Construct a PostgreSQL connection string from Django settings
         connection_string = (
             f"postgresql://{settings.DATABASES['default']['USER']}:"
             f"{settings.DATABASES['default']['PASSWORD']}@"

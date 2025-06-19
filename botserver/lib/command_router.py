@@ -9,9 +9,13 @@
 # ===============================================================
 import logging
 import re
-from botserver.lib.providers.ovhcloud import OVHCloudProvider
+from importlib import import_module
+from pathlib import Path
+
+from botserver.lib.bot_ai import BotAI
+from botserver.lib.commands.base import ZulipAICommand
 from botserver.lib.providers.openai import OpenAIProvider
-from botserver.models.deletable_message import DeletableMessage, MessageType
+from botserver.lib.providers.ovhcloud import OVHCloudProvider
 
 
 class CommandRouter:
@@ -20,7 +24,7 @@ class CommandRouter:
     Handles admin, context, whitelist, and AI provider/model selection logic.
     """
 
-    def __init__(self, db, zulip_client, bot_name, permissions_set_context, contexts, whitelist_set, ai):
+    def __init__(self, db, zulip_client, bot_name, permissions_set_context, contexts, whitelist_set, ai: BotAI):
         self.logger = logging.getLogger(__name__)
         self.db = db
         self.zulip_client = zulip_client
@@ -29,6 +33,7 @@ class CommandRouter:
         self.contexts = contexts
         self.whitelist_set = whitelist_set
         self.ai = ai
+        self.commands = self._discover_commands()
 
         # Register your AI providers here
         self.providers = {
@@ -36,6 +41,26 @@ class CommandRouter:
             "openai"  : OpenAIProvider(self.db)
         }
         self.logger.info("Initialized with providers: %s", list(self.providers.keys()))
+
+    def _discover_commands(self) -> dict:
+        """Dynamically load all commands"""
+        commands = {}
+        commands_dir = Path(__file__).parent / "commands"
+
+        for file in commands_dir.glob("*.py"):
+            if file.stem == "base":
+                continue
+
+            module = import_module(f"botserver.lib.commands.{file.stem}")
+            for name, obj in vars(module).items():
+                if (
+                        isinstance(obj, type)
+                        and issubclass(obj, ZulipAICommand)
+                        and obj != ZulipAICommand
+                ):
+                    commands[obj.command_name] = obj(self.ai, self.zulip_client)
+
+        return commands
 
     # ----- Utility Methods -----
 
@@ -78,54 +103,6 @@ class CommandRouter:
         self.logger.debug("Content after removal: '%s'", content)
         return content
 
-    def print_help(self, msg, version):
-        self.logger.info("Sending help message (version: %s)", version)
-        help_message = f"""# AI Assistant
-
-This is a chatbot assistant supporting multiple AI providers (OpenAI, OVHcloud Mistral, etc.).
-It uses your selected model to generate replies.
-
-## How to use
-
-Mention the bot, e.g. `@**{self.bot_name}** hello!`, or send a private message.
-
-## Subcommands
-
-**General**
-- `!help` — Show this help message
-
-**AI provider/model management**
-- `!ai providers` — List all available AI providers
-- `!ai provider` — Show current provider
-- `!ai provider <provider>` — Set provider (e.g. `openai`, `ovhcloud`)
-- `!ai models` — List models for the current provider
-- `!ai model` — Show current model
-- `!ai model <model name>` — Set current model for provider
-
-**Context management**
-- `!contexts` — List all available contexts and their values
-- `!set context <name> <value>` — Upsert a context (e.g. `!set context cicada Cicada is a business wallet`)
-- `!unset context <name>` — Delete a context
-
-**Other**
-- `!new` — Start a new conversation (clear previous context)
-- `!me` — Show your user settings (if implemented)
-- `!whitelist add/remove <email>` — (Admin) Add or remove an email from the whitelist
-
----
-
-**Examples:**
-- `@{self.bot_name} !ai provider openai !ai model gpt-4o What's the weather today?`
-- `@{self.bot_name} !contexts`
-- `@{self.bot_name} !set context cicada Cicada is a business wallet`
-- `@{self.bot_name} !new Hello!`
-
-Bot version: {version}
-        """
-        message_id = self.zulip_client.send_reply(help_message, msg)
-        deletable_message = DeletableMessage(message_id=message_id, message_type=MessageType.HELP)
-        deletable_message.save()
-
     # ----- Context and Whitelist Commands -----
 
     def process_set(self, client, msg, subcommands, content):
@@ -166,45 +143,36 @@ Bot version: {version}
         self.logger.info("Unset context: %s", context_name)
         self.zulip_client.send_reply(f"I have unset !{context_name}", msg)
 
-    def process_whitelist(self, client, msg, subcommands, content):
-        self.logger.info("process_whitelist called by sender %s with content: %s", msg.get('sender_email'),
-                         content)
-        chunks = content.strip().split()
-        if len(chunks) < 3:
-            self.logger.warning("Not enough arguments for whitelist command: %s", content)
-            self.zulip_client.send_reply(
-                "Invalid whitelist command. Use '!whitelist add <email>' or '!whitelist remove <email>'", msg)
+    def route_command(self, msg, subcommands, content):
+        """Dynamic command routing"""
+        cmd = subcommands[0].lower()
+        if cmd not in self.commands:
+            # self._send_usage(msg)
             return
-        action, email = chunks[1], chunks[2]
-        if action == "add" and self.zulip_client.msg_sent_by_admin(msg):
-            self.whitelist_set.add(email)
-            self.logger.info("Added %s to whitelist", email)
-            self.zulip_client.send_reply(f"Added {email} to the whitelist.", msg)
-        elif action == "remove" and self.zulip_client.msg_sent_by_admin(msg):
-            self.whitelist_set.remove(email)
-            self.logger.info("Removed %s from whitelist", email)
-            self.zulip_client.send_reply(f"Removed {email} from the whitelist.", msg)
-        else:
-            self.logger.warning("Invalid whitelist action or insufficient permissions: %s", content)
-            self.zulip_client.send_reply("Invalid command or insufficient permissions.", msg)
+
+        try:
+            self.commands[cmd].handle(msg, subcommands, content)
+        except Exception as e:
+            self.logger.error(f"Error processing command {cmd}: {str(e)}")
+            # self.send_reply(msg, "❌ Error processing command")
 
     # ----- AI Provider/Model Command -----
 
     def process_ai(self, client, msg, subcommands, content):
         """
-        Handle !ai subcommands.
+        Handle /ai subcommands.
         Usage:
-          !ai providers               -> List all providers
-          !ai provider [name]         -> Show/set provider
-          !ai models                  -> List models for current provider
-          !ai model [name]            -> Show/set model for current provider
+          /ai providers               -> List all providers
+          /ai provider [name]         -> Show/set provider
+          /ai models                  -> List models for current provider
+          /ai model [name]            -> Show/set model for current provider
         """
         self.logger.info("process_ai called by sender %s with content: %s", msg.get('sender_email'),
                          content)
         chunks = content.strip().split()
         self.logger.debug("chunks: %s", chunks)
         # Allow both: "!ai models" or just "models"
-        if chunks and chunks[0].lower() == "!ai":
+        if chunks and chunks[0].lower() == "/ai":
             chunks = chunks[1:]
         if not chunks:
             self.logger.warning("Not enough arguments for !ai command: %s", content)
@@ -215,51 +183,6 @@ Bot version: {version}
         provider_key = self.db.get_user_setting("ai_provider") or "ovhcloud"
         provider_handler = self.providers.get(provider_key, self.providers["ovhcloud"])
         self.logger.debug("AI command: %s, Provider: %s", cmd, provider_key)
-
-        if cmd == "providers":
-            providers_list = list(self.providers.keys())
-            self.logger.info("Listing providers: %s", providers_list)
-            self.zulip_client.send_reply("Available providers:\n- " + "\n- ".join(providers_list), msg)
-        elif cmd == "provider":
-            if len(chunks) == 1:
-                self.logger.info("Showing current provider: %s", provider_key)
-                self.zulip_client.send_reply(f"Current provider: **{provider_key}**", msg)
-            else:
-                new_provider = chunks[1].lower()
-                if new_provider in self.providers:
-                    self.db.set_user_setting("ai_provider", new_provider)
-                    self.ai.configure_provider(new_provider)
-                    self.logger.info("Changed provider to %s", new_provider)
-                    self.zulip_client.send_reply(f"Provider set to **{new_provider}**", msg)
-                else:
-                    self.logger.warning("Unknown provider: %s", new_provider)
-                    self.zulip_client.send_reply(f"Unknown provider: {new_provider}", msg)
-        elif cmd == "models":
-            models_list = provider_handler.list_models()
-            # models_list is a list of strings, already numbered!
-            self.zulip_client.send_reply(
-                "Available models for provider **{}**:\n".format(provider_key) + "\n".join(models_list), msg
-            )
-        elif cmd == "model":
-            if len(chunks) == 1:
-                current_model = self.db.get_user_setting(f"{provider_key}_model")
-                self.zulip_client.send_reply(f"Current model: **{current_model or 'not set'}**", msg)
-            else:
-                value = " ".join(chunks[1:]).strip()
-                if provider_handler.is_model_valid(value):
-                    model_info = provider_handler.get_model_by_value(value)
-                    self.db.set_user_setting(f"{provider_key}_model", model_info["name"])
-                    self.ai.configure_model(model_info["name"])
-                    self.zulip_client.send_reply(
-                        f"Model set to **{model_info['name']}** for {provider_key}:\n{model_info['description']}",
-                        msg
-                    )
-                else:
-                    self.zulip_client.send_reply(f"Model not available: {value}", msg)
-        else:
-            self.logger.warning("Unknown AI subcommand: %s", cmd)
-            self.zulip_client.send_reply(
-                "Unknown AI command. Use `!ai providers`, `!ai provider`, `!ai models`, or `!ai model`.", msg)
 
     # ----- Command Dispatcher -----
 

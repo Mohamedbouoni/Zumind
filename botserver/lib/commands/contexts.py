@@ -1,0 +1,33 @@
+# ===============================================================
+#  Created by:   RIADVICE SUARL
+#  Author:       Ghazi Triki
+#  Contact:      devops@riadvice.tn
+#  Copyright:    2025 RIADVICE SUARL (c)
+#  All rights reserved. You may not use, distribute, or modify
+#  this code in source or binary form without the express
+#  written permission of RIADVICE SUARL.
+# ===============================================================
+from botserver.lib.commands.base import ZulipAICommand
+
+
+class AIContextsCommand(ZulipAICommand):
+    command_name = "contexts"
+
+    def handle(self, msg, subcommands, content):
+        self.send_reply(msg, "Not implemented")
+        return
+        # TODO: integrate code below
+        self.logger.info("/ai contexts command invoked")
+        help_message = "Available contexts:\n"
+        for context_name, context_value in (
+                self.contexts if isinstance(self.contexts, list) else self.contexts.items()):
+            help_message += f"- `{context_name}`: {context_value}\n"  # Removed ! prefix
+        self.zulip_client.send_reply(help_message, msg)
+        return
+        # TODO: old code below to reimplement
+        self.logger.info("/contexts command invoked")
+        help_message = "Available contexts:\n"
+        for context_name, context_value in (
+                self.contexts if isinstance(self.contexts, list) else self.contexts.items()):
+            help_message += f"- `{context_name}`: {context_value}\n"  # Removed ! prefix
+        self.zulip_client.send_reply(help_message, msg)

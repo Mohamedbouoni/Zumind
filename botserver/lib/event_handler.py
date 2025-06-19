@@ -117,64 +117,16 @@ class ZulipEventHandler:
 
         # Dispatch commands (updated for Zulip /command syntax)
         if command == 'ai':
-            # Handle /ai commands and legacy !ai
-            if not subcommands or 'help' in subcommands:
-                self.logger.info("/ai help command invoked")
-                help_msg = f"""
-                **AI Command Help (v{self.version})**
-                `/ai help` - Show this help
-                `/ai contexts` - List available contexts
-                `/ai set <option=value>` - Configure settings
-                `/ai ask <question>` - Query the AI
-                """
-                # FIXME OLD TO USE self.command_router.print_help(msg, self.version)
-                self.zulip_client.send_reply(help_msg, msg)
-                return
+            self.command_router.route_command(msg, subcommands, content)
+            return
 
-            if "contexts" in subcommands:
-                self.logger.info("/ai contexts command invoked")
-                help_message = "Available contexts:\n"
-                for context_name, context_value in (
-                        self.contexts if isinstance(self.contexts, list) else self.contexts.items()):
-                    help_message += f"- `{context_name}`: {context_value}\n"  # Removed ! prefix
-                self.zulip_client.send_reply(help_message, msg)
-                return
-
-            if "set" in subcommands:
-                self.logger.info("/ai set command invoked")
-                self.command_router.process_set(self.zulip_client.client, msg, subcommands, clean_content)
-                return
-
-            if "unset" in subcommands:
-                self.logger.info("/ai unset command invoked")
-                self.command_router.process_unset(self.zulip_client.client, msg, subcommands, clean_content)
-                return
-
-            if "whitelist" in subcommands:
-                self.logger.info("/ai whitelist command invoked")
-                self.command_router.process_whitelist(self.zulip_client.client, msg, subcommands, clean_content)
-                return
-
+            # TODO: finish moving to command classes
             # Default AI processing if no subcommand matched
             self.logger.info("/ai command with no valid subcommand - processing as query")
             self.command_router.process_ai(self.zulip_client.client, msg, subcommands, clean_content)
             return
 
         # Legacy direct commands (now with / prefix)
-        if subcommands and "help" in subcommands:
-            self.logger.info("/help command invoked")
-            self.command_router.print_help(msg, self.version)
-            return
-
-        if "contexts" in subcommands:
-            self.logger.info("/contexts command invoked")
-            help_message = "Available contexts:\n"
-            for context_name, context_value in (
-                    self.contexts if isinstance(self.contexts, list) else self.contexts.items()):
-                help_message += f"- `{context_name}`: {context_value}\n"  # Removed ! prefix
-            self.zulip_client.send_reply(help_message, msg)
-            return
-
         if "me" in subcommands:
             self.logger.info("/me command invoked (not implemented)")
             self.zulip_client.send_reply("This functionality is not implemented yet.", msg)
