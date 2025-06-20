@@ -8,13 +8,14 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 import logging
-
+import uuid
 from django.db import models
 
 logger = logging.getLogger(__name__)
 
 class Context(models.Model):
     """Stores bot contexts/sessions"""
+    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     name = models.CharField(max_length=255, primary_key=True)
     value = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)

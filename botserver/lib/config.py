@@ -7,9 +7,13 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
-import os
 import logging
-from typing import Set, Any
+import os
+from typing import Set
+
+from dependency_injector.wiring import inject
+
+from botserver.lib.zulip_client import ZulipBotClient
 
 
 class BotConfig:
@@ -17,7 +21,7 @@ class BotConfig:
     Loads and stores bot configuration from environment variables and Zulip client.
     """
 
-    def __init__(self, client: Any):
+    def __init__(self, zulip_client: ZulipBotClient):
         self.logger = logging.getLogger(__name__)
         self.logger.info("Loading bot configuration from environment variables and Zulip client.")
 
@@ -25,9 +29,9 @@ class BotConfig:
         self.BOT_NAME = os.environ.get("BOT_NAME", "RIA-GPT")
         self.VERSION = "2.0.0"
 
-        WHITELISTED_USERS = os.environ.get("WHITELISTED_USERS", client.email)
+        WHITELISTED_USERS = os.environ.get("WHITELISTED_USERS", zulip_client.client.email)
         self.whitelisted_users_set: Set[str] = set(WHITELISTED_USERS.split(","))
-        self.whitelisted_users_set.add(client.email)
+        self.whitelisted_users_set.add(zulip_client.client.email)
         self.logger.debug(f"Whitelisted users: {self.whitelisted_users_set}")
 
         self.MODEL_NAME = os.environ.get("OVH_AI_DEFAULT_MODEL")

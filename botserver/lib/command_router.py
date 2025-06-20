@@ -14,8 +14,10 @@ from pathlib import Path
 
 from botserver.lib.bot_ai import BotAI
 from botserver.lib.commands.base import ZulipAICommand
+from botserver.lib.db import BotDB
 from botserver.lib.providers.openai import OpenAIProvider
 from botserver.lib.providers.ovhcloud import OVHCloudProvider
+from botserver.lib.zulip_client import ZulipBotClient
 
 
 class CommandRouter:
@@ -24,9 +26,10 @@ class CommandRouter:
     Handles admin, context, whitelist, and AI provider/model selection logic.
     """
 
-    def __init__(self, db, zulip_client, bot_name, permissions_set_context, contexts, whitelist_set, ai: BotAI):
+    def __init__(self, zulip_client: ZulipBotClient, bot_name: str, permissions_set_context, contexts, whitelist_set,
+                 ai: BotAI):
         self.logger = logging.getLogger(__name__)
-        self.db = db
+        self.db = BotDB()
         self.zulip_client = zulip_client
         self.bot_name = bot_name
         self.permissions_set_context = permissions_set_context
@@ -123,7 +126,7 @@ class CommandRouter:
             self.zulip_client.send_reply("Sorry, only admins can un/set contexts", msg)
             return
         context_value = " ".join(chunks[2:])
-        self.db.upsert_context(context_name, context_value)
+        # FIXME : renable self.db.upsert_context(context_name, context_value)
         self.logger.info("Set context: %s = %s", context_name, context_value)
         self.zulip_client.send_reply(f"I have set !{context_name} to: {context_value}", msg)
 

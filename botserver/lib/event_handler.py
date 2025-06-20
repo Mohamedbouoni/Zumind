@@ -29,10 +29,9 @@ class ZulipEventHandler:
             self,
             zulip_client: ZulipBotClient,
             bot_ai: BotAI,
-            db,
             contexts,
-            bot_name,
-            version,
+            bot_name: str,
+            version: str,
             permissions_set_context,
             whitelist_set,
             command_router: CommandRouter,
@@ -40,7 +39,6 @@ class ZulipEventHandler:
         self.logger = logging.getLogger(__name__)
         self.zulip_client = zulip_client
         self.bot_ai = bot_ai
-        self.db = db
         self.contexts = contexts
         self.bot_name = bot_name
         self.version = version

@@ -8,7 +8,7 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 from botserver.lib.commands.base import ZulipAICommand
-
+from botserver import container
 
 class AIHelpCommand(ZulipAICommand):
     command_name = "help"
@@ -16,14 +16,14 @@ class AIHelpCommand(ZulipAICommand):
     def handle(self, msg, subcommands, content):
         self.logger.info("/ai help command invoked")
         help_msg = f"""
-        **AI Command Help (v{self.version})**
+        **AI Command Help (v{container.config().VERSION})**
         `/ai help` - Show this help
         `/ai contexts` - List available contexts
         `/ai set <option=value>` - Configure settings
         `/ai ask <question>` - Query the AI
         """
         # FIXME OLD TO USE self.command_router.print_help(msg, self.version)
-        self.send_reply(help_msg, msg)
+        self.zulip_client.send_reply(help_msg, msg)
         return
         # TODO: intergate legacy version into help page
 

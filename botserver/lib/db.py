@@ -30,7 +30,7 @@ class BotDB:
             os.rename(db_name, self.db_file)
             self.logger.info(f"Migrated database to {self.db_file}")
         self.sqlite_url = f"sqlite:///{self.db_file}"
-        self.conn = sqlite3.connect(self.db_file)
+        self.conn = sqlite3.connect(self.db_file, check_same_thread=False)
         self.cur = self.conn.cursor()
 
         self.logger.info("Creating tables if they do not exist.")

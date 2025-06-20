@@ -8,8 +8,20 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 from django.apps import AppConfig
-
+from botserver import container
 
 class BotServerConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'botserver'
+
+    def ready(self):
+        # Initialize your DI container here
+        from botserver import containers
+        container.wire(
+            modules=[
+                "botserver",
+                "botserver.lib",
+                "botserver.lib.ai",
+                "botserver.lib.commands",
+                "botserver.lib.providers"
+            ])

@@ -18,7 +18,6 @@ class ZulipAICommand(ABC):
     def __init__(self, bot: BotAI, zulip_client: ZulipBotClient):
         self.bot = bot
         self.logger = bot.logger
-        self.db = bot.db
         self.zulip_client = zulip_client
         self.providers = BotAI.get_providers()
 
