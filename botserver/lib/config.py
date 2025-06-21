@@ -25,8 +25,8 @@ class BotConfig:
         self.logger = logging.getLogger(__name__)
         self.logger.info("Loading bot configuration from environment variables and Zulip client.")
 
-        self.PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT", "admin")
-        self.BOT_NAME = os.environ.get("BOT_NAME", "RIA-GPT")
+        self.PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT")
+        self.BOT_NAME = os.environ.get("BOT_NAME")
         self.VERSION = "2.0.0"
 
         WHITELISTED_USERS = os.environ.get("WHITELISTED_USERS", zulip_client.client.email)
