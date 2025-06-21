@@ -15,9 +15,5 @@ class AIProvidersCommand(ZulipAICommand):
 
     def handle(self, msg, subcommands, content):
         providers_list = list(self.providers.keys())
+        self.logger.info("Listing providers: %s", providers_list)
         self.send_reply(msg, "Available providers:\n- " + "\n- ".join(providers_list))
-        return
-        # TODO: integrate code below
-        # providers_list = list(self.providers.keys())
-        #    self.logger.info("Listing providers: %s", providers_list)
-        #    self.zulip_client.send_reply("Available providers:\n- " + "\n- ".join(providers_list), msg)

@@ -20,6 +20,7 @@ from botserver import container
 
 logger = logging.getLogger(__name__)
 
+
 def on_shutdown(signum, frame):
     # TODO: send a message to zulip/ai steam informing users
     logger.info("Application shutdown initiated")
@@ -28,6 +29,7 @@ def on_shutdown(signum, frame):
     time.sleep(1)
     logger.info("Application shutting down")
     sys.exit(0)
+
 
 class Command(BaseCommand):
     help = "Runs the Zulip AI-powered bot server loop"
@@ -40,9 +42,11 @@ class Command(BaseCommand):
         # --- Load environment variables ---
         logger.info("Logger initialized.")
 
+        # FIXME : load application settings and setup if needed
+
         # --- Initial context sync ---
         logger.info("Fetching initial contexts from the database...")
-        container.command_router().db.refetch_contexts()
+        # TODO: to reimplement => container.command_router().db.refetch_contexts()
         logger.info("Context synchronization complete.")
 
         # --- Validate Zulip authentication ---

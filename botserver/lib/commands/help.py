@@ -25,7 +25,7 @@ class AIHelpCommand(ZulipAICommand):
         # FIXME OLD TO USE self.command_router.print_help(msg, self.version)
         self.zulip_client.send_reply(help_msg, msg)
         return
-        # TODO: intergate legacy version into help page
+        # TODO: integrate legacy version into help page
 
         self.logger.info("Sending help message (version: %s)", version)
         help_message = f"""# AI Assistant

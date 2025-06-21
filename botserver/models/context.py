@@ -9,13 +9,28 @@
 # ===============================================================
 import logging
 import uuid
+
 from django.db import models
 
 logger = logging.getLogger(__name__)
 
+
+class ContextScope(models.TextChoices):
+    """Enum for different message types"""
+    APP = 'app', 'APP'
+    USER = 'user', 'USER'
+    TOPIC = 'topic', 'TOPIC'
+
+
 class Context(models.Model):
     """Stores bot contexts/sessions"""
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+    scope = models.CharField(
+        max_length=10,
+        choices=ContextScope.choices,
+        default=ContextScope.USER,
+        help_text="Context type"
+    )
     name = models.CharField(max_length=255, primary_key=True)
     value = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)

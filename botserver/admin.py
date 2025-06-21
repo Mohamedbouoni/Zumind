@@ -30,17 +30,3 @@ class DeletableMessageAdmin(admin.ModelAdmin):
     )
 
 
-@admin.register(Context)
-class ContextAdmin(admin.ModelAdmin):
-    list_display = ('name', 'value', 'updated_at')
-    search_fields = ('name', 'value')
-    readonly_fields = ('created_at', 'updated_at')
-    list_per_page = 20
-
-
-@admin.register(UserSetting)
-class UserSettingAdmin(admin.ModelAdmin):
-    list_display = ('key', 'value', 'updated_at')
-    search_fields = ('key', 'value')
-    readonly_fields = ('created_at', 'updated_at')
-    list_per_page = 20

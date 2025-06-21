@@ -27,8 +27,6 @@ source .venv/bin/activate
 echo "🔹 Upgrading pip"
 pip install --upgrade pip
 
-python -m pip install django
-
 cd $PROJECT_NAME
 
 echo "🔹 Installing requirements"

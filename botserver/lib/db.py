@@ -43,19 +43,11 @@ class BotDB:
         self.logger.info(f"Deleting context: {context_name}")
         self.cur.execute("DELETE FROM contexts WHERE name = ?", (context_name,))
         self.conn.commit()
-        self.refetch_contexts()
-
-    def refetch_contexts(self) -> List[Tuple[str, str]]:
-        self.logger.info("Fetching all contexts.")
-        self.cur.execute("SELECT * FROM contexts")
-        results = self.cur.fetchall()
-        self.logger.debug(f"Fetched contexts: {results}")
-        return results
 
     def upsert_context(self, context_name: str, context_value: str):
         self.logger.info(f"Upserting context: {context_name}")
         context_exists = self.cur.execute(
-            "SELECT * FROM contexts WHERE name = ?", (context_name,)
+            "SELECT * FROM contexts WHERE name = ?", (context_name)
         ).fetchone()
         if context_exists:
             self.logger.debug(f"Updating existing context: {context_name}")
@@ -70,7 +62,6 @@ class BotDB:
                 (context_name, context_value),
             )
         self.conn.commit()
-        self.refetch_contexts()
 
     # --- User/global settings for provider/model selection ---
     def set_user_setting(self, key: str, value: str):
@@ -99,9 +90,3 @@ class BotDB:
         self.logger.debug(f"Setting value: {result}")
         return result
 
-    def get_all_user_settings(self) -> Dict[str, str]:
-        self.logger.info("Getting all user/global settings.")
-        self.cur.execute("SELECT key, value FROM user_settings")
-        result = {row[0]: row[1] for row in self.cur.fetchall()}
-        self.logger.debug(f"All settings: {result}")
-        return result

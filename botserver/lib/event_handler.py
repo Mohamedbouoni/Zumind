@@ -115,19 +115,9 @@ class ZulipEventHandler:
 
         # Dispatch commands (updated for Zulip /command syntax)
         if command == 'ai':
-            self.command_router.route_command(msg, subcommands, content)
-            return
-
-            # TODO: finish moving to command classes
-            # Default AI processing if no subcommand matched
-            self.logger.info("/ai command with no valid subcommand - processing as query")
-            self.command_router.process_ai(self.zulip_client.client, msg, subcommands, clean_content)
-            return
-
-        # Legacy direct commands (now with / prefix)
-        if "me" in subcommands:
-            self.logger.info("/me command invoked (not implemented)")
-            self.zulip_client.send_reply("This functionality is not implemented yet.", msg)
+            self.zulip_client.bot_typing(msg, True)
+            self.command_router.route_command(msg, subcommands, clean_content)
+            self.zulip_client.bot_typing(msg, False)
             return
 
         # Clean mentions if needed (only when not using /ai syntax)
