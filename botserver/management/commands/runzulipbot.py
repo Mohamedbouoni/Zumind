@@ -43,7 +43,7 @@ class Command(BaseCommand):
         logger.info("Logger initialized.")
 
         # FIXME : load application settings and setup if needed
-
+        container.bot_context().get_context_config()
         # --- Initial context sync ---
         logger.info("Fetching initial contexts from the database...")
         # TODO: to reimplement => container.command_router().db.refetch_contexts()

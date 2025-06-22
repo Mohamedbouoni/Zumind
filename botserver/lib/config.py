@@ -11,8 +11,6 @@ import logging
 import os
 from typing import Set
 
-from dependency_injector.wiring import inject
-
 from botserver.lib.zulip_client import ZulipBotClient
 
 
