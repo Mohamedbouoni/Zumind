@@ -9,6 +9,8 @@
 # ===============================================================
 from django.db import models
 
+from botserver.models.context import ContextScope
+
 
 class BotConfigManager(models.Manager):
     def get_config(self, key, context=None):
@@ -19,7 +21,7 @@ class BotConfigManager(models.Manager):
         contexts = []
         if context:
             contexts.append(context)
-        contexts.append("global")
+        contexts.append(ContextScope.APP.value)
         for ctx in contexts:
             cfg = self.filter(key=key, context=ctx).order_by('-updated_at').first()
             if cfg:

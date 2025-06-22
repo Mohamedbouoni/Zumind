@@ -8,11 +8,15 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 from botserver.models import BotConfig
+from botserver.models.context import ContextKey, ContextScope
 
 
 class BotContext:
     def __init__(self):
         self.data = "data"
+
+    def init_global_config(self):
+        BotConfig.objects.get_config(ContextKey.PROVIDER, ContextScope.APP)
 
     def get_context_config(self, key: str, context_name: str = "global"):
         self.data = "test"
