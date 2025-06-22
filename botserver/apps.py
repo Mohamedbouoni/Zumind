@@ -8,7 +8,11 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 from django.apps import AppConfig
+from django.db.models.signals import post_init
+from django.dispatch import receiver
+
 from botserver import container
+
 
 class BotServerConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
@@ -16,7 +20,6 @@ class BotServerConfig(AppConfig):
 
     def ready(self):
         # Initialize your DI container here
-        from botserver import containers
         container.wire(
             modules=[
                 "botserver",
@@ -25,3 +28,11 @@ class BotServerConfig(AppConfig):
                 "botserver.lib.commands",
                 "botserver.lib.providers"
             ])
+
+        @receiver(post_init)
+        def on_post_migrate(sender, **kwargs):
+            from botserver.lib.context import BotContext
+            from dependency_injector import providers
+            container.bot_context = providers.Singleton(BotContext)
+            # FIXME : load application settings and setup if needed
+            container.bot_context().get_context_config("provider")

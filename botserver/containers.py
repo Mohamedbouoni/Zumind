@@ -62,7 +62,3 @@ class Container(containers.DeclarativeContainer):
                                         whitelist_set=config().whitelisted_users_set,
                                         command_router=command_router)
     logger.info("Event handler initialized.")
-
-    logger.info("Initializing bot context...")
-    # bot_context = providers.Singleton(BotContext)
-    logger.info("Bot context initialized")

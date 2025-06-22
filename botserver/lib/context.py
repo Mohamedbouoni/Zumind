@@ -15,7 +15,9 @@ class BotContext:
         self.data = "data"
 
     def get_context_config(self, key: str, context_name: str = "global"):
+        self.data = "test"
         return BotConfig.objects.get_config(key, context_name)
 
     def prepare_config(self):
+        self.data = "test"
         return None
