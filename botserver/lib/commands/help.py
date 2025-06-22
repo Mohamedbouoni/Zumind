@@ -8,12 +8,13 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 from botserver.lib.commands.base import ZulipAICommand
-from botserver import container
+from botserver.containers import injector
 
 class AIHelpCommand(ZulipAICommand):
     command_name = "help"
 
     def handle(self, msg, subcommands, content):
+        container = injector()
         self.logger.info("/ai help command invoked")
         help_msg = f"""
         **AI Command Help (v{container.config().VERSION})**

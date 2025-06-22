@@ -7,7 +7,7 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
-from botserver import container
+from botserver.containers import injector
 from botserver.lib.commands.base import ZulipAICommand
 
 
@@ -16,6 +16,7 @@ class AIModelsCommand(ZulipAICommand):
 
     def handle(self, msg, subcommands, content):
         # FIXME
+        container = injector()
         provider_key = container.command_router().db.get_user_setting("ai_provider") or "ovhcloud"
         provider = self.providers.get(provider_key)
         models_list = provider.list_models()

@@ -16,7 +16,7 @@ import time
 
 from django.core.management.base import BaseCommand
 
-from botserver import container
+from botserver.containers import injector
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +36,16 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         # Register shutdown handlers
+        container = injector()
+        container.wire(
+            modules=[
+                "botserver",
+                "botserver.lib",
+                "botserver.lib.ai",
+                "botserver.lib.commands",
+                "botserver.lib.providers"
+            ])
+
         signal.signal(signal.SIGINT, on_shutdown)
         signal.signal(signal.SIGTERM, on_shutdown)
 

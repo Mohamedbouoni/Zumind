@@ -62,3 +62,11 @@ class Container(containers.DeclarativeContainer):
                                         whitelist_set=config().whitelisted_users_set,
                                         command_router=command_router)
     logger.info("Event handler initialized.")
+
+_container_instance = None
+
+def injector():
+    global _container_instance
+    if _container_instance is None:
+        _container_instance = Container()
+    return _container_instance
