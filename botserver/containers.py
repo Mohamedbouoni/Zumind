@@ -14,7 +14,6 @@ from dependency_injector import containers, providers
 from botserver.lib.bot_ai import BotAI
 from botserver.lib.command_router import CommandRouter
 from botserver.lib.config import BotConfig
-from botserver.lib.context import BotContext
 from botserver.lib.event_handler import ZulipEventHandler
 from botserver.lib.zulip_client import ZulipBotClient
 
@@ -65,5 +64,5 @@ class Container(containers.DeclarativeContainer):
     logger.info("Event handler initialized.")
 
     logger.info("Initializing bot context...")
-    bot_context = providers.Singleton(BotContext)
+    # bot_context = providers.Singleton(BotContext)
     logger.info("Bot context initialized")

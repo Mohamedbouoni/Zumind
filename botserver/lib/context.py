@@ -12,10 +12,10 @@ from botserver.models import BotConfig
 
 class BotContext:
     def __init__(self):
-        return None
+        self.data = "data"
 
     def get_context_config(self, key: str, context_name: str = "global"):
-        BotConfig.objects.get_config(key, context_name)
+        return BotConfig.objects.get_config(key, context_name)
 
     def prepare_config(self):
         return None
