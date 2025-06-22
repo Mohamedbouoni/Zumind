@@ -23,7 +23,7 @@ class BotConfigManager(models.Manager):
             contexts.append(context)
         contexts.append(ContextScope.APP.value)
         for ctx in contexts:
-            cfg = self.filter(key=key, context=ctx).order_by('-updated_at').first()
+            cfg = self.filter(key=key, scope=ctx).order_by('-updated_at').first()
             if cfg:
                 return cfg.value
         return None

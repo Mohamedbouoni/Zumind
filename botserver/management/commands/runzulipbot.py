@@ -13,8 +13,8 @@ import logging
 import signal
 import sys
 import time
-from dependency_injector import providers
 
+from dependency_injector import providers
 from django.core.management.base import BaseCommand
 
 from botserver.containers import injector
@@ -71,5 +71,4 @@ class Command(BaseCommand):
         # --- Start Zulip event handler loop ---
         logger.info("Starting the Zulip long polling-based event handler. Bot is now running and awaiting messages...")
         container.context = providers.Singleton(BotContext)
-        container.context().init_global_config()
         container.zulip_client().client.call_on_each_event(container.event_handler().handle)
