@@ -25,7 +25,7 @@ class BotConfig:
         self.logger.info("Loading bot configuration from environment variables and Zulip client.")
 
         self.DEFAULT_PROVIDER = os.environ.get("DEFAULT_PROVIDER")
-
+        self.DEFAULT_MODEL = os.environ.get("DEFAULT_MODEL")
         self.PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT")
         self.BOT_NAME = os.environ.get("BOT_NAME")
         self.VERSION = VersionInfo().display_version()
@@ -35,7 +35,6 @@ class BotConfig:
         self.whitelisted_users_set.add(zulip_client.client.email)
         self.logger.debug(f"Whitelisted users: {self.whitelisted_users_set}")
 
-        self.MODEL_NAME = os.environ.get("OVH_AI_DEFAULT_MODEL")
         self.API_KEY = os.environ.get("OVH_AI_ACCESS_TOKEN")
         self.MODEL_URL = os.environ.get("OVH_AI_ENDPOINTS_MODEL_URL")
         self.BOT_PROMPT = os.environ.get(

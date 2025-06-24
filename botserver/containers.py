@@ -36,7 +36,7 @@ class Container(containers.DeclarativeContainer):
     # --- Initialize core services ---
     logger.info("Initializing AI backend...")
     bot_ai = providers.Singleton(BotAI,
-                                 default_model_name=config().MODEL_NAME,
+                                 default_model_name=config().DEFAULT_MODEL,
                                  default_api_key=config().API_KEY,
                                  bot_prompt=config().BOT_PROMPT)
     logger.info("AI backend initialized.")

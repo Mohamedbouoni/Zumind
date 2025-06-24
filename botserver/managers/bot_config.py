@@ -13,14 +13,14 @@ from botserver.models.context import ContextScope
 
 
 class BotConfigManager(models.Manager):
-    def get_config(self, key, context=None):
+    def get_config(self, key, scope=None):
         """
         Retrieve the config value for a specific key and context.
         Priority: context > global.
         """
         contexts = []
-        if context:
-            contexts.append(context)
+        if scope:
+            contexts.append(scope)
         contexts.append(ContextScope.APP.value)
 
         for ctx in contexts:

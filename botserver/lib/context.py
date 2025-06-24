@@ -17,16 +17,31 @@ class BotContext:
         self.container = injector()
 
     def init_global_config(self):
-        global_provider = BotConfig.objects.get_config(ConfigKey.PROVIDER, ConfigScope.APP)
-        if not global_provider:
-            # Load the default value from configuration files
-            BotConfig.objects.set_config(key=ConfigKey.PROVIDER, raw_value=self.container.config().DEFAULT_PROVIDER,
-                                         scope=ConfigScope.APP)
+        """
+        Initialize global config keys if they are not already set.
+        """
+        if self.get_context_config(ConfigKey.PROVIDER, ConfigScope.APP) is None:
+            self.set_context_config(
+                key=ConfigKey.PROVIDER,
+                raw_value=self.container.config().DEFAULT_PROVIDER,
+                context=ConfigScope.APP
+            )
 
-    def get_context_config(self, key: str, context_name: str = "global"):
-        self.data = "test"
-        return BotConfig.objects.get_config(key, context_name)
+        if self.get_context_config(ConfigKey.MODEL, ConfigScope.APP) is None:
+            self.set_context_config(
+                key=ConfigKey.MODEL,
+                raw_value=self.container.config().DEFAULT_MODEL,
+                context=ConfigScope.APP
+            )
 
-    def prepare_config(self):
-        self.data = "test"
-        return None
+    def get_context_config(self, key: str, scope: str = ConfigScope.APP):
+        """
+        Retrieve a config value for a specific key and context.
+        """
+        return BotConfig.objects.get_config(key, scope)
+
+    def set_context_config(self, key: str, raw_value, context: str = ConfigScope.APP):
+        """
+        Set a config value for a specific key and context.
+        """
+        return BotConfig.objects.set_config(key=key, raw_value=raw_value, scope=context)
