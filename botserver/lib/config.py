@@ -12,6 +12,7 @@ import os
 from typing import Set
 
 from botserver.lib.zulip_client import ZulipBotClient
+from botserver.version import VersionInfo
 
 
 class BotConfig:
@@ -25,10 +26,10 @@ class BotConfig:
 
         self.PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT")
         self.BOT_NAME = os.environ.get("BOT_NAME")
-        self.VERSION = "2.0.0"
+        self.VERSION = VersionInfo().display_version()
 
-        WHITELISTED_USERS = os.environ.get("WHITELISTED_USERS", zulip_client.client.email)
-        self.whitelisted_users_set: Set[str] = set(WHITELISTED_USERS.split(","))
+        self.whitelisted_users_set: Set[str] = set(
+            os.environ.get("WHITELISTED_USERS", zulip_client.client.email).split(","))
         self.whitelisted_users_set.add(zulip_client.client.email)
         self.logger.debug(f"Whitelisted users: {self.whitelisted_users_set}")
 
