@@ -25,24 +25,24 @@ class BotContext:
             self.set_context_config(
                 key=ConfigKey.PROVIDER,
                 raw_value=self.container.config().DEFAULT_PROVIDER,
-                context=ConfigScope.APP
+                scope=ConfigScope.APP
             )
 
         if self.get_context_config(ConfigKey.MODEL, ConfigScope.APP) is None:
             self.set_context_config(
                 key=ConfigKey.MODEL,
                 raw_value=self.container.config().DEFAULT_MODEL,
-                context=ConfigScope.APP
+                scope=ConfigScope.APP
             )
 
     def get_context_config(self, key: str, scope: str = ConfigScope.APP):
         """
         Retrieve a config value for a specific key and context.
         """
-        return BotConfig.objects.get_config(key, scope)
+        return BotConfig.objects.get_config(key, scope) or BotConfig.objects.get_config(key)
 
-    def set_context_config(self, key: str, raw_value, context: str = ConfigScope.APP):
+    def set_context_config(self, key: str, raw_value, scope: str = ConfigScope.APP):
         """
         Set a config value for a specific key and context.
         """
-        return BotConfig.objects.set_config(key=key, raw_value=raw_value, scope=context)
+        return BotConfig.objects.set_config(key=key, raw_value=raw_value, scope=scope)

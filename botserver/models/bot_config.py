@@ -36,7 +36,7 @@ class BotConfig(models.Model):
     )
     value = models.JSONField()
     scope = models.CharField(
-        max_length=20,
+        max_length=2048,
         choices=ConfigScope.choices,
         null=True, blank=True,
         help_text='Scope for this config: app, user, topic, etc.'
