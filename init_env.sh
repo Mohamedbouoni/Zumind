@@ -30,6 +30,8 @@ echo "🔹 Installing requirements"
 pip install -r requirements.txt
 
 if [ "$ENV" = "dev" ]; then
+    echo "🔹 Installing dev requirements"
+    pip install -r requirements-dev.txt
     echo "🔹 Initializing Django project (dev mode)"
     python manage.py migrate
     echo "🔹 Running dev server (CTRL+C to stop)"
