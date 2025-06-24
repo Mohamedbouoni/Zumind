@@ -19,6 +19,7 @@ class BotContext:
     def init_global_config(self):
         """
         Initialize global config keys if they are not already set.
+        Initialization is made from the default configuration.
         """
         if self.get_context_config(ConfigKey.PROVIDER, ConfigScope.APP) is None:
             self.set_context_config(
