@@ -3,7 +3,6 @@
 set -e
 
 ENV=${1:-dev}
-PROJECT_NAME="aibotserver"
 
 if ! command -v python3 >/dev/null 2>&1; then
     echo "❌ Python3 not found."
@@ -27,16 +26,11 @@ source .venv/bin/activate
 echo "🔹 Upgrading pip"
 pip install --upgrade pip
 
-cd $PROJECT_NAME
-
 echo "🔹 Installing requirements"
 pip install -r requirements.txt
 
 if [ "$ENV" = "dev" ]; then
     echo "🔹 Initializing Django project (dev mode)"
-    if [ ! -d "$PROJECT_NAME" ]; then
-        django-admin startproject $PROJECT_NAME .
-    fi
     python manage.py migrate
     echo "🔹 Running dev server (CTRL+C to stop)"
     python manage.py runserver 0.0.0.0:8000
