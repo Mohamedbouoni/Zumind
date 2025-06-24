@@ -7,20 +7,21 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
+from botserver.containers import injector
 from botserver.models import BotConfig
 from botserver.models.bot_config import ConfigKey, ConfigScope
 
 
 class BotContext:
     def __init__(self):
-        self.init_global_config()
+        self.container = injector()
 
     def init_global_config(self):
         global_provider = BotConfig.objects.get_config(ConfigKey.PROVIDER, ConfigScope.APP)
         if not global_provider:
             # Load the default value from configuration files
-            global_provider = BotConfig(key=ConfigKey.PROVIDER, scope=ConfigScope.APP, value='ovhcloud')
-            global_provider.save()
+            BotConfig.objects.set_config(key=ConfigKey.PROVIDER, raw_value=self.container.config().DEFAULT_PROVIDER,
+                                         scope=ConfigScope.APP)
 
     def get_context_config(self, key: str, context_name: str = "global"):
         self.data = "test"

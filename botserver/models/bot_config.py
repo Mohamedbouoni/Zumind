@@ -46,6 +46,12 @@ class BotConfig(models.Model):
 
     objects = BotConfigManager()
 
+    def save(self, *args, **kwargs):
+        # Auto-wrap the value if needed
+        if not (isinstance(self.value, dict) and "value" in self.value):
+            self.value = {"value": self.value}
+        super().save(*args, **kwargs)
+
     class Meta:
         db_table = "botserver_bot_config"
         verbose_name = "Bot Configuration"

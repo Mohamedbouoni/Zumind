@@ -24,6 +24,8 @@ class BotConfig:
         self.logger = logging.getLogger(__name__)
         self.logger.info("Loading bot configuration from environment variables and Zulip client.")
 
+        self.DEFAULT_PROVIDER = os.environ.get("DEFAULT_PROVIDER")
+
         self.PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT")
         self.BOT_NAME = os.environ.get("BOT_NAME")
         self.VERSION = VersionInfo().display_version()
