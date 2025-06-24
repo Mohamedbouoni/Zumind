@@ -22,7 +22,7 @@ class AIModelsCommand(ZulipAICommand):
         models_list = provider.list_models()
         self.send_reply(msg, f"Available models for {provider_key}:\n" + "\n".join(models_list))
         return
-        # TODO old code to imepelemnt below
+        # TODO old code to implement below
         models_list = provider_handler.list_models()
         # models_list is a list of strings, already numbered!
         self.zulip_client.send_reply(
