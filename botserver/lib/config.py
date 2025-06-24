@@ -35,6 +35,6 @@ class BotConfig:
         self.whitelisted_users_set.add(zulip_client.client.email)
         self.logger.debug(f"Whitelisted users: {self.whitelisted_users_set}")
 
-        self.API_KEY = os.environ.get("OVH_AI_ACCESS_TOKEN")
+        self.OVH_AI_ACCESS_TOKEN = os.environ.get("OVH_AI_ACCESS_TOKEN")
         self.BOT_PROMPT = os.environ.get("BOT_PROMPT")
         self.logger.info("BotConfig loaded successfully.")

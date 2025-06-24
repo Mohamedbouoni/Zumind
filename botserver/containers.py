@@ -15,6 +15,7 @@ from botserver.lib.bot_ai import BotAI
 from botserver.lib.command_router import CommandRouter
 from botserver.lib.config import BotConfig
 from botserver.lib.event_handler import ZulipEventHandler
+from botserver.lib.registry import AIBackendRegistry
 from botserver.lib.zulip_client import ZulipBotClient
 
 logger = logging.getLogger(__name__)
@@ -37,7 +38,6 @@ class Container(containers.DeclarativeContainer):
     logger.info("Initializing AI backend...")
     bot_ai = providers.Singleton(BotAI,
                                  default_model_name=config().DEFAULT_MODEL,
-                                 default_api_key=config().API_KEY,
                                  bot_prompt=config().BOT_PROMPT)
     logger.info("AI backend initialized.")
 
@@ -63,7 +63,13 @@ class Container(containers.DeclarativeContainer):
                                         command_router=command_router)
     logger.info("Event handler initialized.")
 
+    logger.info("Initializing AI providers backend...")
+    registry = providers.Singleton(AIBackendRegistry)
+    logger.info("AI providers backend initialized.")
+
+
 _container_instance = None
+
 
 def injector():
     global _container_instance

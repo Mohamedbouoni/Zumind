@@ -7,10 +7,10 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
+import logging
 import os
 import sqlite3
-import logging
-from typing import Tuple, Optional, List, Dict
+from typing import Optional
 
 
 class BotDB:
@@ -89,4 +89,3 @@ class BotDB:
         result = row[0] if row else None
         self.logger.debug(f"Setting value: {result}")
         return result
-

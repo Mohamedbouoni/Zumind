@@ -21,10 +21,8 @@ class OpenAIProvider:
         # You can add other OpenAI models here as needed
     }
 
-    def __init__(self, db):
+    def __init__(self):
         self.logger = logging.getLogger(__name__)
-        self.db = db
-        self.logger.debug("Initialized with db: %s", db)
 
     def list_models(self):
         self.logger.info("Listing all available OpenAI models")

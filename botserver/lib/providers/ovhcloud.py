@@ -39,9 +39,8 @@ class OVHCloudProvider:
     MODELS_JSON_PATH = os.path.join("resources", "ovhcloud_models.json")
     ENDPOINT_TEMPLATE = "https://{id}.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1"
 
-    def __init__(self, db):
+    def __init__(self):
         self.logger = logging.getLogger(__name__)
-        self.db = db
         self.models = []
         self._load_models_from_file()
 
@@ -140,16 +139,28 @@ class OVHCloudProvider:
             return any(model["name"].lower() == value.lower() for model in self.models)
 
     def get_model_by_value(self, value):
-        try:
+        """
+        Resolves a model from user input by:
+        1. Integer index (1-based)
+        2. Model 'name' (case-insensitive)
+        3. Model 'key' (if defined, case-insensitive)
+        """
+        # Handle 1-based index
+        if isinstance(value, int) or (isinstance(value, str) and value.isdigit()):
             idx = int(value) - 1
             if 0 <= idx < len(self.models):
                 return self.models[idx]
-        except Exception:
-            pass
-        # fallback: by name
+
+        # Case-insensitive lookup by name
         for model in self.models:
-            if model["name"].lower() == value.lower():
+            if model.get("name", "").lower() == str(value).lower():
                 return model
+
+        # Fallback: lookup by key if present
+        for model in self.models:
+            if model.get("key", "").lower() == str(value).lower():
+                return model
+
         return None
 
     def get_model_info(self, value):

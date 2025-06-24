@@ -9,8 +9,11 @@
 # ===============================================================
 import logging
 
-from langchain_mistralai import ChatMistralAI
 from django.conf import settings
+from langchain_mistralai import ChatMistralAI
+
+from botserver.containers import injector
+from botserver.lib.config import BotConfig
 
 
 class OVHCloudBackend:
@@ -146,9 +149,10 @@ class OVHCloudBackend:
         }
     }
 
-    def __init__(self, api_key: str):
+    def __init__(self: str):
         self.logger = logging.getLogger(__name__)
-        self.api_key = api_key
+        bot_config: BotConfig = injector().config()
+        self.api_key = bot_config.OVH_AI_ACCESS_TOKEN
         self.logger.info("Initialized with provided API key.")
 
     def build_llm(self, model_name: str, prompt) -> ChatMistralAI:

@@ -7,7 +7,6 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
-# botserver/management/commands/runzulipbot.py
 
 import logging
 import signal
