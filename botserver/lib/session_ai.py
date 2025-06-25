@@ -25,6 +25,8 @@ class SessionAI:
         self.ai_provider = None
         self.ai_model = None
         self.ai_prompt = None
+        self.ai_temperature = None
+        self.ai_max_tokens = None
 
         self.context: BotContext = injector().context()
         self.bot_ai = BotAI(self)  # Safe to call now
@@ -72,3 +74,13 @@ class SessionAI:
         if not self.ai_prompt:
             self.ai_prompt = self.context.get_context_config(ConfigKey.PROMPT, self.get_session_id())
         return self.ai_prompt
+
+    def get_ai_temperature(self) -> str:
+        if not self.ai_temperature:
+            self.ai_temperature = self.context.get_context_config(ConfigKey.TEMPERATURE, self.get_session_id())
+        return self.ai_temperature
+
+    def get_ai_max_tokens(self) -> str:
+        if not self.ai_max_tokens:
+            self.ai_max_tokens = self.context.get_context_config(ConfigKey.MAX_TOKENS, self.get_session_id())
+        return self.ai_max_tokens

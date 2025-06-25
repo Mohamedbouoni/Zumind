@@ -42,6 +42,20 @@ class BotContext:
                 scope=ConfigScope.APP
             )
 
+        if self.get_context_config(ConfigKey.TEMPERATURE, ConfigScope.APP) is None:
+            self.set_context_config(
+                key=ConfigKey.TEMPERATURE,
+                raw_value=self.container.config().AI_TEMPERATURE,
+                scope=ConfigScope.APP
+            )
+
+        if self.get_context_config(ConfigKey.MAX_TOKENS, ConfigScope.APP) is None:
+            self.set_context_config(
+                key=ConfigKey.MAX_TOKENS,
+                raw_value=self.container.config().AI_MAX_TOKENS,
+                scope=ConfigScope.APP
+            )
+
     def get_context_config(self, key: str, scope: str = ConfigScope.APP):
         """
         Retrieve a config value for a specific key and context.

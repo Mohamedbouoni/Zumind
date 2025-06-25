@@ -9,6 +9,9 @@
 # ===============================================================
 import logging
 from langchain_openai import ChatOpenAI
+from django.conf import settings
+
+from botserver.lib.session_ai import SessionAI
 
 
 class OpenAIBackend:
@@ -28,7 +31,7 @@ class OpenAIBackend:
         self.api_key = api_key
         self.logger.info("Initialized with provided API key.")
 
-    def build_llm(self, model_name: str, prompt) -> ChatOpenAI:
+    def build_llm(self, model_name: str, session_ai: SessionAI) -> ChatOpenAI:
         """
         Constructs and returns a ChatOpenAI instance for the given model name.
         """
@@ -40,7 +43,11 @@ class OpenAIBackend:
         # https://python.langchain.com/docs/integrations/llms/openai/
         # https://python.langchain.com/docs/integrations/text_embedding/
         # api_key=self.api_key removed temporarily since it is loaded from env by default
-        llm = ChatOpenAI(model=model_name, max_tokens=4096)
+        llm = ChatOpenAI(
+            temperature=settings.AI_TEMPERATURE,
+            max_retries=settings.AI_MAX_RETRIES,
+            max_tokens=settings.AI_MAX_TOKENS,
+            model=model_name)
         self.logger.debug(f"Created ChatOpenAI instance for '{model_name}'")
         return llm
 

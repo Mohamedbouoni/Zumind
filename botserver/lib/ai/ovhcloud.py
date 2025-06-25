@@ -14,6 +14,7 @@ from langchain_mistralai import ChatMistralAI
 
 from botserver.containers import injector
 from botserver.lib.config import BotConfig
+from botserver.lib.session_ai import SessionAI
 
 
 class OVHCloudBackend:
@@ -149,13 +150,13 @@ class OVHCloudBackend:
         }
     }
 
-    def __init__(self: str):
+    def __init__(self):
         self.logger = logging.getLogger(__name__)
         bot_config: BotConfig = injector().config()
         self.api_key = bot_config.OVH_AI_ACCESS_TOKEN
         self.logger.info("Initialized with provided API key.")
 
-    def build_llm(self, model_name: str, prompt) -> ChatMistralAI:
+    def build_llm(self, model_name: str, session_ai: SessionAI) -> ChatMistralAI:
         """
         Constructs and returns a ChatMistralAI instance for the given model name.
         """
@@ -169,13 +170,13 @@ class OVHCloudBackend:
         if not model_info:
             self.logger.error(f"Requested unknown OVHCloud model: {model_name}")
             raise ValueError(f"Unknown OVHCloud model: {model_name}")
-        # TODO: add max retries
         llm = ChatMistralAI(
             model=model_info["model_name"],
             api_key=self.api_key,
             endpoint=model_info["endpoint"],
-            temperature=settings.AI_TEMPERATURE,
-            max_tokens=settings.AI_MAX_TOKENS,
+            temperature=session_ai.get_ai_temperature(),
+            max_retries=settings.AI_MAX_RETRIES,
+            max_tokens=session_ai.get_ai_max_tokens(),
             streaming=False
         )
         self.logger.debug(f"Created ChatMistralAI instance for '{model_name}'")

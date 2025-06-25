@@ -17,11 +17,10 @@ from botserver.lib.zulip_client import ZulipBotClient
 
 
 class ZulipAICommand(ABC):
-    def __init__(self, zulip_client: ZulipBotClient, session_ai: SessionAI):
+    def __init__(self, zulip_client: ZulipBotClient):
         self.logger = logging.getLogger(__name__)
         self.zulip_client = zulip_client
         self.providers = BotAI.get_providers()
-        self.session_ai = session_ai
 
     @property
     @abstractmethod
