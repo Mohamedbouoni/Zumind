@@ -7,20 +7,23 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
-import logging
 import importlib
+import logging
+from urllib.parse import quote_plus
+
+from django.conf import settings
+from langchain.chains import RetrievalQA
+from langchain_community.chat_message_histories.sql import SQLChatMessageHistory
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables.history import RunnableWithMessageHistory
-from langchain_community.chat_message_histories.sql import SQLChatMessageHistory
-from langchain_community.vectorstores import Chroma
-from langchain_community.embeddings import OVHCloudEmbeddings
-from langchain.chains import RetrievalQA
-from django.conf import settings
+
+from botserver.lib.session_ai import SessionAI
 
 PROVIDER_REGISTRY = {
     "openai"  : "botserver.lib.ai.openai.OpenAIBackend",
     "ovhcloud": "botserver.lib.ai.ovhcloud.OVHCloudBackend"
 }
+
 
 class BotAI:
     """
@@ -28,25 +31,21 @@ class BotAI:
     Handles chat, provider/model switching, and optional RAG setup.
     """
 
-    def __init__(self, default_model_name, bot_prompt, default_provider="ovhcloud"):
+    def __init__(self, session_ai: SessionAI):
         self.logger = logging.getLogger(__name__)
-        self.bot_prompt = bot_prompt
-        self.default_provider = default_provider
-        self.default_model_name = default_model_name
-        self.default_api_key = "TO_LOAD_FROM_ENV"
         self.provider = None
         self.model_name = None
-        self.api_key = None
         self.llm = None
         self.prompt = None
         self.chatbot = None
         self._provider_backend = None
         self.enable_rag = False
         self.rag_chain = None
+        self.session_ai = session_ai
         self._provider_cache = {}
         # Startup setup
         self.logger.info("Initializing BotAI...")
-        self.configure_provider(self.default_provider, self.default_model_name, self.default_api_key)
+        self.configure_provider(self.session_ai.get_ai_provider(), self.session_ai.get_ai_model())
         self._maybe_enable_rag()
 
     @staticmethod
@@ -65,13 +64,12 @@ class BotAI:
         self.logger.info(f"Provider backend {class_name} loaded from {module_path}")
         return backend_cls
 
-    def configure_provider(self, provider, model_name=None, api_key=None):
-        self.logger.info(f"Configuring provider: {provider} (model={model_name}, key={'***' if api_key else 'None'})")
+    def configure_provider(self, provider, model_name=None):
+        self.logger.info(f"Configuring provider: {provider} (model={model_name}")
         backend_cls = self._load_provider_backend(provider)
         self._provider_backend = backend_cls()
         self.provider = provider
-        self.model_name = model_name or self.default_model_name
-        self.api_key = api_key or self.default_api_key
+        self.model_name = model_name
         self._build_llm()
         self._maybe_enable_rag()
 
@@ -83,10 +81,9 @@ class BotAI:
     def _build_llm(self):
         self.logger.info(f"Building LLM for provider={self.provider}, model={self.model_name}")
         self.prompt = ChatPromptTemplate.from_messages([
-            ("system", self.bot_prompt + " The conversation history is {history}."),
+            ("system", self.session_ai.get_ai_prompt() + " The conversation history is {history}."),
             ("human", "{input}"),
         ])
-        # TODO: should load the model name from the user / ai_session settings
         self.llm = self._provider_backend.build_llm(self.model_name, self.prompt)
         self.conversation_chain = self.prompt | self.llm
         self.chatbot = RunnableWithMessageHistory(
@@ -106,21 +103,21 @@ class BotAI:
         else:
             self.logger.debug("RAG mode not enabled or provider does not support RAG.")
 
-    def get_message_history(self, session_id):
-        self.logger.debug(f"Getting message history for session: {session_id}")
-        """Get PostgreSQL-based chat message history for Django"""
-        # Construct a PostgreSQL connection string from Django settings
-        connection_string = (
-            f"postgresql://{settings.DATABASES['default']['USER']}:"
-            f"{settings.DATABASES['default']['PASSWORD']}@"
-            f"{settings.DATABASES['default']['HOST']}:"
-            f"{settings.DATABASES['default']['PORT']}/"
-            f"{settings.DATABASES['default']['NAME']}"
-        )
+    def get_message_history(self, session_id: str) -> SQLChatMessageHistory:
+        """Return LangChain-compatible chat message history from PostgreSQL."""
+        self.logger.debug("Fetching message history for session: %s", session_id)
 
+        self.logger.debug("Fetching message history for session: %s", session_id)
         return SQLChatMessageHistory(
             session_id=session_id,
-            connection_string=connection_string
+            connection_string=self.get_sqlalchemy_connection_string()
+        )
+
+    def get_sqlalchemy_connection_string(self) -> str:
+        db = settings.DATABASES["default"]
+        return (
+            f"postgresql://{quote_plus(db['USER'])}:{quote_plus(db['PASSWORD'])}@"
+            f"{db.get('HOST', 'localhost')}:{db.get('PORT', '5432')}/{db['NAME']}"
         )
 
     def chat(self, content, session_id):
@@ -149,7 +146,6 @@ class BotAI:
     def get_model_info(self, model_name):
         self.logger.debug(f"Getting info for model: {model_name}")
         return self._provider_backend.get_model_info(model_name)
-
 
     def get_provider_instance(self, key):
         if key not in self._provider_cache:

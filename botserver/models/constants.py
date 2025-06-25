@@ -13,6 +13,7 @@ from django.db import models
 class ConfigKey(models.TextChoices):
     PROVIDER = 'provider', 'PROVIDER'
     MODEL = 'model', 'MODEL'
+    PROMPT = 'prompt', 'PROMPT'
     # Add more config keys as needed
 
 

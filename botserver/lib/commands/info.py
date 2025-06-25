@@ -8,12 +8,13 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 from botserver.lib.commands.base import ZulipAICommand
+from botserver.lib.session_ai import SessionAI
 
 
 class AIPromptCommand(ZulipAICommand):
     command_name = "info"
 
-    def handle(self, msg, subcommands, content):
+    def handle(self, msg, subcommands, content, session_ai: SessionAI):
         self.send_reply(msg, "Not implemented")
         return
         # TODO: integrate code below

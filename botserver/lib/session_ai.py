@@ -10,14 +10,30 @@
 import logging
 from typing import Any, Dict
 
+from botserver.lib.context import BotContext
+from botserver.models.constants import ConfigKey
+
 
 class SessionAI:
+
+    def __init__(self, msg: Dict[str, Any]):
+        from botserver.containers import injector
+        from botserver.lib.bot_ai import BotAI
+
+        self.msg = msg
+        self.session_id = None
+        self.ai_provider = None
+        self.ai_model = None
+        self.ai_prompt = None
+
+        self.context: BotContext = injector().context()
+        self.bot_ai = BotAI(self)  # Safe to call now
+
     """
     Handles session ID generation for conversations, used for context/memory.
     """
 
-    @staticmethod
-    def get_session_id(msg: Dict[str, Any]) -> str:
+    def get_session_id(self) -> str:
         """
         Returns a structured, stable session ID for Zulip messages.
 
@@ -30,13 +46,29 @@ class SessionAI:
         - Avoids using sender email (unstable for privacy/consistency)
         - Structured tokens help easy reverse parsing and debugging
         """
-        if msg["type"] == "private":
-            recipient_ids = sorted(user["id"] for user in msg["display_recipient"])
-            session_id = f"<private>{'-'.join(map(str, recipient_ids))}</private>"
-        else:
-            stream_name = msg["display_recipient"]  # Always a string in stream messages
-            topic = msg["subject"]  # Fallback still good
-            session_id = f"<stream>{stream_name}</stream>::<topic>{topic}</topic>"
+        if not self.session_id:
+            if self.msg["type"] == "private":
+                recipient_ids = sorted(user["id"] for user in self.msg["display_recipient"])
+                self.session_id = f"<private>{'-'.join(map(str, recipient_ids))}</private>"
+            else:
+                stream_name = self.msg["display_recipient"]  # Always a string in stream messages
+                topic = self.msg["subject"]  # Fallback still good
+                self.session_id = f"<stream>{stream_name}</stream>::<topic>{topic}</topic>"
 
-        logging.info("Generated session_id: %s", session_id)
-        return session_id
+            logging.info("Generated session_id: %s", self.session_id)
+        return self.session_id
+
+    def get_ai_provider(self) -> str:
+        if not self.ai_provider:
+            self.ai_provider = self.context.get_context_config(ConfigKey.PROVIDER, self.get_session_id())
+        return self.ai_provider
+
+    def get_ai_model(self) -> str:
+        if not self.ai_model:
+            self.ai_model = self.context.get_context_config(ConfigKey.MODEL, self.get_session_id())
+        return self.ai_model
+
+    def get_ai_prompt(self) -> str:
+        if not self.ai_prompt:
+            self.ai_prompt = self.context.get_context_config(ConfigKey.PROMPT, self.get_session_id())
+        return self.ai_prompt

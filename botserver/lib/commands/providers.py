@@ -8,12 +8,13 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 from botserver.lib.commands.base import ZulipAICommand
+from botserver.lib.session_ai import SessionAI
 
 
 class AIProvidersCommand(ZulipAICommand):
     command_name = "providers"
 
-    def handle(self, msg, subcommands, content):
+    def handle(self, msg, subcommands, content, session_ai: SessionAI):
         providers_list = list(self.providers.keys())
         self.logger.info("Listing providers: %s", providers_list)
         self.send_reply(msg, "Available providers:\n- " + "\n- ".join(providers_list))

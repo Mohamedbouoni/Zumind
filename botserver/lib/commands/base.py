@@ -7,19 +7,21 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
-from abc import ABC, abstractmethod
 import inspect
+import logging
+from abc import ABC, abstractmethod
 
 from botserver.lib.bot_ai import BotAI
+from botserver.lib.session_ai import SessionAI
 from botserver.lib.zulip_client import ZulipBotClient
 
 
 class ZulipAICommand(ABC):
-    def __init__(self, bot: BotAI, zulip_client: ZulipBotClient):
-        self.bot = bot
-        self.logger = bot.logger
+    def __init__(self, zulip_client: ZulipBotClient, session_ai: SessionAI):
+        self.logger = logging.getLogger(__name__)
         self.zulip_client = zulip_client
         self.providers = BotAI.get_providers()
+        self.session_ai = session_ai
 
     @property
     @abstractmethod
@@ -28,7 +30,7 @@ class ZulipAICommand(ABC):
         pass
 
     @abstractmethod
-    def handle(self, msg: dict, subcommands: list, content: str) -> None:
+    def handle(self, msg: dict, subcommands: list, content: str, session_ai: SessionAI) -> None:
         """Process the command"""
         pass
 
