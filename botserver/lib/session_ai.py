@@ -19,15 +19,24 @@ class SessionAI:
     @staticmethod
     def get_session_id(msg: Dict[str, Any]) -> str:
         """
-        Returns a unique session id for a Zulip message context.
-        - Private: uses sender email
-        - Stream: uses stream+topic
+        Returns a structured, stable session ID for Zulip messages.
+
+        Formats:
+        - Private: "<private>id1-id2-id3" (sorted user IDs)
+        - Stream:  "<stream>stream_name:<topic>topic_name"
+
+        Design notes:
+        - No character replacements (Zulip allows colons/Unicode)
+        - Avoids using sender email (unstable for privacy/consistency)
+        - Structured tokens help easy reverse parsing and debugging
         """
         if msg["type"] == "private":
-            session_id = msg["sender_email"]
+            recipient_ids = sorted(user["id"] for user in msg["display_recipient"])
+            session_id = f"<private>{'-'.join(map(str, recipient_ids))}</private>"
         else:
-            stream = msg.get('display_recipient')
-            topic = msg.get('subject', '')
-            session_id = f"{stream}:{topic}"
-        logging.info(f"Generated session_id: {session_id!r} from msg: {msg}")
+            stream_name = msg["display_recipient"]  # Always a string in stream messages
+            topic = msg["subject"]  # Fallback still good
+            session_id = f"<stream>{stream_name}</stream>::<topic>{topic}</topic>"
+
+        logging.info("Generated session_id: %s", session_id)
         return session_id
