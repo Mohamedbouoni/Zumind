@@ -17,11 +17,11 @@ from botserver.models.bot_config import ConfigKey
 class AIModelCommand(ZulipAICommand):
     command_name = "model"
 
-    def handle(self, msg, subcommands, content):
+    def handle(self, msg, subcommands, content, session_ai: SessionAI):
         bot_context: BotContext = injector().context()
         registry = injector().registry()
 
-        scope = SessionAI.get_session_id(msg)
+        scope = session_ai.get_session_id()
         provider_key = bot_context.get_context_config(ConfigKey.PROVIDER, scope=scope)
 
         provider_instance = registry.providers.get(provider_key)

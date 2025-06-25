@@ -147,7 +147,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Bot configuration
 
-BOT_NAME = env('BOT_NAME', default='RIA-GPT')
+BOT_NAME = env('BOT_NAME')
 ZULIP_NOTIFICATION_BOT_EMAIL = env('BOT_NAME', default='notification-bot@zulip.com')
 
 # Possible values are 'NONE', 'DELETE', 'UPDATE'
@@ -156,8 +156,9 @@ MESSAGE_CLEAN_BEHAVIOUR = env('MESSAGE_CLEAN_BEHAVIOUR', default='NONE')
 # ... other Django settings ...
 
 # AI Settings
-AI_TEMPERATURE = env('AI_TEMPERATURE', default=0.725)
-AI_MAX_TOKENS = env('AI_MAX_TOKENS', default=4096)
+AI_TEMPERATURE = env('AI_TEMPERATURE')
+AI_MAX_TOKENS = env('AI_MAX_TOKENS')
+AI_MAX_RETRIES = env('AI_MAX_RETRIES')
 OPEN_AI_DEFAULT_MODEL = env('OPEN_AI_DEFAULT_MODEL', default='gpt-4o')
 OVH_AI_DEFAULT_MODEL = env('OVH_AI_DEFAULT_MODEL', default='mamba-codestral-7B-v0.1')
 

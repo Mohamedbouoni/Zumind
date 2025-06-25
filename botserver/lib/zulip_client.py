@@ -19,9 +19,9 @@ class ZulipBotClient:
 
     def __init__(self, config_file: str = ".zuliprc"):
         # TODO: handle UnrecoverableNetworkError
+        self.logger = logging.getLogger(__name__)
         self.client = zulip.Client(config_file=config_file)
         self.email = self.client.email
-        self.logger = logging.getLogger(__name__)
         self.logger.info("Initialized ZulipBotClient with email '%s'", self.email)
 
     def send_reply(self, reply: str, message: Dict[str, Any]) -> int | None:

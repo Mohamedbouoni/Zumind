@@ -12,8 +12,8 @@ import re
 from importlib import import_module
 from pathlib import Path
 
-from botserver.lib.bot_ai import BotAI
 from botserver.lib.commands.base import ZulipAICommand
+from botserver.lib.session_ai import SessionAI
 from botserver.lib.zulip_client import ZulipBotClient
 
 
@@ -23,15 +23,12 @@ class CommandRouter:
     Handles admin, context, whitelist, and AI provider/model selection logic.
     """
 
-    def __init__(self, zulip_client: ZulipBotClient, bot_name: str, permissions_set_context, contexts, whitelist_set,
-                 ai: BotAI):
+    def __init__(self, zulip_client: ZulipBotClient, bot_name: str, permissions_set_context, whitelist_set):
         self.logger = logging.getLogger(__name__)
         self.zulip_client = zulip_client
         self.bot_name = bot_name
         self.permissions_set_context = permissions_set_context
-        self.contexts = contexts
         self.whitelist_set = whitelist_set
-        self.ai = ai
         self.commands = self._discover_commands()
 
     def _discover_commands(self) -> dict:
@@ -50,7 +47,7 @@ class CommandRouter:
                         and issubclass(obj, ZulipAICommand)
                         and obj != ZulipAICommand
                 ):
-                    commands[obj.command_name] = obj(self.ai, self.zulip_client)
+                    commands[obj.command_name] = obj(self.zulip_client)
 
         return commands
 
@@ -95,7 +92,7 @@ class CommandRouter:
         self.logger.debug("Content after removal: '%s'", content)
         return content
 
-    def route_command(self, msg, subcommands, content):
+    def route_command(self, msg, subcommands, content, session_ai: SessionAI):
         """Dynamic command routing"""
         cmd = subcommands[0].lower()
         if cmd not in self.commands:
@@ -103,7 +100,7 @@ class CommandRouter:
             return
 
         try:
-            self.commands[cmd].handle(msg, subcommands, content)
+            self.commands[cmd].handle(msg, subcommands, content, session_ai)
         except Exception as e:
             self.logger.error(f"Error processing command {cmd}: {str(e)}")
             # self.send_reply(msg, "❌ Error processing command")

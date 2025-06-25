@@ -120,7 +120,7 @@ class OVHCloudProvider:
             return ["No OVHcloud models available (check resources/ovhcloud_models.json)."]
         lines = []
         for idx, m in enumerate(self.models, 1):
-            # Use short description if available
+            # Use a short description if available
             doc_url = f"\n  [Docs]({m['doc_url']})" if m['doc_url'] else ""
             tagstr = " | " + ", ".join(m.get("tags") or []) if m.get("tags") else ""
             usecase_str = f"*{m['usecase']}*" if m['usecase'] else ""

@@ -12,7 +12,6 @@ import re
 
 from django.conf import settings
 
-from botserver.lib.bot_ai import BotAI
 from botserver.lib.command_router import CommandRouter
 from botserver.lib.ruleset import Ruleset
 from botserver.lib.session_ai import SessionAI
@@ -28,8 +27,6 @@ class ZulipEventHandler:
     def __init__(
             self,
             zulip_client: ZulipBotClient,
-            bot_ai: BotAI,
-            contexts,
             bot_name: str,
             version: str,
             permissions_set_context,
@@ -38,8 +35,6 @@ class ZulipEventHandler:
     ):
         self.logger = logging.getLogger(__name__)
         self.zulip_client = zulip_client
-        self.bot_ai = bot_ai
-        self.contexts = contexts
         self.bot_name = bot_name
         self.version = version
         self.permissions_set_context = permissions_set_context
@@ -47,10 +42,9 @@ class ZulipEventHandler:
         self.command_router = command_router
 
         self.logger.info(
-            "Initialized with bot: %s, version: %s, contexts: %s, whitelist size: %d",
+            "Initialized with bot: %s, version: %s, whitelist size: %d",
             bot_name,
             version,
-            list(contexts.keys()) if isinstance(contexts, dict) else contexts,
             len(whitelist_set) if whitelist_set else 0
         )
 
@@ -113,56 +107,39 @@ class ZulipEventHandler:
         command, subcommands, clean_content = self.command_router.get_subcommands(content)
         self.logger.debug("Extracted subcommands: %s", subcommands)
 
+        session_ai = SessionAI(msg)
+        session_id = session_ai.get_session_id()
+
         # Dispatch commands (updated for Zulip /command syntax)
         if command == 'ai':
             self.zulip_client.bot_typing(msg, True)
-            self.command_router.route_command(msg, subcommands, clean_content)
+            self.command_router.route_command(msg, subcommands, clean_content, session_ai)
             self.zulip_client.bot_typing(msg, False)
             return
 
         # Clean mentions if needed (only when not using /ai syntax)
         if not command:
             content = re.sub(r"@\*\*{bot}\*\*".format(bot=self.bot_name), "", clean_content)
-            content = re.sub("@{bot}".format(bot=self.bot_name), "", content).strip()
 
         self.logger.debug("Cleaned message content: %r", content)
 
         self.zulip_client.bot_typing(msg, True)
-        # Context injection for conversation (add contexts as extra system messages if present)
-        append_after_index = 1
-        if isinstance(self.contexts, list):
-            context_names = [context[0] for context in self.contexts]
-            context_map = {context[0]: context[1] for context in self.contexts}
-        elif isinstance(self.contexts, dict):
-            context_names = list(self.contexts.keys())
-            context_map = self.contexts
-        else:
-            context_names = []
-            context_map = {}
-
-        messages = [{"role": "system", "content": self.bot_ai.bot_prompt}, {"role": "user", "content": f"{content}"}]
-        for context_name in context_names:
-            if context_name in subcommands:
-                context_value = context_map[context_name]
-                messages.insert(append_after_index, {"role": "system", "content": f"{context_value}"})
-                append_after_index += 1
 
         # Conversation/session memory & (optional) RAG handling
-        session_id = SessionAI.get_session_id(msg)
-        memory = self.bot_ai.get_message_history(session_id)
-        self.logger.debug("Session %s current memory: %s", session_id, memory.messages)
+        # FIXME : memory = self.bot_ai.get_message_history(session_id)
+        self.logger.debug("Session %s: %s", session_id, )
 
         try:
             # Use RAG if enabled or requested, else normal chat
-            if getattr(self.bot_ai, "enable_rag", False) or ("rag" in subcommands):
+            if getattr(session_ai.bot_ai, "enable_rag", False) or ("rag" in subcommands):
                 self.logger.info("RAG mode invoked.")
-                rag_result = self.bot_ai.rag_chain.invoke({"query": content})
+                rag_result = session_ai.bot_ai.rag_chain.invoke({"query": content})
                 response = rag_result["result"]
                 self.logger.debug("RAG raw result: %r", rag_result)
             else:
                 self.logger.info("Passing to LangChain chatbot. Content: %r", content)
-                result = self.bot_ai.chatbot.invoke({"input": content},
-                                                    config={"configurable": {"session_id": session_id}})
+                result = session_ai.bot_ai.chatbot.invoke({"input": content},
+                                                          config={"configurable": {"session_id": session_id}})
                 response = getattr(result, "content", result)
                 self.logger.debug("LangChain result raw object: %r", result)
                 # Token usage self.logger

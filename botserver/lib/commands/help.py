@@ -9,11 +9,13 @@
 # ===============================================================
 from botserver.lib.commands.base import ZulipAICommand
 from botserver.containers import injector
+from botserver.lib.session_ai import SessionAI
+
 
 class AIHelpCommand(ZulipAICommand):
     command_name = "help"
 
-    def handle(self, msg, subcommands, content):
+    def handle(self, msg, subcommands, content, session_ai: SessionAI):
         container = injector()
         self.logger.info("/ai help command invoked")
         help_msg = f"""

@@ -7,13 +7,13 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
-from botserver.containers import injector
 from botserver.models import BotConfig
 from botserver.models.bot_config import ConfigKey, ConfigScope
 
 
 class BotContext:
     def __init__(self):
+        from botserver.containers import injector
         self.container = injector()
 
     def init_global_config(self):
@@ -32,6 +32,27 @@ class BotContext:
             self.set_context_config(
                 key=ConfigKey.MODEL,
                 raw_value=self.container.config().DEFAULT_MODEL,
+                scope=ConfigScope.APP
+            )
+
+        if self.get_context_config(ConfigKey.PROMPT, ConfigScope.APP) is None:
+            self.set_context_config(
+                key=ConfigKey.PROMPT,
+                raw_value=self.container.config().BOT_PROMPT,
+                scope=ConfigScope.APP
+            )
+
+        if self.get_context_config(ConfigKey.TEMPERATURE, ConfigScope.APP) is None:
+            self.set_context_config(
+                key=ConfigKey.TEMPERATURE,
+                raw_value=self.container.config().AI_TEMPERATURE,
+                scope=ConfigScope.APP
+            )
+
+        if self.get_context_config(ConfigKey.MAX_TOKENS, ConfigScope.APP) is None:
+            self.set_context_config(
+                key=ConfigKey.MAX_TOKENS,
+                raw_value=self.container.config().AI_MAX_TOKENS,
                 scope=ConfigScope.APP
             )
 

@@ -17,9 +17,9 @@ from botserver.models.bot_config import ConfigKey
 class AIProviderCommand(ZulipAICommand):
     command_name = "provider"
 
-    def handle(self, msg, subcommands, provider_name):
+    def handle(self, msg, subcommands, provider_name, session_ai: SessionAI):
         bot_context: BotContext = injector().context()
-        scope = SessionAI.get_session_id(msg)
+        scope = session_ai.get_session_id()
 
         if not provider_name:
             # Show current provider

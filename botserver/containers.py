@@ -35,27 +35,17 @@ class Container(containers.DeclarativeContainer):
     logger.info(f"Configuration loaded: BOT_NAME={config().BOT_NAME}, VERSION={config().VERSION}")
 
     # --- Initialize core services ---
-    logger.info("Initializing AI backend...")
-    bot_ai = providers.Singleton(BotAI,
-                                 default_model_name=config().DEFAULT_MODEL,
-                                 bot_prompt=config().BOT_PROMPT)
-    logger.info("AI backend initialized.")
-
     logger.info("Initializing command router...")
     command_router = providers.Singleton(CommandRouter,
                                          zulip_client=zulip_client(),
                                          bot_name=config().BOT_NAME,
                                          permissions_set_context=config().PERMISSIONS_SET_CONTEXT,
-                                         contexts={},
-                                         whitelist_set=config().whitelisted_users_set,
-                                         ai=bot_ai)
+                                         whitelist_set=config().whitelisted_users_set)
     logger.info("Command router initialized.")
 
     logger.info("Initializing event handler...")
     event_handler = providers.Singleton(ZulipEventHandler,
                                         zulip_client=zulip_client(),
-                                        bot_ai=bot_ai,
-                                        contexts={},
                                         bot_name=config().BOT_NAME,
                                         version=config().VERSION,
                                         permissions_set_context=config().PERMISSIONS_SET_CONTEXT,

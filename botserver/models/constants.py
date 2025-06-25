@@ -13,6 +13,10 @@ from django.db import models
 class ConfigKey(models.TextChoices):
     PROVIDER = 'provider', 'PROVIDER'
     MODEL = 'model', 'MODEL'
+    PROMPT = 'prompt', 'PROMPT'
+    TEMPERATURE = 'temperature', 'TEMPERATURE'
+    MAX_TOKENS = 'max_tokens', 'MAX_TOKENS'
+    MAX_RETRIES = 'max_retries', 'MAX_RETRIES'
     # Add more config keys as needed
 
 

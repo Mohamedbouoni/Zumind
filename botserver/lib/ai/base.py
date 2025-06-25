@@ -9,6 +9,8 @@
 # ===============================================================
 import logging
 
+from botserver.lib.session_ai import SessionAI
+
 logger = logging.getLogger(__name__)
 
 class ProviderBase:
@@ -16,7 +18,7 @@ class ProviderBase:
     Abstract base class for AI providers. All backends must implement these methods.
     """
 
-    def build_llm(self, model_name, prompt):
+    def build_llm(self, model_name, session_ai: SessionAI):
         """
         Should return an initialized LLM for the backend.
         """

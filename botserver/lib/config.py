@@ -27,6 +27,8 @@ class BotConfig:
 
         self.DEFAULT_PROVIDER = os.environ.get("DEFAULT_PROVIDER")
         self.DEFAULT_MODEL = os.environ.get("DEFAULT_MODEL")
+        self.AI_TEMPERATURE = os.environ.get("AI_TEMPERATURE")
+        self.AI_MAX_TOKENS = os.environ.get("AI_MAX_TOKENS")
         self.PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT")
         self.BOT_NAME = os.environ.get("BOT_NAME")
         self.BOT_PROMPT = os.environ.get("BOT_PROMPT")
