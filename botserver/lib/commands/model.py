@@ -22,7 +22,7 @@ class AIModelCommand(ZulipAICommand):
         registry = injector().registry()
 
         scope = SessionAI.get_session_id(msg)
-        provider_key = bot_context.get_context_config(ConfigKey.PROVIDER, scope=scope) or "ovhcloud"
+        provider_key = bot_context.get_context_config(ConfigKey.PROVIDER, scope=scope)
 
         provider_instance = registry.providers.get(provider_key)
         if not provider_instance:
