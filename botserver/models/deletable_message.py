@@ -10,13 +10,7 @@
 from django.db import models
 from django.utils import timezone
 
-
-class MessageType(models.TextChoices):
-    """Enum for different message types"""
-    COMMAND = 'command', 'COMMAND'  # A command executed by the user
-    HELP = 'help', 'HELP'  # Help reply shared by the AI bot
-    ERROR = 'error', 'ERROR'  # Error shared by the AI bot
-    DEBUG = 'debug', 'DEBUG'  # A debug message by the bot
+from botserver.models.constants import MessageType
 
 
 class DeletableMessage(models.Model):

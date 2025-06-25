@@ -10,20 +10,7 @@
 from django.db import models
 
 from botserver.managers import BotConfigManager
-
-
-class ConfigKey(models.TextChoices):
-    PROVIDER = 'provider', 'PROVIDER'
-    MODEL = 'model', 'MODEL'
-    # Add more config keys as needed
-
-
-class ConfigScope(models.TextChoices):
-    """Enum for different config scopes"""
-    APP = 'app', 'APP'
-    USER = 'user', 'USER'
-    TOPIC = 'topic', 'TOPIC'
-    # Add more scopes as needed
+from botserver.models.constants import ConfigKey, ConfigScope
 
 
 class BotConfig(models.Model):

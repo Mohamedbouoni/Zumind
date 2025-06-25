@@ -9,7 +9,7 @@
 # ===============================================================
 from django.db import models
 
-from botserver.models.context import ContextScope
+from botserver.models.constants import ConfigScope
 
 
 class BotConfigManager(models.Manager):
@@ -21,7 +21,7 @@ class BotConfigManager(models.Manager):
         contexts = []
         if scope:
             contexts.append(scope)
-        contexts.append(ContextScope.APP.value)
+        contexts.append(ConfigScope.APP.value)
 
         for ctx in contexts:
             cfg = self.filter(key=key, scope=ctx).order_by('-updated_at').first()
@@ -30,7 +30,7 @@ class BotConfigManager(models.Manager):
                 return val.get("value") if isinstance(val, dict) and "value" in val else val
         return None
 
-    def set_config(self, key, raw_value, scope=ContextScope.APP.value):
+    def set_config(self, key, raw_value, scope=ConfigScope.APP.value):
         """
         Store a config value, wrapping it as JSON {"value": raw_value}.
         Updates existing config or creates a new one.
