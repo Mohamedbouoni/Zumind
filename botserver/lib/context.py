@@ -7,25 +7,42 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
+from botserver.containers import injector
 from botserver.models import BotConfig
 from botserver.models.bot_config import ConfigKey, ConfigScope
 
 
 class BotContext:
     def __init__(self):
-        self.init_global_config()
+        self.container = injector()
 
     def init_global_config(self):
-        global_provider = BotConfig.objects.get_config(ConfigKey.PROVIDER, ConfigScope.APP)
-        if not global_provider:
-            # Load the default value from configuration files
-            global_provider = BotConfig(key=ConfigKey.PROVIDER, scope=ConfigScope.APP, value='ovhcloud')
-            global_provider.save()
+        """
+        Initialize global config keys if they are not already set.
+        Initialization is made from the default configuration.
+        """
+        if self.get_context_config(ConfigKey.PROVIDER, ConfigScope.APP) is None:
+            self.set_context_config(
+                key=ConfigKey.PROVIDER,
+                raw_value=self.container.config().DEFAULT_PROVIDER,
+                scope=ConfigScope.APP
+            )
 
-    def get_context_config(self, key: str, context_name: str = "global"):
-        self.data = "test"
-        return BotConfig.objects.get_config(key, context_name)
+        if self.get_context_config(ConfigKey.MODEL, ConfigScope.APP) is None:
+            self.set_context_config(
+                key=ConfigKey.MODEL,
+                raw_value=self.container.config().DEFAULT_MODEL,
+                scope=ConfigScope.APP
+            )
 
-    def prepare_config(self):
-        self.data = "test"
-        return None
+    def get_context_config(self, key: str, scope: str = ConfigScope.APP):
+        """
+        Retrieve a config value for a specific key and context.
+        """
+        return BotConfig.objects.get_config(key, scope) or BotConfig.objects.get_config(key)
+
+    def set_context_config(self, key: str, raw_value, scope: str = ConfigScope.APP):
+        """
+        Set a config value for a specific key and context.
+        """
+        return BotConfig.objects.set_config(key=key, raw_value=raw_value, scope=scope)

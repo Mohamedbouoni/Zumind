@@ -36,7 +36,7 @@ class BotConfig(models.Model):
     )
     value = models.JSONField()
     scope = models.CharField(
-        max_length=20,
+        max_length=2048,
         choices=ConfigScope.choices,
         null=True, blank=True,
         help_text='Scope for this config: app, user, topic, etc.'
@@ -45,6 +45,12 @@ class BotConfig(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     objects = BotConfigManager()
+
+    def save(self, *args, **kwargs):
+        # Auto-wrap the value if needed
+        if not (isinstance(self.value, dict) and "value" in self.value):
+            self.value = {"value": self.value}
+        super().save(*args, **kwargs)
 
     class Meta:
         db_table = "botserver_bot_config"

@@ -9,22 +9,34 @@
 # ===============================================================
 from botserver.containers import injector
 from botserver.lib.commands.base import ZulipAICommand
+from botserver.lib.context import BotContext
+from botserver.lib.session_ai import SessionAI
+from botserver.models.bot_config import ConfigKey
 
 
 class AIModelsCommand(ZulipAICommand):
     command_name = "models"
 
     def handle(self, msg, subcommands, content):
-        # FIXME
-        container = injector()
-        provider_key = container.command_router().db.get_user_setting("ai_provider") or "ovhcloud"
-        provider = self.providers.get(provider_key)
-        models_list = provider.list_models()
-        self.send_reply(msg, f"Available models for {provider_key}:\n" + "\n".join(models_list))
-        return
-        # TODO old code to imepelemnt below
-        models_list = provider_handler.list_models()
-        # models_list is a list of strings, already numbered!
-        self.zulip_client.send_reply(
-            "Available models for provider **{}**:\n".format(provider_key) + "\n".join(models_list), msg
+        bot_context: BotContext = injector().context()
+        registry = injector().registry()
+        scope = SessionAI.get_session_id(msg)
+
+        provider_key = bot_context.get_context_config(ConfigKey.PROVIDER, scope=scope)
+        provider = registry.providers.get(provider_key)
+
+        if not provider:
+            self.logger.error("Unknown provider: %s", provider_key)
+            self.send_reply(msg, f":warning: Unknown provider: ***{provider_key}***")
+            return
+
+        models = provider.list_models()
+        if not models:
+            self.logger.warning("No models available for provider: %s", provider_key)
+            self.send_reply(msg, f":cross_mark: No models available for ***{provider_key}***.")
+            return
+
+        self.send_reply(
+            msg,
+            f":bulb: Available models for `{provider_key}`:\n\n{"\n".join(models)}"
         )

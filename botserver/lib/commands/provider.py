@@ -7,39 +7,34 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
+from botserver.containers import injector
 from botserver.lib.commands.base import ZulipAICommand
+from botserver.lib.context import BotContext
+from botserver.lib.session_ai import SessionAI
+from botserver.models.bot_config import ConfigKey
 
 
 class AIProviderCommand(ZulipAICommand):
     command_name = "provider"
 
-    def handle(self, msg, subcommands, content):
-        if not subcommands:
-            current = self.db.get_user_setting("ai_provider") or "ovhcloud"
-            self.send_reply(msg, f"Current provider: **{current}**")
-        else:
-            self._handle_set_provider(msg, subcommands[0])
+    def handle(self, msg, subcommands, provider_name):
+        bot_context: BotContext = injector().context()
+        scope = SessionAI.get_session_id(msg)
 
-    def _handle_set_provider(self, msg, provider_name):
-        if provider_name in self.providers:
-            self.db.set_user_setting("ai_provider", provider_name)
-            self.bot.configure_provider(provider_name)
-            self.send_reply(msg, f"Provider set to **{provider_name}**")
-        else:
-            self.send_reply(msg, f"Unknown provider: {provider_name}")
-        return
-        # TODO: implement back code below
-        provider_key, chunks = "", ""
-        if len(chunks) == 1:
-            self.logger.info("Showing current provider: %s", provider_key)
-            self.zulip_client.send_reply(f"Current provider: **{provider_key}**", msg)
-        else:
-            new_provider = chunks[1].lower()
-            if new_provider in self.providers:
-                self.db.set_user_setting("ai_provider", new_provider)
-                self.ai.configure_provider(new_provider)
-                self.logger.info("Changed provider to %s", new_provider)
-                self.zulip_client.send_reply(f"Provider set to **{new_provider}**", msg)
-            else:
-                self.logger.warning("Unknown provider: %s", new_provider)
-                self.zulip_client.send_reply(f"Unknown provider: {new_provider}", msg)
+        if not provider_name:
+            # Show current provider
+            current = bot_context.get_context_config(key=ConfigKey.PROVIDER, scope=scope)
+            self.logger.info("Showing current provider for context '%s': %s", scope, current)
+            self.send_reply(msg, f"Current provider for this chat context: ***{current}***")
+            return
+
+        if provider_name not in self.providers:
+            # Unknown provider
+            self.logger.warning("Invalid provider requested: %s", provider_name)
+            self.send_reply(msg, f":cross_mark: Unknown provider: ***{provider_name}***")
+            return
+
+        # Set new provider
+        bot_context.set_context_config(key=ConfigKey.PROVIDER, raw_value=provider_name, scope=scope)
+        self.logger.info("Provider '%s' set for context '%s'", provider_name, scope)
+        self.send_reply(msg, f":check: Provider set for this chat context: ***{provider_name}***")

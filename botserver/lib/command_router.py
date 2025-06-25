@@ -15,8 +15,6 @@ from pathlib import Path
 from botserver.lib.bot_ai import BotAI
 from botserver.lib.commands.base import ZulipAICommand
 from botserver.lib.db import BotDB
-from botserver.lib.providers.openai import OpenAIProvider
-from botserver.lib.providers.ovhcloud import OVHCloudProvider
 from botserver.lib.zulip_client import ZulipBotClient
 
 
@@ -37,13 +35,6 @@ class CommandRouter:
         self.whitelist_set = whitelist_set
         self.ai = ai
         self.commands = self._discover_commands()
-
-        # Register your AI providers here
-        self.providers = {
-            "ovhcloud": OVHCloudProvider(self.db),
-            "openai"  : OpenAIProvider(self.db)
-        }
-        self.logger.info("Initialized with providers: %s", list(self.providers.keys()))
 
     def _discover_commands(self) -> dict:
         """Dynamically load all commands"""
@@ -184,7 +175,7 @@ class CommandRouter:
 
         cmd = chunks[0].lower()
         provider_key = self.db.get_user_setting("ai_provider") or "ovhcloud"
-        provider_handler = self.providers.get(provider_key, self.providers["ovhcloud"])
+        # provider_handler = self.providers.get(provider_key, self.providers["ovhcloud"])
         self.logger.debug("AI command: %s, Provider: %s", cmd, provider_key)
 
     # ----- Command Dispatcher -----

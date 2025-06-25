@@ -22,19 +22,18 @@ PROVIDER_REGISTRY = {
     "ovhcloud": "botserver.lib.ai.ovhcloud.OVHCloudBackend"
 }
 
-
 class BotAI:
     """
     Dynamic LLM backend supporting multiple providers/models.
     Handles chat, provider/model switching, and optional RAG setup.
     """
 
-    def __init__(self, default_model_name, default_api_key, bot_prompt, default_provider="ovhcloud"):
+    def __init__(self, default_model_name, bot_prompt, default_provider="ovhcloud"):
         self.logger = logging.getLogger(__name__)
         self.bot_prompt = bot_prompt
         self.default_provider = default_provider
         self.default_model_name = default_model_name
-        self.default_api_key = default_api_key
+        self.default_api_key = "TO_LOAD_FROM_ENV"
         self.provider = None
         self.model_name = None
         self.api_key = None
@@ -44,6 +43,7 @@ class BotAI:
         self._provider_backend = None
         self.enable_rag = False
         self.rag_chain = None
+        self._provider_cache = {}
         # Startup setup
         self.logger.info("Initializing BotAI...")
         self.configure_provider(self.default_provider, self.default_model_name, self.default_api_key)
@@ -68,7 +68,7 @@ class BotAI:
     def configure_provider(self, provider, model_name=None, api_key=None):
         self.logger.info(f"Configuring provider: {provider} (model={model_name}, key={'***' if api_key else 'None'})")
         backend_cls = self._load_provider_backend(provider)
-        self._provider_backend = backend_cls(api_key or self.default_api_key)
+        self._provider_backend = backend_cls()
         self.provider = provider
         self.model_name = model_name or self.default_model_name
         self.api_key = api_key or self.default_api_key
@@ -149,3 +149,10 @@ class BotAI:
     def get_model_info(self, model_name):
         self.logger.debug(f"Getting info for model: {model_name}")
         return self._provider_backend.get_model_info(model_name)
+
+
+    def get_provider_instance(self, key):
+        if key not in self._provider_cache:
+            cls = self._load_provider_backend(key)
+            self._provider_cache[key] = cls()
+        return self._provider_cache[key]

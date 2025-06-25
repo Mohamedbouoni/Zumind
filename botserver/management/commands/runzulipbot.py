@@ -7,7 +7,6 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
-# botserver/management/commands/runzulipbot.py
 
 import logging
 import signal
@@ -71,4 +70,5 @@ class Command(BaseCommand):
         # --- Start Zulip event handler loop ---
         logger.info("Starting the Zulip long polling-based event handler. Bot is now running and awaiting messages...")
         container.context = providers.Singleton(BotContext)
+        container.context().init_global_config()
         container.zulip_client().client.call_on_each_event(container.event_handler().handle)
