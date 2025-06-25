@@ -84,7 +84,7 @@ class BotAI:
             ("system", self.session_ai.get_ai_prompt() + " The conversation history is {history}."),
             ("human", "{input}"),
         ])
-        self.llm = self._provider_backend.build_llm(self.model_name, self.prompt)
+        self.llm = self._provider_backend.build_llm(self.model_name, self.session_ai)
         self.conversation_chain = self.prompt | self.llm
         self.chatbot = RunnableWithMessageHistory(
             self.conversation_chain,
