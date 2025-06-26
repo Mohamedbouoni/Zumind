@@ -58,7 +58,16 @@ class ZulipBotClient:
             self.logger.debug(
                 f"Reply content (truncated if long): {(reply[:60] + "...") if len(reply) > 100 else reply}")
 
-            result = self.client.send_message(response)
+            if isinstance(response, tuple):
+                result = self.client.upload_file()
+                filename, binary = response
+                file_like = io.BytesIO(binary)
+                file_like.name = filename
+                result = self.zulip_client.upload_file(file_like)
+                self.send_reply(msg, f"🖼️ [Generated image]({result['uri']})")
+            else:
+                result = self.client.send_message(response)
+
             if result.get("result") != "success":
                 self.logger.error(f"Failed to send message. Response: {result}")
                 return 0
@@ -70,6 +79,9 @@ class ZulipBotClient:
         except Exception as exc:
             self.logger.error("Exception while sending Zulip message reply.")
             self.logger.exception(exc)
+
+    def send_file(self, binary):
+        return self.client.upload_file(binary)
 
     def bot_typing(self, msg: dict, is_typing: bool) -> dict:
         """

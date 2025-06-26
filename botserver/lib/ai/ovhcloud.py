@@ -7,11 +7,15 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
+import json
 import logging
 import re
+
+import requests
 from django.conf import settings
 from langchain_core.messages import AIMessage
 from langchain_mistralai import ChatMistralAI
+from requests import Response
 
 from botserver.containers import injector
 from botserver.lib.config import BotConfig
@@ -130,7 +134,8 @@ class OVHCloudBackend:
         },
         "stable-diffusion-xl-base-v10"            : {
             "model_name": "stable-diffusion-xl-base-v10",
-            "endpoint"  : "https://stable-diffusion-xl.endpoints.kepler.ai.cloud.ovh.net/api/"
+            "endpoint"  : "https://stable-diffusion-xl.endpoints.kepler.ai.cloud.ovh.net/api/text2image",
+            "type"      : "image_generation"
         },
         "bge-base-en-v1.5"                        : {
             "model_name": "bge-base-en-v1.5",
@@ -168,6 +173,12 @@ class OVHCloudBackend:
         self.api_key = bot_config.OVH_AI_ACCESS_TOKEN
         self.logger.info("Initialized with provided API key.")
 
+    def is_chat_model(self, model_name):
+        return self.MODELS.get(model_name).get('type') == 'chat'
+
+    def is_image_generation(self, model_name):
+        return self.MODELS.get(model_name).get('type') == 'image_generation'
+
     def build_llm(self, model_name: str, session_ai: SessionAI) -> ChatMistralAI:
         """
         Constructs and returns a ChatMistralAI instance for the given model name.
@@ -194,6 +205,24 @@ class OVHCloudBackend:
         self.logger.debug(f"Created ChatMistralAI instance for '{model_name}'")
         return llm
 
+    def send_raw_api_call(self, content, session_ai: SessionAI) -> Response:
+        headers = {
+            "accept"       : "application/octet-stream",
+            "content-type" : "application/json",
+            "Authorization": f"Bearer {self.api_key}",
+        }
+
+        data = {
+            "prompt"         : content,
+            "negative_prompt": "Low quality, blurry, distorted text, unrealistic lighting, cartoonish style, overly saturated colors, cluttered workspace, poor UI rendering, incorrect logo, unnatural shadows, bad proportions."
+        }
+        response = requests.post(self.MODELS.get(session_ai.get_ai_model())['endpoint'], headers=headers,
+                                 data=json.dumps(data), timeout=120)
+        if response.status_code != 200:
+            # TODO: fixme
+            return
+        return response
+
     def extract_zulip_message(self, result: AIMessage):
         if self.MODELS.get(result.response_metadata.get('model_name')).get('type') == 'chat':
             if result.response_metadata.get('model_name') == "DeepSeek-R1-Distill-Llama-70B":
@@ -205,6 +234,10 @@ class OVHCloudBackend:
             return result.content.strip()
         else:
             raise NotImplementedError("Model response not implemented")
+
+    def extract_zulip_file(self, result: Response):
+        if result.headers.get("content-type") == "image/png":
+            return result.headers.get("x-kong-request-id") + ".png", result.content
 
     def list_models(self):
         """

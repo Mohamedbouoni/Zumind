@@ -7,10 +7,12 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
+import io
 import logging
 import re
 
 from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 from botserver.lib.command_router import CommandRouter
 from botserver.lib.ruleset import Ruleset
@@ -138,9 +140,17 @@ class ZulipEventHandler:
                 self.logger.debug("RAG raw result: %r", rag_result)
             else:
                 self.logger.debug("Passing to LangChain chatbot. Content: %r", content)
-                result = session_ai.bot_ai.chatbot.invoke({"input": content},
-                                                          config={"configurable": {"session_id": session_id}})
+                result = session_ai.bot_ai.send_to_ai(content, session_ai)
                 response = session_ai.bot_ai.extract_result(result)
+                if isinstance(response, tuple):
+                    filename, binary = response
+                    uploaded_file = self.zulip_client.send_file(
+                        SimpleUploadedFile(name=filename, content=binary,
+                                           content_type=result.headers.get("Content-type")))
+                    # TODO: show the used prompt updated by the AI and improve the reply
+                    reply = "Check out [this picture]({})!".format(uploaded_file["url"])
+                else:
+                    reply = response
                 # FIXME: get pure_zulip response by provider and model
                 self.logger.debug("LangChain result raw object: %r", result)
                 # Token usage self.logger
@@ -153,14 +163,11 @@ class ZulipEventHandler:
                                      completion_tokens, total_tokens)
                 else:
                     self.logger.info("No token usage information available.")
-                # Remove any internal tags, e.g. </think>
-                if isinstance(response, str) and "</think>" in response:
-                    response = response.split("</think>", 1)[-1].strip()
         except Exception as e:
             self.logger.error("AI error: %s", e, exc_info=True)
-            response = "Sorry, there was a problem with the AI backend."
+            reply = "Sorry, there was a problem with the AI backend."
 
         # Finally, send a reply
         self.logger.info("Sending reply to %s", sender_email)
         self.zulip_client.bot_typing(msg, False)
-        self.zulip_client.send_reply(response, msg)
+        self.zulip_client.send_reply(reply, msg)

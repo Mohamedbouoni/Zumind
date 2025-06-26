@@ -17,6 +17,7 @@ from langchain_community.chat_message_histories.sql import SQLChatMessageHistory
 from langchain_core.messages import AIMessage
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables.history import RunnableWithMessageHistory
+from requests import Response
 
 from botserver.lib.session_ai import SessionAI
 
@@ -47,7 +48,6 @@ class BotAI:
         # Startup setup
         self.logger.info("Initializing BotAI...")
         self.configure_provider(self.session_ai.get_ai_provider(), self.session_ai.get_ai_model())
-        self._maybe_enable_rag()
 
     @staticmethod
     def get_providers():
@@ -77,7 +77,8 @@ class BotAI:
     def configure_model(self, model_name):
         self.logger.info(f"Switching model to: {model_name}")
         self.model_name = model_name
-        self._build_llm()
+        if self._provider_backend.is_chat_model(self.model_name):
+            self._build_llm()
 
     def _build_llm(self):
         self.logger.info(f"Building LLM for provider={self.provider}, model={self.model_name}")
@@ -122,12 +123,22 @@ class BotAI:
     def chat(self, content, session_id):
         self.logger.info(f"Processing chat for session {session_id}. Content: {content[:40]}...")
         result = self.chatbot.invoke({"input": content}, config={"configurable": {"session_id": session_id}})
-        self.logger.debug(f"Chat result: {result}")
+        self.logger.debug(f"Chat result: {result[:40]}")
         return result
 
-    def extract_result(self, result:AIMessage):
+    def send_to_ai(self, content, session_ai: SessionAI):
+        if self._provider_backend.is_chat_model(self.model_name):
+            return self.chat(content, session_ai.session_id)
+        elif self._provider_backend.is_image_generation(self.model_name):
+            return self._provider_backend.send_raw_api_call(content, session_ai)
+        return None
+
+    def extract_result(self, result: AIMessage | Response):
         # TODO: store usage data from result.get('response_metadata')
-        return self._provider_backend.extract_zulip_message(result)
+        if isinstance(result, AIMessage):
+            return self._provider_backend.extract_zulip_message(result)
+        elif isinstance(result, Response):
+            return self._provider_backend.extract_zulip_file(result)
 
     def chat_rag(self, content):
         if not self.enable_rag or not self.rag_chain:

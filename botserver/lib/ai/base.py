@@ -55,3 +55,17 @@ class ProviderBase:
         """
         logger.error("extract_zulip_message() called directly. Must be implemented by subclass.")
         raise NotImplementedError("Provider must implement extract_zulip_message().")
+
+    def is_chat_model(self, model_name):
+        """
+        Should return if the used model is a chat model
+        """
+        logger.error("is_chat_model() called directly. Must be implemented by subclass.")
+        raise NotImplementedError("Provider must implement is_chat_model().")
+
+    def is_image_generation(self, model_name):
+        """
+        Should return if the used model is an image generation model
+        """
+        logger.error("is_image_generation() called directly. Must be implemented by subclass.")
+        raise NotImplementedError("Provider must implement is_image_generation().")
