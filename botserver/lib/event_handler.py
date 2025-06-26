@@ -127,7 +127,7 @@ class ZulipEventHandler:
 
         # Conversation/session memory & (optional) RAG handling
         # FIXME : memory = self.bot_ai.get_message_history(session_id)
-        self.logger.debug("Session %s: %s", session_id, )
+        self.logger.debug("Session: %s", session_id)
 
         try:
             # Use RAG if enabled or requested, else normal chat
@@ -137,10 +137,11 @@ class ZulipEventHandler:
                 response = rag_result["result"]
                 self.logger.debug("RAG raw result: %r", rag_result)
             else:
-                self.logger.info("Passing to LangChain chatbot. Content: %r", content)
+                self.logger.debug("Passing to LangChain chatbot. Content: %r", content)
                 result = session_ai.bot_ai.chatbot.invoke({"input": content},
                                                           config={"configurable": {"session_id": session_id}})
-                response = getattr(result, "content", result)
+                response = session_ai.bot_ai.extract_result(result)
+                # FIXME: get pure_zulip response by provider and model
                 self.logger.debug("LangChain result raw object: %r", result)
                 # Token usage self.logger
                 if hasattr(result, "response_metadata") and "token_usage" in result.response_metadata:

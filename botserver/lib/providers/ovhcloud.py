@@ -165,26 +165,3 @@ class OVHCloudProvider:
 
     def get_model_info(self, value):
         return self.get_model_by_value(value)
-
-    def build_llm(self, model_name_or_number, prompt):
-        from langchain_mistralai import ChatMistralAI
-        model = self.get_model_by_value(model_name_or_number)
-        if not model:
-            raise ValueError(f"Model not found: {model_name_or_number}")
-        # Try to get context_size as integer (fallback to 4096)
-        try:
-            ctx_val = model["context_size"]
-            if isinstance(ctx_val, str) and ctx_val.endswith("k"):
-                ctx = int(float(ctx_val.replace("k", "")) * 1000)
-            else:
-                ctx = int(ctx_val)
-            if ctx < 1024:
-                ctx = 4096
-        except Exception:
-            ctx = 4096
-        return ChatMistralAI(
-            model=model["name"],
-            api_key=os.environ.get("OVH_AI_ACCESS_TOKEN"),
-            endpoint=model["endpoint"],
-            max_tokens=ctx
-        )

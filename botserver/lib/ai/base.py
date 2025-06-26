@@ -9,9 +9,12 @@
 # ===============================================================
 import logging
 
+from langchain_core.messages import AIMessage
+
 from botserver.lib.session_ai import SessionAI
 
 logger = logging.getLogger(__name__)
+
 
 class ProviderBase:
     """
@@ -45,3 +48,10 @@ class ProviderBase:
         """
         logger.debug(f"Checking model validity for '{model_name}'.")
         raise NotImplementedError("Provider must implement is_model_valid().")
+
+    def extract_zulip_message(self, result: AIMessage):
+        """
+        Should return a raw result to be sent to zulip.
+        """
+        logger.error("extract_zulip_message() called directly. Must be implemented by subclass.")
+        raise NotImplementedError("Provider must implement extract_zulip_message().")

@@ -14,6 +14,7 @@ from urllib.parse import quote_plus
 from django.conf import settings
 from langchain.chains import RetrievalQA
 from langchain_community.chat_message_histories.sql import SQLChatMessageHistory
+from langchain_core.messages import AIMessage
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables.history import RunnableWithMessageHistory
 
@@ -106,11 +107,9 @@ class BotAI:
     def get_message_history(self, session_id: str) -> SQLChatMessageHistory:
         """Return LangChain-compatible chat message history from PostgreSQL."""
         self.logger.debug("Fetching message history for session: %s", session_id)
-
-        self.logger.debug("Fetching message history for session: %s", session_id)
         return SQLChatMessageHistory(
             session_id=session_id,
-            connection_string=self.get_sqlalchemy_connection_string()
+            connection=self.get_sqlalchemy_connection_string()
         )
 
     def get_sqlalchemy_connection_string(self) -> str:
@@ -125,6 +124,10 @@ class BotAI:
         result = self.chatbot.invoke({"input": content}, config={"configurable": {"session_id": session_id}})
         self.logger.debug(f"Chat result: {result}")
         return result
+
+    def extract_result(self, result:AIMessage):
+        # TODO: store usage data from result.get('response_metadata')
+        return self._provider_backend.extract_zulip_message(result)
 
     def chat_rag(self, content):
         if not self.enable_rag or not self.rag_chain:
