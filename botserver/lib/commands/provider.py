@@ -25,16 +25,17 @@ class AIProviderCommand(ZulipAICommand):
             # Show current provider
             current = bot_context.get_context_config(key=ConfigKey.PROVIDER, scope=scope)
             self.logger.info("Showing current provider for context '%s': %s", scope, current)
-            self.send_reply(msg, f"Current provider for this chat context: ***{current}***")
+            self.send_reply(session_a=session_ai, response=f"Current provider for this chat context: ***{current}***")
             return
 
         if provider_name not in self.providers:
             # Unknown provider
             self.logger.warning("Invalid provider requested: %s", provider_name)
-            self.send_reply(msg, f":cross_mark: Unknown provider: ***{provider_name}***")
+            self.send_reply(session_a=session_ai, response=f":cross_mark: Unknown provider: ***{provider_name}***")
             return
 
         # Set new provider
         bot_context.set_context_config(key=ConfigKey.PROVIDER, raw_value=provider_name, scope=scope)
         self.logger.info("Provider '%s' set for context '%s'", provider_name, scope)
-        self.send_reply(msg, f":check: Provider set for this chat context: ***{provider_name}***")
+        self.send_reply(session_a=session_ai,
+                        response=f":check: Provider set for this chat context: ***{provider_name}***")

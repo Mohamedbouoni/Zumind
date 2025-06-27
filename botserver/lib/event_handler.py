@@ -94,8 +94,10 @@ class ZulipEventHandler:
             # Allowlist check
             if not self.is_user_whitelisted(sender_email):
                 self.logger.warning("Unauthorized sender: %s", sender_email)
+                # FIXME : normally we send a message to the send in case not autorhised
                 self.zulip_client.send_reply(
-                    "You are not authorized to use this bot. Please contact an administrator.", msg)
+                    reply="You are not authorized to use this bot. Please contact an administrator.",
+                    session_ai=SessionAI(msg))
                 return
         else:
             self.logger.debug("Admin user sending message: %s", msg['sender_id'])
@@ -170,4 +172,4 @@ class ZulipEventHandler:
 
         # Finally, send a reply
         self.logger.info("Sending reply to %s", sender_email)
-        self.zulip_client.send_reply(reply, session_ai)
+        self.zulip_client.send_reply(reply=reply, session_a=session_ai)

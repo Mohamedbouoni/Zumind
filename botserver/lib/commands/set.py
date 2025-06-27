@@ -19,13 +19,13 @@ class AISetCommand(ZulipAICommand):
         self.logger.info("/ai set command invoked: %s", content)
 
         if not content or "=" not in content:
-            self.send_reply(msg, "❌ Invalid syntax. Use `/ai set [scope:]key=value`")
+            self.send_reply(session_a=session_ai, response="❌ Invalid syntax. Use `/ai set [scope:]key=value`")
             return
 
         try:
             raw_key, raw_value = content.strip().split("=", 1)
         except ValueError:
-            self.send_reply(msg, "❌ Could not parse `key=value` format.")
+            self.send_reply(session_a=session_ai, response="❌ Could not parse `key=value` format.")
             return
 
         # Scope detection
@@ -49,13 +49,14 @@ class AISetCommand(ZulipAICommand):
         }
 
         if key not in valid_keys:
-            self.send_reply(msg, f"❌ Unknown config key: `{key}`")
+            self.send_reply(session_a=session_ai, response=f"❌ Unknown config key: `{key}`")
             return
 
         try:
             parsed_value = valid_keys[key](value)
         except ValueError:
-            self.send_reply(msg, f"❌ Invalid value for `{key}`. Expected `{valid_keys[key].__name__}`.")
+            self.send_reply(session_a=session_ai,
+                            response=f"❌ Invalid value for `{key}`. Expected `{valid_keys[key].__name__}`.")
             return
 
         # Scope application
@@ -67,7 +68,7 @@ class AISetCommand(ZulipAICommand):
         # Enum check
         config_key_enum = getattr(ConfigKey, key.upper(), None)
         if not config_key_enum:
-            self.send_reply(msg, f"❌ Internal error: no ConfigKey enum for `{key}`.")
+            self.send_reply(session_a=session_ai, response=f"❌ Internal error: no ConfigKey enum for `{key}`.")
             return
 
         session_ai.context.set_context_config(
@@ -77,6 +78,6 @@ class AISetCommand(ZulipAICommand):
         )
 
         self.send_reply(
-            msg,
-            f"✅ `{key}` set to `{parsed_value}` in `{scope}` scope."
+            session_a=session_ai,
+            response=f"✅ `{key}` set to `{parsed_value}` in `{scope}` scope."
         )

@@ -28,4 +28,4 @@ class AIPromptCommand(ZulipAICommand):
             f"- Temperature: `{temperature}`"
         )
 
-        self.send_reply(msg, reply)
+        self.send_reply(session_a=session_ai, response=reply)

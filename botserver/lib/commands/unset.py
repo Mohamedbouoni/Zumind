@@ -15,7 +15,7 @@ class AISetCommand(ZulipAICommand):
     command_name = "unset"
 
     def handle(self, msg, subcommands, content, session_ai: SessionAI):
-        self.send_reply(msg, "Not implemented")
+        self.send_reply(session_a=session_ai, response="Not implemented")
         return
         # TODO: integrate code below
         self.logger.info("/ai unset command invoked")
@@ -30,8 +30,8 @@ class AISetCommand(ZulipAICommand):
         context_name = chunks[1].lower()
         if self.permissions_set_context == "admin" and not self.zulip_client.msg_sent_by_admin(msg):
             self.logger.warning("Non-admin tried to unset context: %s", context_name)
-            self.zulip_client.send_reply("Sorry, only admins can un/set contexts", msg)
+            self.zulip_client.send_reply(response="Sorry, only admins can un/set contexts", session_a=session_ai)
             return
         # self.db.delete_context(context_name)
         self.logger.info("Unset context: %s", context_name)
-        self.zulip_client.send_reply(f"I have unset !{context_name}", msg)
+        self.zulip_client.send_reply(response=f"I have unset !{context_name}", session_a=session_ai)

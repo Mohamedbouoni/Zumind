@@ -15,7 +15,7 @@ class AIContextsCommand(ZulipAICommand):
     command_name = "contexts"
 
     def handle(self, msg, subcommands, content, session_ai: SessionAI):
-        self.send_reply(msg, "Not implemented")
+        self.send_reply(session_a=session_ai, response="Not implemented")
         return
         # TODO: integrate code below
         self.logger.info("/ai contexts command invoked")
@@ -23,7 +23,7 @@ class AIContextsCommand(ZulipAICommand):
         for context_name, context_value in (
                 self.contexts if isinstance(self.contexts, list) else self.contexts.items()):
             help_message += f"- `{context_name}`: {context_value}\n"  # Removed ! prefix
-        self.zulip_client.send_reply(help_message, msg)
+        self.zulip_client.send_reply(response=help_message, session_a=session_ai)
         return
         # TODO: old code below to reimplement
         self.logger.info("/contexts command invoked")
@@ -31,4 +31,4 @@ class AIContextsCommand(ZulipAICommand):
         for context_name, context_value in (
                 self.contexts if isinstance(self.contexts, list) else self.contexts.items()):
             help_message += f"- `{context_name}`: {context_value}\n"  # Removed ! prefix
-        self.zulip_client.send_reply(help_message, msg)
+        self.zulip_client.send_reply(response=help_message, session_a=session_ai)

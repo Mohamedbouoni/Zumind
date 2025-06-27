@@ -15,6 +15,6 @@ class AIPromptCommand(ZulipAICommand):
     command_name = "prompt"
 
     def handle(self, msg, subcommands, content, session_ai: SessionAI):
-        self.send_reply(msg, "Not implemented")
+        self.send_reply(session_a=session_ai, response="Not implemented")
         return
         # TODO: integrate code below

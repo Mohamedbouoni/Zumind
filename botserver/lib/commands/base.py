@@ -33,9 +33,9 @@ class ZulipAICommand(ABC):
         """Process the command"""
         pass
 
-    def send_reply(self, msg: dict, response: str) -> None:
+    def send_reply(self, response: str, session_a:SessionAI) -> None:
         """Helper method for standardized replies"""
-        self.zulip_client.send_reply(response, msg)
+        self.zulip_client.send_reply(reply=response, session_ai=session_a)
 
     @classmethod
     def get_subcommands(cls) -> dict:

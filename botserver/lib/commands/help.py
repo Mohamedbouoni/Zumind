@@ -26,7 +26,7 @@ class AIHelpCommand(ZulipAICommand):
         `/ai ask <question>` - Query the AI
         """
         # FIXME OLD TO USE self.command_router.print_help(msg, self.version)
-        self.zulip_client.send_reply(help_msg, msg)
+        self.zulip_client.send_reply(reply=help_msg, session_a=session_ai)
         return
         # TODO: integrate legacy version into help page
 
@@ -73,6 +73,6 @@ class AIHelpCommand(ZulipAICommand):
     
         Bot version: {version}
                 """
-        message_id = self.zulip_client.send_reply(help_message, msg)
+        message_id = self.zulip_client.send_reply(response=help_message, session_a=session_ai)
         deletable_message = DeletableMessage(message_id=message_id, message_type=MessageType.HELP)
         deletable_message.save()
