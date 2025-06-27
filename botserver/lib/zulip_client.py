@@ -7,9 +7,10 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
-import zulip
 import logging
 from typing import Any, Dict
+
+import zulip
 
 
 class ZulipBotClient:
@@ -28,7 +29,9 @@ class ZulipBotClient:
         """
         Send a reply to a Zulip message. Handles both private and stream messages.
         """
+
         try:
+            response = None
             msg_type = message.get("type")
             self.logger.info(
                 f"Preparing to send reply. Message type: {msg_type}, To: {message.get('display_recipient')}")
@@ -58,15 +61,7 @@ class ZulipBotClient:
             self.logger.debug(
                 f"Reply content (truncated if long): {(reply[:60] + "...") if len(reply) > 100 else reply}")
 
-            if isinstance(response, tuple):
-                result = self.client.upload_file()
-                filename, binary = response
-                file_like = io.BytesIO(binary)
-                file_like.name = filename
-                result = self.zulip_client.upload_file(file_like)
-                self.send_reply(msg, f"🖼️ [Generated image]({result['uri']})")
-            else:
-                result = self.client.send_message(response)
+            result = self.client.send_message(response)
 
             if result.get("result") != "success":
                 self.logger.error(f"Failed to send message. Response: {result}")
