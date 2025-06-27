@@ -127,6 +127,7 @@ class ZulipEventHandler:
 
         self.zulip_client.bot_typing(msg, True)
 
+        reply = None
         # Conversation/session memory & (optional) RAG handling
         # FIXME : memory = self.bot_ai.get_message_history(session_id)
         self.logger.debug("Session: %s", session_id)
@@ -169,5 +170,4 @@ class ZulipEventHandler:
 
         # Finally, send a reply
         self.logger.info("Sending reply to %s", sender_email)
-        self.zulip_client.bot_typing(msg, False)
-        self.zulip_client.send_reply(reply, msg)
+        self.zulip_client.send_reply(reply, session_ai)

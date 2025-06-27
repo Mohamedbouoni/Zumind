@@ -12,6 +12,8 @@ from typing import Any, Dict
 
 import zulip
 
+from botserver.lib.session_ai import SessionAI
+
 
 class ZulipBotClient:
     """
@@ -25,10 +27,12 @@ class ZulipBotClient:
         self.email = self.client.email
         self.logger.info("Initialized ZulipBotClient with email '%s'", self.email)
 
-    def send_reply(self, reply: str, message: Dict[str, Any]) -> int | None:
+    def send_reply(self, reply: str, session_ai: SessionAI) -> int | None:
         """
         Send a reply to a Zulip message. Handles both private and stream messages.
         """
+
+        message = session_ai.msg
 
         try:
             response = None
@@ -60,6 +64,8 @@ class ZulipBotClient:
 
             self.logger.debug(
                 f"Reply content (truncated if long): {(reply[:60] + "...") if len(reply) > 100 else reply}")
+
+            self.bot_typing(message, False)
 
             result = self.client.send_message(response)
 
