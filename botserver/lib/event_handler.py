@@ -172,4 +172,4 @@ class ZulipEventHandler:
 
         # Finally, send a reply
         self.logger.info("Sending reply to %s", sender_email)
-        self.zulip_client.send_reply(reply=reply, session_a=session_ai)
+        self.zulip_client.send_reply(reply=reply, session_ai=session_ai)
