@@ -15,6 +15,17 @@ class AIPromptCommand(ZulipAICommand):
     command_name = "info"
 
     def handle(self, msg, subcommands, content, session_ai: SessionAI):
-        self.send_reply(msg, "Not implemented")
-        return
-        # TODO: integrate code below
+        provider = session_ai.get_ai_provider()
+        model = session_ai.get_ai_model()
+        max_tokens = session_ai.get_ai_max_tokens()
+        temperature = session_ai.get_ai_temperature()
+
+        reply = (
+            f":info: **Zumind AI Session Details**\n"
+            f"- Provider: `{provider}`\n"
+            f"- Model: `{model}`\n"
+            f"- Max Tokens: `{max_tokens}`\n"
+            f"- Temperature: `{temperature}`"
+        )
+
+        self.send_reply(msg, reply)
