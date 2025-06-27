@@ -123,7 +123,7 @@ class BotAI:
     def chat(self, content, session_id):
         self.logger.info(f"Processing chat for session {session_id}. Content: {content[:40]}...")
         result = self.chatbot.invoke({"input": content}, config={"configurable": {"session_id": session_id}})
-        self.logger.debug(f"Chat result: {result[:40]}")
+        self.logger.debug(f"Chat result: {result.content[:40]}")
         return result
 
     def send_to_ai(self, content, session_ai: SessionAI):
