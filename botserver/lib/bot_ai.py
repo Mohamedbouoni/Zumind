@@ -129,7 +129,8 @@ class BotAI:
     def send_to_ai(self, content, session_ai: SessionAI):
         if self._provider_backend.is_chat_model(self.model_name):
             return self.chat(content, session_ai.session_id)
-        elif self._provider_backend.is_image_generation(self.model_name):
+        elif self._provider_backend.is_image_generation(self.model_name) or self._provider_backend.is_emotion_detector(
+                self.model_name):
             return self._provider_backend.send_raw_api_call(content, session_ai)
         return None
 

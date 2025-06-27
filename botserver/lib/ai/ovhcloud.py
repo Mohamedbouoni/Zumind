@@ -110,7 +110,8 @@ class OVHCloudBackend:
         },
         "roberta-base-go_emotions"                : {
             "model_name": "roberta-base-go_emotions",
-            "endpoint"  : "https://roberta-base-go-emotions.endpoints.kepler.ai.cloud.ovh.net/api/"
+            "endpoint"  : "https://roberta-base-go-emotions.endpoints.kepler.ai.cloud.ovh.net/api/text2emotion",
+            "type"      : "text2emotion"
         },
         "t5-large"                                : {
             "model_name": "t5-large",
@@ -135,7 +136,7 @@ class OVHCloudBackend:
         "stable-diffusion-xl-base-v10"            : {
             "model_name": "stable-diffusion-xl-base-v10",
             "endpoint"  : "https://stable-diffusion-xl.endpoints.kepler.ai.cloud.ovh.net/api/text2image",
-            "type"      : "image_generation"
+            "type"      : "text2image"
         },
         "bge-base-en-v1.5"                        : {
             "model_name": "bge-base-en-v1.5",
@@ -177,7 +178,10 @@ class OVHCloudBackend:
         return self.MODELS.get(model_name).get('type') == 'chat'
 
     def is_image_generation(self, model_name):
-        return self.MODELS.get(model_name).get('type') == 'image_generation'
+        return self.MODELS.get(model_name).get('type') == 'text2image'
+
+    def is_emotion_detector(self, model_name):
+        return self.MODELS.get(model_name).get('type') == 'text2emotion'
 
     def build_llm(self, model_name: str, session_ai: SessionAI) -> ChatMistralAI:
         """
@@ -206,21 +210,30 @@ class OVHCloudBackend:
         return llm
 
     def send_raw_api_call(self, content, session_ai: SessionAI) -> Response:
-        headers = {
-            "accept"       : "application/octet-stream",
-            "content-type" : "application/json",
-            "Authorization": f"Bearer {self.api_key}",
-        }
+        if self.is_image_generation(session_ai.get_ai_model()):
+            headers = {
+                "accept"       : "application/octet-stream",
+                "content-type" : "application/json",
+                "Authorization": f"Bearer {self.api_key}",
+            }
 
-        data = {
-            "prompt"         : content,
-            "negative_prompt": "Low quality, blurry, distorted text, unrealistic lighting, cartoonish style, overly saturated colors, cluttered workspace, poor UI rendering, incorrect logo, unnatural shadows, bad proportions."
-        }
-        response = requests.post(self.MODELS.get(session_ai.get_ai_model())['endpoint'], headers=headers,
-                                 data=json.dumps(data), timeout=120)
-        if response.status_code != 200:
-            # TODO: fixme
-            return
+            data = {
+                "prompt"         : content,
+                "negative_prompt": "Low quality, blurry, distorted text, unrealistic lighting, cartoonish style, overly saturated colors, cluttered workspace, poor UI rendering, incorrect logo, unnatural shadows, bad proportions."
+            }
+            response = requests.post(self.MODELS.get(session_ai.get_ai_model())['endpoint'], headers=headers,
+                                     data=json.dumps(data), timeout=120)
+            if response.status_code != 200:
+                # TODO: fixme
+                return
+        elif self.is_emotion_detector(session_ai.get_ai_model()):
+            headers = {
+                "content-type" : "application/json",
+                "Authorization": f"Bearer {self.api_key}",
+            }
+
+            response = requests.post(self.MODELS.get(session_ai.get_ai_model())['endpoint'], data=content,
+                                     headers=headers, timeout=120)
         return response
 
     def extract_zulip_message(self, result: AIMessage):
