@@ -15,7 +15,9 @@ from botserver.managers.ai_usage_metadata import AIUsageMetadataManager
 class AIUsageMetadata(models.Model):
     # Required for linking to Zulip
     zulip_user_id = models.BigIntegerField()
-    zulip_message_id = models.BigIntegerField()
+    origin_zulip_message_id = models.BigIntegerField()
+    response_zulip_message_id = models.BigIntegerField(null=True, blank=True)
+
     ai_provider = models.CharField(max_length=100)
 
     # From LangChain AIMessage.response_metadata

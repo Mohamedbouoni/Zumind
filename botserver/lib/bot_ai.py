@@ -20,6 +20,7 @@ from langchain_core.runnables.history import RunnableWithMessageHistory
 from requests import Response
 
 from botserver.lib.session_ai import SessionAI
+from botserver.models import AIUsageMetadata
 
 PROVIDER_REGISTRY = {
     "openai"  : "botserver.lib.ai.openai.OpenAIBackend",
@@ -126,7 +127,7 @@ class BotAI:
         self.logger.debug(f"Chat result: {result.content[:40]}")
         return result
 
-    def store_chat_metadata(self, ai_message: AIMessage):
+    def store_chat_metadata(self, ai_message: AIMessage) -> AIUsageMetadata:
         metadata = self._provider_backend.save_ai_metadata(ai_message, self.session_ai)
         return metadata
 

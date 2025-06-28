@@ -25,7 +25,7 @@ class AIUsageMetadataManager(models.Manager):
         # TODO: handle timestamp returned in the response
         return self.create(
             zulip_user_id=ai_session.get_zulip_sender_id(),
-            zulip_message_id=ai_session.get_zulip_message_id(),
+            origin_zulip_message_id=ai_session.get_zulip_message_id(),
             ai_provider=ai_session.get_ai_provider(),
             model_name=metadata.get("model_name"),
             finish_reason=metadata.get("finish_reason"),
@@ -34,3 +34,9 @@ class AIUsageMetadataManager(models.Manager):
             total_tokens=token_usage.get("total_tokens"),
             run_id=ai_message.id,
         )
+
+    def set_response_message_id(self, origin_msg_id: int, response_msg_id: int):
+        usage = self.get(origin_zulip_message_id=origin_msg_id)
+        usage.response_zulip_message_id = response_msg_id
+        usage.save(update_fields=["response_zulip_message_id"])
+        return usage

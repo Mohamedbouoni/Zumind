@@ -18,6 +18,7 @@ from botserver.lib.command_router import CommandRouter
 from botserver.lib.ruleset import Ruleset
 from botserver.lib.session_ai import SessionAI
 from botserver.lib.zulip_client import ZulipBotClient
+from botserver.models import AIUsageMetadata
 
 
 class ZulipEventHandler:
@@ -133,7 +134,7 @@ class ZulipEventHandler:
         # Conversation/session memory & (optional) RAG handling
         # FIXME : memory = self.bot_ai.get_message_history(session_id)
         self.logger.debug("Session: %s", session_id)
-
+        metadata: AIUsageMetadata = None
         try:
             # Use RAG if enabled or requested, else normal chat
             if getattr(session_ai.bot_ai, "enable_rag", False) or ("rag" in subcommands):
@@ -144,7 +145,7 @@ class ZulipEventHandler:
             else:
                 self.logger.debug("Passing to LangChain chatbot. Content: %r", content)
                 result = session_ai.bot_ai.send_to_ai(content, session_ai)
-                session_ai.bot_ai.store_chat_metadata(result)
+                metadata = session_ai.bot_ai.store_chat_metadata(result)
                 response = session_ai.bot_ai.extract_result(result)
                 if isinstance(response, tuple):
                     filename, binary = response
@@ -167,10 +168,12 @@ class ZulipEventHandler:
                                      completion_tokens, total_tokens)
                 else:
                     self.logger.info("No token usage information available.")
+                    # Finally, send a reply
+            self.logger.info("Sending reply to %s", sender_email)
+            zulip_msg_id = self.zulip_client.send_reply(reply=reply, session_ai=session_ai)
+            AIUsageMetadata.objects.set_response_message_id(
+                origin_msg_id=metadata.origin_zulip_message_id,
+                response_msg_id=zulip_msg_id)
         except Exception as e:
             self.logger.error("AI error: %s", e, exc_info=True)
             reply = "Sorry, there was a problem with the AI backend."
-
-        # Finally, send a reply
-        self.logger.info("Sending reply to %s", sender_email)
-        self.zulip_client.send_reply(reply=reply, session_ai=session_ai)
