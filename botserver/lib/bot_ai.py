@@ -120,11 +120,15 @@ class BotAI:
             f"{db.get('HOST', 'localhost')}:{db.get('PORT', '5432')}/{db['NAME']}"
         )
 
-    def chat(self, content, session_id):
+    def chat(self, content, session_id) -> AIMessage:
         self.logger.info(f"Processing chat for session {session_id}. Content: {content[:40]}...")
         result = self.chatbot.invoke({"input": content}, config={"configurable": {"session_id": session_id}})
         self.logger.debug(f"Chat result: {result.content[:40]}")
         return result
+
+    def store_chat_metadata(self, ai_message: AIMessage):
+        metadata = self._provider_backend.save_ai_metadata(ai_message, self.session_ai)
+        return metadata
 
     def send_to_ai(self, content, session_ai: SessionAI):
         if self._provider_backend.is_chat_model(self.model_name):

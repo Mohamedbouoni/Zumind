@@ -69,3 +69,7 @@ class ProviderBase:
         """
         logger.error("is_image_generation() called directly. Must be implemented by subclass.")
         raise NotImplementedError("Provider must implement is_image_generation().")
+
+    def save_ai_metadata(self):
+        logger.error("save_ai_metadata() called directly. Must be implemented by subclass.")
+        raise NotImplementedError("Provider must implement save_ai_metadata().")

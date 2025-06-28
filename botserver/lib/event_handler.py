@@ -144,6 +144,7 @@ class ZulipEventHandler:
             else:
                 self.logger.debug("Passing to LangChain chatbot. Content: %r", content)
                 result = session_ai.bot_ai.send_to_ai(content, session_ai)
+                session_ai.bot_ai.store_chat_metadata(result)
                 response = session_ai.bot_ai.extract_result(result)
                 if isinstance(response, tuple):
                     filename, binary = response
