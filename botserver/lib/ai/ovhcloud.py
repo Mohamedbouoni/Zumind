@@ -20,6 +20,7 @@ from requests import Response
 from botserver.containers import injector
 from botserver.lib.config import BotConfig
 from botserver.lib.session_ai import SessionAI
+from botserver.models import AIUsageMetadata
 
 
 class OVHCloudBackend:
@@ -251,6 +252,13 @@ class OVHCloudBackend:
     def extract_zulip_file(self, result: Response):
         if result.headers.get("content-type") == "image/png":
             return result.headers.get("x-kong-request-id") + ".png", result.content
+        return None
+
+    def save_ai_metadata(self, ai_message: AIMessage, ai_session: AIMessage):
+        return AIUsageMetadata.objects.create_from_ai_message(
+            ai_message=ai_message,
+            ai_session=ai_session
+        )
 
     def list_models(self):
         """

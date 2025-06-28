@@ -27,6 +27,7 @@ class SessionAI:
         self.ai_prompt = None
         self.ai_temperature = None
         self.ai_max_tokens = None
+        self.zulip_sender_id = None
 
         self.context: BotContext = injector().context()
         self.bot_ai = BotAI(self)  # Safe to call now
@@ -84,3 +85,9 @@ class SessionAI:
         if not self.ai_max_tokens:
             self.ai_max_tokens = self.context.get_context_config(ConfigKey.MAX_TOKENS, self.get_session_id())
         return self.ai_max_tokens
+
+    def get_zulip_sender_id(self) -> int:
+        return self.msg.get('sender_id')
+
+    def get_zulip_message_id(self) -> str:
+        return self.msg.get('id')
