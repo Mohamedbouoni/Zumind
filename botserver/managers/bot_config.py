@@ -35,7 +35,7 @@ class BotConfigManager(models.Manager):
                     if value and value not in seen_prompts:
                         prompt_values.append(value)
                         seen_prompts.add(value)
-            return ' '.join(prompt_values[::-1]) if prompt_values else None
+            return '\n'.join(prompt_values[::-1]) if prompt_values else None
         else:
             for ctx in contexts:
                 cfg = self.filter(key=key, scope=ctx).order_by('-updated_at').first()
