@@ -7,7 +7,6 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
-import io
 import logging
 import re
 
@@ -61,12 +60,15 @@ class ZulipEventHandler:
         Main entrypoint for event handling.
         Routes messages to commands or AI as appropriate.
         """
-        if event.get("type") != "message":
+        if event.get("type") not in ["message", "update_message"]:
             self.logger.debug("Ignored non-message event: %s", event.get("type"))
             return
 
         self.logger.debug("Received event: %s", event)
 
+        # TODO #67 if "update_message" check if the message not processed or being processed
+        # check orig_content and content
+        # then get the new message and process
         msg = event.get("message")
         if not msg:
             self.logger.warning("No message found in event.")
