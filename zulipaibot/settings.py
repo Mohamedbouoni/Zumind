@@ -148,7 +148,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Bot configuration
 
 BOT_NAME = env('BOT_NAME')
-ZULIP_NOTIFICATION_BOT_EMAIL = env('BOT_NAME', default='notification-bot@zulip.com')
+ZULIP_NOTIFICATION_BOT_EMAIL = env('ZULIP_NOTIFICATION_BOT_EMAIL', default='notification-bot@zulip.com')
 
 # Possible values are 'NONE', 'DELETE', 'UPDATE'
 MESSAGE_CLEAN_BEHAVIOUR = env('MESSAGE_CLEAN_BEHAVIOUR', default='NONE')

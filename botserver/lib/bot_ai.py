@@ -114,6 +114,13 @@ class BotAI:
             connection=self.get_sqlalchemy_connection_string()
         )
 
+    def clear_message_history(self, session_id: str):
+        session_history = SQLChatMessageHistory(
+            session_id=session_id,
+            connection=self.get_sqlalchemy_connection_string()
+        )
+        session_history.clear()
+
     def get_sqlalchemy_connection_string(self) -> str:
         db = settings.DATABASES["default"]
         return (
