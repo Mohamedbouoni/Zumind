@@ -73,6 +73,6 @@ class AIHelpCommand(ZulipAICommand):
     
         Bot version: {version}
                 """
-        message_id = self.zulip_client.send_reply(response=help_message, session_a=session_ai)
+        message_id = self.zulip_client.send_reply(response=help_message, session_ai=session_ai)
         deletable_message = DeletableMessage(message_id=message_id, message_type=MessageType.HELP)
         deletable_message.save()

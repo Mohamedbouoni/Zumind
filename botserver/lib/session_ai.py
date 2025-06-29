@@ -72,9 +72,9 @@ class SessionAI:
         return self.ai_model
 
     def get_ai_prompt(self) -> str:
-        if not self.ai_prompt:
-            self.ai_prompt = self.context.get_context_config(ConfigKey.PROMPT, self.get_session_id())
-        return self.ai_prompt
+        # Prompt can be changed on the fly !
+        self.ai_prompt = self.context.get_context_config(ConfigKey.PROMPT, self.get_session_id())
+        return self.ai_prompt.replace("{{BOT_NAME}}", self.context.container.config().BOT_NAME)
 
     def get_ai_temperature(self) -> str:
         if not self.ai_temperature:

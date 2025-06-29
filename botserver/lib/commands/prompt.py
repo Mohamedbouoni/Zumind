@@ -9,12 +9,30 @@
 # ===============================================================
 from botserver.lib.commands.base import ZulipAICommand
 from botserver.lib.session_ai import SessionAI
+from botserver.models.constants import ConfigKey
 
 
 class AIPromptCommand(ZulipAICommand):
     command_name = "prompt"
 
     def handle(self, msg, subcommands, content, session_ai: SessionAI):
-        self.send_reply(session_a=session_ai, response="Not implemented")
-        return
-        # TODO: integrate code below
+        self.logger.info("/ai prompt command invoked: %s", content)
+
+        if not content:
+            self.send_reply(session_ai=session_ai, response="❌ No content provided. Use `/ai prompt [your prompt]`")
+            return
+
+        # Setting the content as a context configuration
+        key = ConfigKey.PROMPT.value
+        context_scope = session_ai.get_session_id()
+
+        session_ai.context.set_context_config(
+            key=key,
+            raw_value=content,
+            scope=context_scope
+        )
+
+        self.send_reply(
+            session_ai=session_ai,
+            response=f"✅ Prompt set in session scope."
+        )

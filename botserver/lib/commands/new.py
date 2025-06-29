@@ -19,4 +19,4 @@ class AIPromptCommand(ZulipAICommand):
 
         reply = "\nYour chat history has been cleared. You can now start a new conversation."
 
-        self.send_reply(session_a=session_ai, response=reply)
+        self.send_reply(session_ai=session_ai, response=reply)
