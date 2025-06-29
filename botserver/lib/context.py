@@ -67,3 +67,9 @@ class BotContext:
         Set a config value for a specific key and context.
         """
         return BotConfig.objects.set_config(key=key, raw_value=raw_value, scope=scope)
+
+    def remove_context_config(self, key: str, scope: str = ConfigScope.TOPIC):
+        """
+        Remove a config value for a specific key and context.
+        """
+        return BotConfig.objects.remove_config(key=key, scope=scope)

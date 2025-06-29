@@ -9,29 +9,68 @@
 # ===============================================================
 from botserver.lib.commands.base import ZulipAICommand
 from botserver.lib.session_ai import SessionAI
+from botserver.models.constants import ConfigKey
 
 
-class AISetCommand(ZulipAICommand):
+class AIUnsetCommand(ZulipAICommand):
     command_name = "unset"
 
     def handle(self, msg, subcommands, content, session_ai: SessionAI):
-        self.send_reply(session_ai=session_ai, response="Not implemented")
-        return
-        # TODO: integrate code below
-        self.logger.info("/ai unset command invoked")
-        self.command_router.process_unset(self.zulip_client.client, msg, subcommands, clean_content)
-        return
-        self.logger.info("process_unset called by sender %s with content: %s", msg.get('sender_email'),
-                         content)
-        chunks = content.strip().split()
-        if len(chunks) < 2:
-            self.logger.warning("Not enough arguments to !unset command: %s", content)
+        self.logger.info("/ai unset command invoked: %s", content)
+
+        if not content:
+            self.send_reply(session_ai=session_ai, response="❌ No key provided. Use `/ai unset [scope:]key`")
             return
-        context_name = chunks[1].lower()
-        if self.permissions_set_context == "admin" and not self.zulip_client.msg_sent_by_admin(msg):
-            self.logger.warning("Non-admin tried to unset context: %s", context_name)
-            self.zulip_client.send_reply(response="Sorry, only admins can un/set contexts", session_ai=session_ai)
+
+        # Scope detection
+        if ":" in content:
+            scope, key = content.strip().split(":", 1)
+            scope = scope.strip().lower()
+        else:
+            # Default to session scope
+            scope = "session"
+            key = content.strip()
+
+        key = key.strip().lower()
+
+        # Supported keys
+        valid_keys = {
+            "temperature": float,
+            "max_tokens" : int,
+            "model"      : str,
+            "provider"   : str,
+        }
+
+        if key not in valid_keys:
+            self.send_reply(session_ai=session_ai, response=f"❌ Unknown config key: `{key}`")
             return
-        # self.db.delete_context(context_name)
-        self.logger.info("Unset context: %s", context_name)
-        self.zulip_client.send_reply(response=f"I have unset !{context_name}", session_ai=session_ai)
+
+        # Scope application
+        if scope == "app":
+            self.send_reply(session_ai=session_ai, response="❌ Unsetting at the APP level is not allowed.")
+            return
+        else:
+            context_scope = session_ai.get_session_id()  # default to session scope
+
+        # Enum check
+        config_key_enum = getattr(ConfigKey, key.upper(), None)
+        if not config_key_enum:
+            self.send_reply(session_ai=session_ai, response=f"❌ Internal error: no ConfigKey enum for `{key}`.")
+            return
+
+        # Unset the configuration
+        removed = session_ai.context.remove_context_config(
+            key=config_key_enum.value,
+            scope=context_scope
+        )
+
+        if removed:
+            self.send_reply(
+                session_ai=session_ai,
+                response=f"✅ `{key}` unset in `{scope}` scope."
+            )
+        else:
+            self.send_reply(
+                session_ai=session_ai,
+                response=f"❌ Could not find `{key}` in `{scope}` scope to unset."
+            )

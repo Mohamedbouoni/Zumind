@@ -57,3 +57,15 @@ class BotConfigManager(models.Manager):
             defaults={"value": wrapped_value}
         )
         return obj
+
+    def remove_config(self, key, scope=ConfigScope.TOPIC):
+        """
+        Remove a config value for a specific key and context.
+        """
+        from botserver.models import BotConfig
+        try:
+            config = self.get(key=key, scope=scope)
+            config.delete()
+            return True
+        except BotConfig.DoesNotExist:
+            return False
