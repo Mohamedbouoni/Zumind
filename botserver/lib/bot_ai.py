@@ -106,13 +106,14 @@ class BotAI:
         else:
             self.logger.debug("RAG mode not enabled or provider does not support RAG.")
 
-    def get_message_history(self, session_id: str) -> SQLChatMessageHistory:
-        """Return LangChain-compatible chat message history from PostgreSQL."""
-        self.logger.debug("Fetching message history for session: %s", session_id)
-        return SQLChatMessageHistory(
-            session_id=session_id,
-            connection=self.get_sqlalchemy_connection_string()
-        )
+
+def get_message_history(self, session_id: str) -> SQLChatMessageHistory:
+    """Return LangChain-compatible chat message history from PostgreSQL."""
+    self.logger.debug(f"Fetching message history for session: {session_id}")
+    return SQLChatMessageHistory(
+        session_id=session_id,
+        connection=self.get_sqlalchemy_connection_string()
+    )
 
     def clear_message_history(self, session_id: str):
         session_history = SQLChatMessageHistory(

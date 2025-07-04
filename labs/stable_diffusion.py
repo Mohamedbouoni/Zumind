@@ -43,7 +43,7 @@ def process_ai_image_request():
                 file.write(response.content)
             logging.info(f"Image successfully saved as {filename}")
         else:
-            logging.warning("Unexpected content type: %s", response.headers.get("Content-Type"))
+            logging.warning(f"Unexpected content type: {response.headers.get('Content-Type')}")
             print(f"Unexpected content type: {response.headers.get('Content-Type')}")
 
     except requests.exceptions.HTTPError as http_err:

@@ -25,7 +25,7 @@ class ZulipBotClient:
         self.logger = logging.getLogger(__name__)
         self.client = zulip.Client(config_file=config_file)
         self.email = self.client.email
-        self.logger.info("Initialized ZulipBotClient with email '%s'", self.email)
+        self.logger.info(f"Initialized ZulipBotClient with email '{self.email}'")
 
     def send_reply(self, reply: str, session_ai: SessionAI) -> int | None:
         """
@@ -124,10 +124,10 @@ class ZulipBotClient:
         Checks if the message sender is an admin.
         """
         sender_id = msg.get("sender_id")
-        self.logger.debug("Checking admin status for sender_id: %s", sender_id)
+        self.logger.debug(f"Checking admin status for sender_id: {sender_id}")
         member = self.get_user_by_id(sender_id)
         is_admin = member.get("user", {}).get("is_admin")
-        self.logger.debug("is_admin=%s", is_admin)
+        self.logger.debug(f"is_admin={is_admin}")
         return is_admin
 
     def call_on_each_event(self, handler):

@@ -58,7 +58,7 @@ class SessionAI:
                 topic = self.msg["subject"]  # Fallback still good
                 self.session_id = f"<stream>{stream_name}</stream>::<topic>{topic}</topic>"
 
-            logging.info("Generated session_id: %s", self.session_id)
+            logging.info(f"Generated session_id: {self.session_id}")
         return self.session_id
 
     def get_ai_provider(self) -> str:

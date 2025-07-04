@@ -234,12 +234,12 @@ def get_gpt_response(messages, model=DEFAULT_MODEL_NAME):
 
 
 def print_help(msg):
-    help_message = """# ChatGPT Assistant
+    help_message = f"""# ChatGPT Assistant
 This is a chatbot assistant that uses OpenAI's ChatGPT API to generate responses to your messages.
 
 ## How to use
 
-To use the bot, simply mention it in a message, e.g. @**{bot}** hello!. The bot will then generate a response and send it back to you.
+To use the bot, simply mention it in a message, e.g. @**{BOT_NAME}** hello!. The bot will then generate a response and send it back to you.
 You can also write a private message to the bot without mentioning it.
 
 ## Subcommands
@@ -272,13 +272,11 @@ You can use the following subcommands to control the bot:
 - `!me model gpt4` - set your default model to GPT-4
 
 ## Example usage
-- `@{bot} !gpt4 !stream Can you summarise previous messages?` - use GPT-4 and context from the current stream
-- `@{bot} !new I have a question...` - start a new conversation using GPT-3.5 Turbo and no context (previous messages will be ignored)
+- `@{BOT_NAME} !gpt4 !stream Can you summarise previous messages?` - use GPT-4 and context from the current stream
+- `@{BOT_NAME} !new I have a question...` - start a new conversation using GPT-3.5 Turbo and no context (previous messages will be ignored)
 
-Bot version: {version}
-""".format(
-        bot=BOT_NAME, version=VERSION
-    )
+Bot version: {VERSION}
+"""
     send_reply(help_message, msg)
 
 
@@ -346,7 +344,7 @@ def with_previous_messages(
         content = msg["content"].strip()
 
         # Remove mentions of the bot
-        content = re.sub(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), "", content)
+        content = re.sub(rf"@\*\*{BOT_NAME}\*\*", "", content)
         content = content.strip()
 
         # Get subcommands (words starting with exclamation mark)
@@ -457,7 +455,7 @@ def handle_message(event):
     global contexts, whitelisted_users_set
     global contexts
 
-    logging.debug("Handling event type: {type}".format(type=event["type"]))
+    logging.debug(f"Handling event type: {event['type']}")
 
     if event["type"] != "message":
         return
@@ -493,8 +491,8 @@ def handle_message(event):
 
     if (
         msg["type"] != "private"
-        and not re.search(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), content)
-        and not re.search(r"@{bot}".format(bot=BOT_NAME), content)
+        and not re.search(rf"@\*\*{BOT_NAME}\*\*", content)
+        and not re.search(rf"@{BOT_NAME}", content)
     ):
         logging.debug("Ignoring message not mentioning the bot or sent in private")
         return
@@ -504,16 +502,12 @@ def handle_message(event):
 
     current_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     logging.info(
-        "%s Prompt from %s with subcommands: %s is: %s",
-        str(current_time),
-        str(msg["sender_email"]),
-        ", ".join(subcommands),
-        content,
+        f"{current_time} Prompt from {msg['sender_email']} with subcommands: {', '.join(subcommands)} is: {content}"
     )
 
     # first get rid of the command or mention trigger
-    content = re.sub(r"@\*\*{bot}\*\*".format(bot=BOT_NAME), "", content)
-    content = re.sub("@{bot}".format(bot=BOT_NAME), "", content)
+    content = re.sub(rf"@\*\*{BOT_NAME}\*\*", "", content)
+    content = re.sub(rf"@{BOT_NAME}", "", content)
     content = content.strip()
     content = remove_subcommands(content, subcommands)
 
@@ -634,8 +628,8 @@ def main():
         logging.error("Invalid API key")
         sys.exit(1)
 
-    logging.info("Starting the GPT Zulip bot named: {bot}".format(bot=BOT_NAME))
-    logging.debug("Bot email: {email}".format(email=client.email))
+    logging.info(f"Starting the GPT Zulip bot named: {BOT_NAME}")
+    logging.debug(f"Bot email: {client.email}")
     client.call_on_each_event(handle_message, event_types=["message"])
 
 
