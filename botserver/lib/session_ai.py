@@ -27,6 +27,7 @@ class SessionAI:
         self.ai_prompt = None
         self.ai_temperature = None
         self.ai_max_tokens = None
+        self.zulip_sender_id = None
 
         self.context: BotContext = injector().context()
         self.bot_ai = BotAI(self)  # Safe to call now
@@ -57,7 +58,7 @@ class SessionAI:
                 topic = self.msg["subject"]  # Fallback still good
                 self.session_id = f"<stream>{stream_name}</stream>::<topic>{topic}</topic>"
 
-            logging.info("Generated session_id: %s", self.session_id)
+            logging.info(f"Generated session_id: {self.session_id}")
         return self.session_id
 
     def get_ai_provider(self) -> str:
@@ -71,9 +72,9 @@ class SessionAI:
         return self.ai_model
 
     def get_ai_prompt(self) -> str:
-        if not self.ai_prompt:
-            self.ai_prompt = self.context.get_context_config(ConfigKey.PROMPT, self.get_session_id())
-        return self.ai_prompt
+        # Prompt can be changed on the fly !
+        self.ai_prompt = self.context.get_context_config(ConfigKey.PROMPT, self.get_session_id())
+        return self.ai_prompt.replace("{{BOT_NAME}}", self.context.container.config().BOT_NAME)
 
     def get_ai_temperature(self) -> str:
         if not self.ai_temperature:
@@ -84,3 +85,9 @@ class SessionAI:
         if not self.ai_max_tokens:
             self.ai_max_tokens = self.context.get_context_config(ConfigKey.MAX_TOKENS, self.get_session_id())
         return self.ai_max_tokens
+
+    def get_zulip_sender_id(self) -> int:
+        return self.msg.get('sender_id')
+
+    def get_zulip_message_id(self) -> str:
+        return self.msg.get('id')

@@ -16,5 +16,5 @@ class AIProvidersCommand(ZulipAICommand):
 
     def handle(self, msg, subcommands, content, session_ai: SessionAI):
         providers_list = list(self.providers.keys())
-        self.logger.info("Listing providers: %s", providers_list)
-        self.send_reply(response="Available providers:\n- " + "\n- ".join(providers_list), session_a=session_ai)
+        self.logger.info(f"Listing providers: {providers_list}")
+        self.send_reply(response="Available providers:\n- " + "\n- ".join(providers_list), session_ai=session_ai)

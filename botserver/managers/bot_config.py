@@ -9,7 +9,7 @@
 # ===============================================================
 from django.db import models
 
-from botserver.models.constants import ConfigScope
+from botserver.models.constants import ConfigKey, ConfigScope
 
 
 class BotConfigManager(models.Manager):
@@ -17,17 +17,31 @@ class BotConfigManager(models.Manager):
         """
         Retrieve the config value for a specific key and context.
         Priority: context > global.
+        For ConfigKey.PROMPT, concatenate unique values from both session and app scopes.
         """
         contexts = []
         if scope:
             contexts.append(scope)
         contexts.append(ConfigScope.APP.value)
 
-        for ctx in contexts:
-            cfg = self.filter(key=key, scope=ctx).order_by('-updated_at').first()
-            if cfg:
-                val = cfg.value
-                return val.get("value") if isinstance(val, dict) and "value" in val else val
+        if key == ConfigKey.PROMPT.value:
+            prompt_values = []
+            seen_prompts = set()
+            for ctx in contexts:
+                cfg = self.filter(key=key, scope=ctx).order_by('-updated_at').first()
+                if cfg:
+                    val = cfg.value
+                    value = val.get("value") if isinstance(val, dict) and "value" in val else val
+                    if value and value not in seen_prompts:
+                        prompt_values.append(value)
+                        seen_prompts.add(value)
+            return '\n'.join(prompt_values[::-1]) if prompt_values else None
+        else:
+            for ctx in contexts:
+                cfg = self.filter(key=key, scope=ctx).order_by('-updated_at').first()
+                if cfg:
+                    val = cfg.value
+                    return val.get("value") if isinstance(val, dict) and "value" in val else val
         return None
 
     def set_config(self, key, raw_value, scope=ConfigScope.APP.value):
@@ -43,3 +57,15 @@ class BotConfigManager(models.Manager):
             defaults={"value": wrapped_value}
         )
         return obj
+
+    def remove_config(self, key, scope=ConfigScope.TOPIC):
+        """
+        Remove a config value for a specific key and context.
+        """
+        from botserver.models import BotConfig
+        try:
+            config = self.get(key=key, scope=scope)
+            config.delete()
+            return True
+        except BotConfig.DoesNotExist:
+            return False

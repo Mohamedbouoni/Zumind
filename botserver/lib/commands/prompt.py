@@ -9,12 +9,69 @@
 # ===============================================================
 from botserver.lib.commands.base import ZulipAICommand
 from botserver.lib.session_ai import SessionAI
+from botserver.models.constants import ConfigKey
 
 
 class AIPromptCommand(ZulipAICommand):
     command_name = "prompt"
 
     def handle(self, msg, subcommands, content, session_ai: SessionAI):
-        self.send_reply(session_a=session_ai, response="Not implemented")
-        return
-        # TODO: integrate code below
+        self.logger.info("/ai prompt command invoked: %s", content)
+
+        if not content:
+            self.send_reply(session_ai=session_ai,
+                            response="❌ No content provided. Use `/ai prompt [your prompt]`, `/ai prompt show`, or `/ai prompt clear`.")
+            return
+
+        if content.lower() == "show":
+            self.show_prompt(session_ai)
+        elif content.lower() == "clear":
+            self.clear_prompt(session_ai)
+        else:
+            self.set_prompt(content, session_ai)
+
+    def set_prompt(self, content, session_ai: SessionAI):
+        key = ConfigKey.PROMPT.value
+        context_scope = session_ai.get_session_id()
+
+        session_ai.context.set_context_config(
+            key=key,
+            raw_value=content,
+            scope=context_scope
+        )
+
+        self.send_reply(
+            session_ai=session_ai,
+            response=f"✅ Prompt set in session scope."
+        )
+
+    def show_prompt(self, session_ai: SessionAI):
+        key = ConfigKey.PROMPT.value
+        context_scope = session_ai.get_session_id()
+        prompt = session_ai.context.get_context_config(key, scope=context_scope)
+
+        if prompt:
+            self.send_reply(
+                session_ai=session_ai,
+                response=f"Current prompt in session scope:\n\n{prompt}"
+            )
+        else:
+            self.send_reply(
+                session_ai=session_ai,
+                response="❌ No prompt set in session scope."
+            )
+
+    def clear_prompt(self, session_ai: SessionAI):
+        key = ConfigKey.PROMPT.value
+        context_scope = session_ai.get_session_id()
+
+        session_ai.context.set_context_config(
+            key=key,
+            raw_value=None,
+            scope=context_scope
+        )
+
+        self.send_reply(
+            session_ai=session_ai,
+            response="✅ Prompt cleared in session scope."
+        )

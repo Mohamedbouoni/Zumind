@@ -20,6 +20,7 @@ from langchain_core.runnables.history import RunnableWithMessageHistory
 from requests import Response
 
 from botserver.lib.session_ai import SessionAI
+from botserver.models import AIUsageMetadata
 
 PROVIDER_REGISTRY = {
     "openai"  : "botserver.lib.ai.openai.OpenAIBackend",
@@ -105,13 +106,21 @@ class BotAI:
         else:
             self.logger.debug("RAG mode not enabled or provider does not support RAG.")
 
-    def get_message_history(self, session_id: str) -> SQLChatMessageHistory:
-        """Return LangChain-compatible chat message history from PostgreSQL."""
-        self.logger.debug("Fetching message history for session: %s", session_id)
-        return SQLChatMessageHistory(
+
+def get_message_history(self, session_id: str) -> SQLChatMessageHistory:
+    """Return LangChain-compatible chat message history from PostgreSQL."""
+    self.logger.debug(f"Fetching message history for session: {session_id}")
+    return SQLChatMessageHistory(
+        session_id=session_id,
+        connection=self.get_sqlalchemy_connection_string()
+    )
+
+    def clear_message_history(self, session_id: str):
+        session_history = SQLChatMessageHistory(
             session_id=session_id,
             connection=self.get_sqlalchemy_connection_string()
         )
+        session_history.clear()
 
     def get_sqlalchemy_connection_string(self) -> str:
         db = settings.DATABASES["default"]
@@ -120,11 +129,15 @@ class BotAI:
             f"{db.get('HOST', 'localhost')}:{db.get('PORT', '5432')}/{db['NAME']}"
         )
 
-    def chat(self, content, session_id):
+    def chat(self, content, session_id) -> AIMessage:
         self.logger.info(f"Processing chat for session {session_id}. Content: {content[:40]}...")
         result = self.chatbot.invoke({"input": content}, config={"configurable": {"session_id": session_id}})
         self.logger.debug(f"Chat result: {result.content[:40]}")
         return result
+
+    def store_chat_metadata(self, ai_message: AIMessage) -> AIUsageMetadata:
+        metadata = self._provider_backend.save_ai_metadata(ai_message, self.session_ai)
+        return metadata
 
     def send_to_ai(self, content, session_ai: SessionAI):
         if self._provider_backend.is_chat_model(self.model_name):
