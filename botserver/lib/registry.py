@@ -20,4 +20,5 @@ class AIBackendRegistry:
             "ovhcloud": OVHCloudProvider(),
             "openai"  : OpenAIProvider()
         }
-        self.logger.info("Initialized AI backends: %s", list(self.providers.keys()))
+
+        self.logger.info(f"Initialized AI backends: {list(self.providers.keys())}")

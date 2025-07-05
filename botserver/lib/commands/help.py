@@ -30,7 +30,7 @@ class AIHelpCommand(ZulipAICommand):
         return
         # TODO: integrate legacy version into help page
 
-        self.logger.info("Sending help message (version: %s)", version)
+        self.logger.info(f"Sending help message (version: {version})")
         help_message = f"""# AI Assistant
     
         This is a chatbot assistant supporting multiple AI providers (OpenAI, OVHcloud Mistral, etc.).

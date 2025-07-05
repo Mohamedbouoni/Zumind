@@ -85,7 +85,7 @@ class CommandRouter:
         """
         Removes subcommands from the content string, returning only the "plain" text.
         """
-        self.logger.debug("Removing subcommands %s from content: '%s'", subcommands, content)
+        self.logger.debug(f"Removing subcommands {subcommands} from content: '{content}'")
         for subcommand in subcommands:
             content = re.sub(f"!{subcommand} ", "", content, flags=re.IGNORECASE).strip()
             content = re.sub(f"!{subcommand}", "", content, flags=re.IGNORECASE).strip()
@@ -111,11 +111,11 @@ class CommandRouter:
         """
         Route to the right command handler, e.g., 'help', 'set', etc.
         """
-        self.logger.debug("handle_command called for command: %s, kwargs: %s", command, kwargs)
+        self.logger.debug(f"handle_command called for command: {command}, kwargs: {kwargs}")
         method = getattr(self, f"process_{command}", None)
         if method:
-            self.logger.info("Dispatching to handler: process_%s", command)
+            self.logger.info(f"Dispatching to handler: process_{command}")
             return method(**kwargs)
         else:
-            self.logger.warning("No handler found for command: %s", command)
+            self.logger.warning(f"No handler found for command: {command}")
         # If no known handler, do nothing or show help (optionally)

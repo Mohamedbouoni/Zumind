@@ -44,15 +44,12 @@ class ZulipEventHandler:
         self.command_router = command_router
 
         self.logger.info(
-            "Initialized with bot: %s, version: %s, whitelist size: %d",
-            bot_name,
-            version,
-            len(whitelist_set) if whitelist_set else 0
+            f"Initialized with bot: {bot_name}, version: {version}, whitelist size: {len(whitelist_set) if whitelist_set else 0}"
         )
 
     def is_user_whitelisted(self, email: str) -> bool:
         whitelisted = email in self.whitelist_set
-        self.logger.debug("is_user_whitelisted(%s): %s", email, whitelisted)
+        self.logger.debug(f"is_user_whitelisted({email}): {whitelisted}")
         return whitelisted
 
     def handle(self, event: dict):
@@ -61,10 +58,10 @@ class ZulipEventHandler:
         Routes messages to commands or AI as appropriate.
         """
         if event.get("type") not in ["message", "update_message"]:
-            self.logger.debug("Ignored non-message event: %s", event.get("type"))
+            self.logger.debug(f"Ignored non-message event: {event.get('type')}")
             return
 
-        self.logger.debug("Received event: %s", event)
+        self.logger.debug(f"Received event: {event}")
 
         # TODO #67 if "update_message" check if the message not processed or being processed
         # check orig_content and content
@@ -76,7 +73,7 @@ class ZulipEventHandler:
 
         content = msg.get("content", "").strip()
         sender_email = msg.get("sender_email")
-        self.logger.info("Handling message from %s: %r", sender_email, content)
+        self.logger.info(f"Handling message from {sender_email}: {content!r}")
 
         # Ignore standard zulip commands
         if re.match(r'^(/me|/todo|/poll)', content):
@@ -96,14 +93,14 @@ class ZulipEventHandler:
         if not self.zulip_client.msg_sent_by_admin(msg):
             # Allowlist check
             if not self.is_user_whitelisted(sender_email):
-                self.logger.warning("Unauthorized sender: %s", sender_email)
+                self.logger.warning(f"Unauthorized sender: {sender_email}")
                 # FIXME : normally we send a message to the send in case not autorhised
                 self.zulip_client.send_reply(
                     reply="You are not authorized to use this bot. Please contact an administrator.",
                     session_ai=SessionAI(msg))
                 return
         else:
-            self.logger.debug("Admin user sending message: %s", msg['sender_id'])
+            self.logger.debug(f"Admin user sending message: {msg['sender_id']}")
 
         # Ignore unmentioned public messages
         if not Ruleset.should_respond_to_message(msg, content):
@@ -112,7 +109,7 @@ class ZulipEventHandler:
 
         # Subcommand parsing and content cleanup
         command, subcommands, clean_content = self.command_router.get_subcommands(content)
-        self.logger.debug("Extracted subcommands: %s", subcommands)
+        self.logger.debug(f"Extracted subcommands: {subcommands}")
 
         session_ai = SessionAI(msg)
         session_id = session_ai.get_session_id()
@@ -128,14 +125,14 @@ class ZulipEventHandler:
         if not command:
             content = re.sub(r"@\*\*{bot}\*\*".format(bot=self.bot_name), "", clean_content)
 
-        self.logger.debug("Cleaned message content: %r", content)
+        self.logger.debug(f"Cleaned message content: {content!r}")
 
         self.zulip_client.bot_typing(msg, True)
 
         reply = None
         # Conversation/session memory & (optional) RAG handling
         # FIXME : memory = self.bot_ai.get_message_history(session_id)
-        self.logger.debug("Session: %s", session_id)
+        self.logger.debug(f"Session: {session_id}")
         metadata: AIUsageMetadata = None
         try:
             # Use RAG if enabled or requested, else normal chat
@@ -143,9 +140,9 @@ class ZulipEventHandler:
                 self.logger.info("RAG mode invoked.")
                 rag_result = session_ai.bot_ai.rag_chain.invoke({"query": content})
                 response = rag_result["result"]
-                self.logger.debug("RAG raw result: %r", rag_result)
+                self.logger.debug(f"RAG raw result: {rag_result!r}")
             else:
-                self.logger.debug("Passing to LangChain chatbot. Content: %r", content)
+                self.logger.debug(f"Passing to LangChain chatbot. Content: {content!r}")
                 result = session_ai.bot_ai.send_to_ai(content, session_ai)
                 metadata = session_ai.bot_ai.store_chat_metadata(result)
                 response = session_ai.bot_ai.extract_result(result)
@@ -155,27 +152,27 @@ class ZulipEventHandler:
                         SimpleUploadedFile(name=filename, content=binary,
                                            content_type=result.headers.get("Content-type")))
                     # TODO: show the used prompt updated by the AI and improve the reply
-                    reply = "Check out [this picture]({})!".format(uploaded_file["url"])
+                    reply = "Check out [this picture]({uploaded_file['url']})!"
                 else:
                     reply = response
                 # FIXME: get pure_zulip response by provider and model
-                self.logger.debug("LangChain result raw object: %r", result)
+                self.logger.debug(f"LangChain result raw object: {result!r}")
                 # Token usage self.logger
                 if hasattr(result, "response_metadata") and "token_usage" in result.response_metadata:
                     usage = result.response_metadata["token_usage"]
                     prompt_tokens = usage.get("prompt_tokens", "?")
                     completion_tokens = usage.get("completion_tokens", "?")
                     total_tokens = usage.get("total_tokens", "?")
-                    self.logger.info("TOKENS: Prompt: %s, Completion: %s, Total: %s", prompt_tokens,
-                                     completion_tokens, total_tokens)
+                    self.logger.info(
+                        f"TOKENS: Prompt: {prompt_tokens}, Completion: {completion_tokens}, Total: {total_tokens}")
                 else:
                     self.logger.info("No token usage information available.")
                     # Finally, send a reply
-            self.logger.info("Sending reply to %s", sender_email)
+            self.logger.info(f"Sending reply to {sender_email}")
             zulip_msg_id = self.zulip_client.send_reply(reply=reply, session_ai=session_ai)
             AIUsageMetadata.objects.set_response_message_id(
                 origin_msg_id=metadata.origin_zulip_message_id,
                 response_msg_id=zulip_msg_id)
         except Exception as e:
-            self.logger.error("AI error: %s", e, exc_info=True)
+            self.logger.error(f"AI error: {e}", exc_info=True)
             reply = "Sorry, there was a problem with the AI backend."
