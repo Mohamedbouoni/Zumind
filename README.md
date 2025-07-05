@@ -5,18 +5,18 @@ An experimental AI-powered bot for Zulip that supports multiple AI providers inc
 ## Table of Contents
 - [Development Environment Setup](#development-environment-setup)
 - [Running the bot](#running-the-bot)
-- [Running the bot in Docker container](#running-the-bot-in-docker-container)
+
 
 ## Development Environment Setup
 
 ### Prerequisites
 
 Before setting up the development environment, ensure you have:
-
+- **VirtualBox: Virtualization environment.
 - **Vagrant**: The development environment is provisioned with Vagrant
 - **Dependencies**: Python 3.12 minimum, Git
 - **API Requirements**:
-  - AI Provider API Key (OVHcloud, OpenAI, etc.)
+  - AI Providers API Key (OVHcloud, OpenAI, etc.)
   - Zulip bot credentials
 
 ### Setting up Vagrant Environment
@@ -33,6 +33,7 @@ vagrant ssh
 # Navigate to the project directory (synced from host)
 cd /app
 ```
+
 
 Once inside the VM and in the `/app` directory, proceed with the setup steps below.
 
@@ -88,7 +89,12 @@ Copy the `.env-example` file and configure:
 ```env
 # Required Configuration
 OPENAI_API_KEY=your_openai_api_key_here
-DATABASE_URL=postgresql://zulipai_user:password@localhost/zulipaibot
+OVH_AI_ACCESS_TOKEN=your_ovh_api_key_here
+# Database
+DB_NAME=zulipaibot
+DB_USER=zulipai_user
+DB_PASS=your db password (displayed when running the script )
+
 REDIS_URL=redis://localhost:6379/0
 
 # Optional Configuration
@@ -124,12 +130,101 @@ python manage.py runzulipbot
 ```
 
 
+PyCharm IDE Configuration
+Setting up PyCharm with Vagrant VM
+To develop with PyCharm while executing code in the Vagrant VM:
+
+Get SSH Connection Details:
+shell
+vagrant ssh-config
+Note the Host, Port, and IdentityFile values.
+
+
+Configure Remote Interpreter:
+
+Open PyCharm Settings: File → Settings
+Navigate to: Project:zumind → Python Interpreter
+Click on the ... → Add interpreter
+Select on SSH
+
+
+SSH Configuration:
+(details from vagrant ssh-config output )
+Host: 127.0.0.1
+Port: 2222
+Username: vagrant
+Authentication: Key pair
+Private key file: Use the path from IdentityFile in ssh-config output
+(typically: C:/Users/yourusername/.vagrant.d/insecure_private_keys/vagrant.key.ed25519)
+
+
+Interpreter Path:
+
+Remote interpreter: /app/.venv/bin/python (the virtual environment Python in the VM)
+If unsure, run:  ssh -c "which python3"
+
+
+Path Mappings:
+
+Local path: Your project directory path
+Remote path: /app
+
+Deployment Configuration
+Step 1: SSH Configuration Setup
+Go to: Tools → Deployment → Configuration
+
+1.Go to Connection Tab
+
+2.Fill in the SSH details:
+
+Type: SFTP
+SSH configuration: Click the ... → SSH Configuration
+
+
+3.In the SSH Configuration dialog:
+
+Host: 127.0.0.1
+Port: 2222
+Username: vagrant
+Authentication type: Key pair
+Private key file: C:/Users/yourusername/.vagrant.d/insecure_private_keys/vagrant.key.ed25519
+Test Connection to verify it works
+
+
+Step 2: Deployment Configuration
+After SSH is configured:
+
+Root path: /app
+
+Step 3: Mappings Configuration
+Switch to the Mappings tab :
+
+Local path:  path_to_your_project directory
+Deployment path: /app
+
+
+
+Step 4: Test the Configuration
+
+Click "Test Connection" in the Connection tab
+Apply and OK to save the configuration
+
+Step 5: Enable Automatic Sync (Optional)
+To automatically sync files when you save:
+
+Go to: Tools → Deployment → Options
+Enable: "Upload changed files automatically to the default server"
+Set: "On explicit save action" or "Always"
+
+
+
+
 ## Running the bot
 
 Steps to do:
 
 1. Add Zulip Generic bot called `Zumind`, and download/update the `.zuliprc`
-2. [Obtain AI Provider API key](https://platform.openai.com/account/api-keys)
+2. [Obtain AI Providers API key]
 3. Install `python3`, `pip` and `git`
 4. (optional) Create virtual env
 
@@ -164,11 +259,3 @@ python3 generate_headers
 4. You may also want to modify the bot role in `.env` which says:
    `"You are an internal chatbot assistant in a software development company."`
 
-## Running the bot in Docker container
-
-```
-docker build -t zumind .
-cp .env-example .env
-cp .zuliprc-example .zuliprc
-docker-compose up -d
-```
