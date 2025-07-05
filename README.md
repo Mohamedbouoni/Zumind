@@ -169,55 +169,6 @@ Path Mappings:
 Local path: Your project directory path
 Remote path: /app
 
-Deployment Configuration
-Step 1: SSH Configuration Setup
-Go to: Tools → Deployment → Configuration
-
-1.Go to Connection Tab
-
-2.Fill in the SSH details:
-
-Type: SFTP
-SSH configuration: Click the ... → SSH Configuration
-
-
-3.In the SSH Configuration dialog:
-
-Host: 127.0.0.1
-Port: 2222
-Username: vagrant
-Authentication type: Key pair
-Private key file: C:/Users/yourusername/.vagrant.d/insecure_private_keys/vagrant.key.ed25519
-Test Connection to verify it works
-
-
-Step 2: Deployment Configuration
-After SSH is configured:
-
-Root path: /app
-
-Step 3: Mappings Configuration
-Switch to the Mappings tab :
-
-Local path:  path_to_your_project directory
-Deployment path: /app
-
-
-
-Step 4: Test the Configuration
-
-Click "Test Connection" in the Connection tab
-Apply and OK to save the configuration
-
-Step 5: Enable Automatic Sync (Optional)
-To automatically sync files when you save:
-
-Go to: Tools → Deployment → Options
-Enable: "Upload changed files automatically to the default server"
-Set: "On explicit save action" or "Always"
-
-
-
 
 ## Running the bot
 
