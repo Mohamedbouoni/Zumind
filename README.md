@@ -1,18 +1,18 @@
 # Zulip AI Powered Bot
 
-An experimental AI-powered bot for Zulip that supports multiple AI providers including OpenAI, OVHcloud, and others.
+A commercial AI-powered bot for Zulip that supports multiple AI providers including OpenAI, OVHcloud, and others.
 
 ## Table of Contents
 - [Development Environment Setup](#development-environment-setup)
 - [Running the bot](#running-the-bot)
-
+- [Deployment](#Docker setup)
 
 ## Development Environment Setup
 
 ### Prerequisites
 
 Before setting up the development environment, ensure you have:
-- **VirtualBox: Virtualization environment.
+- **VirtualBox**: Virtualization environment.
 - **Vagrant**: The development environment is provisioned with Vagrant
 - **Dependencies**: Python 3.12 minimum, Git
 - **API Requirements**:
@@ -50,15 +50,13 @@ cd zumind
 chmod +x init_env.sh
 
 # Run automated setup for development environment
-./init_env.sh dev
+./init_env.sh
 
 # Copy the .env-example file and configure your environment
 cp .env-example .env
 cp .zuliprc-example .zuliprc
 # Edit both files with your API keys and bot credentials
 
-# Activate the environment and run
-source .venv/bin/activate
 python manage runzulipaibot
 ```
 
@@ -68,8 +66,8 @@ The `init_env.sh` script provides complete environment configuration:
 
 ```shell
 # Development environment (includes development dependencies)
-./init_env.sh dev
-
+./init_env.sh
+```
 
 **What the automated setup configures:**
 - Python virtual environment (`.venv` directory)
@@ -130,13 +128,14 @@ python manage.py runzulipbot
 ```
 
 
-PyCharm IDE Configuration
-Setting up PyCharm with Vagrant VM
+### PyCharm IDE Configuration
+#### Setting up PyCharm with Vagrant VM
 To develop with PyCharm while executing code in the Vagrant VM:
 
 Get SSH Connection Details:
-shell
+```shell
 vagrant ssh-config
+```
 Note the Host, Port, and IdentityFile values.
 
 
@@ -149,7 +148,7 @@ Select on SSH
 
 
 SSH Configuration:
-(details from vagrant ssh-config output )
+(details from vagrant ssh-config output)
 Host: 127.0.0.1
 Port: 2222
 Username: vagrant
@@ -161,7 +160,7 @@ Private key file: Use the path from IdentityFile in ssh-config output
 Interpreter Path:
 
 Remote interpreter: /app/.venv/bin/python (the virtual environment Python in the VM)
-If unsure, run:  ssh -c "which python3"
+If unsure, run: `ssh -c "which python3"`
 
 
 Path Mappings:
@@ -210,3 +209,13 @@ python3 generate_headers
 4. You may also want to modify the bot role in `.env` which says:
    `"You are an internal chatbot assistant in a software development company."`
 
+## Running the bot in Docker container (not tested)
+
+**TODO**: Complete Docker setup documentation
+
+```shell
+docker build -t zumind .
+cp .env-example .env
+cp .zuliprc-example .zuliprc
+docker-compose up -d
+```
