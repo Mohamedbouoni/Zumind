@@ -81,6 +81,35 @@ class ZulipBotClient:
             self.logger.error("Exception while sending Zulip message reply.")
             self.logger.exception(exc)
 
+    def send_direct_notification(self, user_email: str, message: str) -> int | None:
+        """
+        Send a direct private message notification to a specific user.
+        This is used for authorization failures .
+        """
+        try:
+            response = {
+                "type": "private",
+                "to": [user_email],
+                "content": message,
+            }
+
+            self.logger.info(f"Sending direct notification to {user_email}")
+            self.logger.debug(f"Notification msg : {message}")
+
+            result = self.client.send_message(response)
+
+            if result.get("result") != "success":
+                self.logger.error(f"Failed to send direct notification. Response: {result}")
+                return 0
+            else:
+                self.logger.info(f"Direct notification sent successfully. Zulip API response: {result}")
+                return result.get("id")
+
+        except Exception as exc:
+            self.logger.error(f"Exception while sending direct notification to {user_email}")
+            self.logger.exception(exc)
+            return None
+
     def send_file(self, binary):
         return self.client.upload_file(binary)
 
