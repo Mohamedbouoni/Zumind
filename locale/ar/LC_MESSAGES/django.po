@@ -1,0 +1,447 @@
+# ===============================================================
+#  Created by:   RIADVICE SUARL
+#  Author:       Ghazi Triki
+#  Contact:      devops@riadvice.tn
+#  Copyright:    2025 RIADVICE SUARL (c)
+#  All rights reserved. You may not use, distribute, or modify
+#  this code in source or binary form without the express
+#  written permission of RIADVICE SUARL.
+# ===============================================================
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-07-07 07:59+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#: botserver/lib/commands/help.py:22
+#, python-brace-format
+msgid ""
+"\n"
+"        **AI Command Help (v{version})**\n"
+"        `/ai help` - Show this help\n"
+"        `/ai contexts` - List available contexts\n"
+"        `/ai set <option=value>` - Configure settings\n"
+"        `/ai ask <question>` - Query the AI\n"
+"        "
+msgstr ""
+"\n"
+"        **مساعدة أوامر الذكاء الاصطناعي (v{version})**\n"
+"        `/ai help` - إظهار هذه المساعدة\n"
+"        `/ai contexts` - عرض السياقات المتاحة\n"
+"        `/ai set <خيار=قيمة>` - تكوين الإعدادات\n"
+"        `/ai ask <سؤال>` - استعلام الذكاء الاصطناعي\n"
+"        "
+
+#: botserver/lib/commands/help.py:35
+#, python-brace-format
+msgid ""
+"# AI Assistant\n"
+"\n"
+"        This is a chatbot assistant supporting multiple AI providers "
+"(OpenAI, OVHcloud Mistral, etc.).\n"
+"        It uses your selected model to generate replies.\n"
+"    \n"
+"        ## How to use\n"
+"\n"
+"        Mention the bot, e.g. `@**{bot_name}** hello!`, or send a private "
+"message.\n"
+"\n"
+"        ## Subcommands\n"
+"    \n"
+"        **General**\n"
+"        - `!help` — Show this help message\n"
+"    \n"
+"        **AI provider/model management**\n"
+"        - `!ai providers` — List all available AI providers\n"
+"        - `!ai provider` — Show current provider\n"
+"        - `!ai provider <provider>` — Set provider (e.g. `openai`, "
+"`ovhcloud`)\n"
+"        - `!ai models` — List models for the current provider\n"
+"        - `!ai model` — Show current model\n"
+"        - `!ai model <model name>` — Set current model for provider\n"
+"    \n"
+"        **Context management**\n"
+"        - `!contexts` — List all available contexts and their values\n"
+"        - `!set context <name> <value>` — Upsert a context (e.g. `!set "
+"context cicada Cicada is a business wallet`)\n"
+"        - `!unset context <name>` — Delete a context\n"
+"    \n"
+"        **Other**\n"
+"        - `!new` — Start a new conversation (clear previous context)\n"
+"        - `!me` — Show your user settings (if implemented)\n"
+"        - `!whitelist add/remove <email>` — (Admin) Add or remove an email "
+"from the whitelist\n"
+"    \n"
+"        ---\n"
+"    \n"
+"        **Examples:**\n"
+"        - `@{bot_name} !ai provider openai !ai model gpt-4o What's the "
+"weather today?`\n"
+"        - `@{bot_name} !contexts`\n"
+"        - `@{bot_name} !set context cicada Cicada is a business wallet`\n"
+"        - `@{bot_name} !new Hello!`              Bot version: "
+"{version}                 "
+msgstr ""
+"# مساعد الذكاء الاصطناعي\n"
+"\n"
+"        هذا مساعد روبوت محادثة يدعم عدة مزودي ذكاء اصطناعي "
+"(OpenAI، OVHcloud Mistral، إلخ).\n"
+"        يستخدم النموذج المحدد لإنشاء الردود.\n"
+"    \n"
+"        ## كيفية الاستخدام\n"
+"\n"
+"        اذكر الروبوت، مثل `@**{bot_name}** مرحبا!`، أو أرسل رسالة "
+"خاصة.\n"
+"\n"
+"        ## الأوامر الفرعية\n"
+"    \n"
+"        **عام**\n"
+"        - `!help` — إظهار رسالة المساعدة هذه\n"
+"    \n"
+"        **إدارة مزود/نموذج الذكاء الاصطناعي**\n"
+"        - `!ai providers` — عرض جميع مزودي الذكاء الاصطناعي المتاحين\n"
+"        - `!ai provider` — إظهار المزود الحالي\n"
+"        - `!ai provider <مزود>` — تعيين المزود (مثل `openai`، "
+"`ovhcloud`)\n"
+"        - `!ai models` — عرض النماذج للمزود الحالي\n"
+"        - `!ai model` — إظهار النموذج الحالي\n"
+"        - `!ai model <اسم النموذج>` — تعيين النموذج الحالي للمزود\n"
+"    \n"
+"        **إدارة السياق**\n"
+"        - `!contexts` — عرض جميع السياقات المتاحة وقيمها\n"
+"        - `!set context <اسم> <قيمة>` — إنشاء/تعديل سياق (مثل `!set "
+"context cicada Cicada هو محفظة أعمال`)\n"
+"        - `!unset context <اسم>` — حذف سياق\n"
+"    \n"
+"        **أخرى**\n"
+"        - `!new` — بدء محادثة جديدة (مسح السياق السابق)\n"
+"        - `!me` — إظهار إعدادات المستخدم الخاصة بك (إذا تم تنفيذها)\n"
+"        - `!whitelist add/remove <بريد إلكتروني>` — (مدير) إضافة أو إزالة بريد إلكتروني "
+"من القائمة البيضاء\n"
+"    \n"
+"        ---\n"
+"    \n"
+"        **أمثلة:**\n"
+"        - `@{bot_name} !ai provider openai !ai model gpt-4o ما هو الطقس "
+"اليوم؟`\n"
+"        - `@{bot_name} !contexts`\n"
+"        - `@{bot_name} !set context cicada Cicada هو محفظة أعمال`\n"
+"        - `@{bot_name} !new مرحبا!`              إصدار الروبوت: "
+"{version}                 "
+
+#: botserver/lib/commands/model.py:31 botserver/lib/commands/models.py:31
+#, python-brace-format
+msgid "⚠️ Unknown provider: ***{provider_key}***"
+msgstr "⚠️ مزود غير معروف: ***{provider_key}***"
+
+#: botserver/lib/commands/model.py:37
+#, python-brace-format
+msgid "Current model: ***{current_model}***"
+msgstr "النموذج الحالي: ***{current_model}***"
+
+#: botserver/lib/commands/model.py:37
+msgid "not set"
+msgstr "غير محدد"
+
+#: botserver/lib/commands/model.py:45
+#, python-brace-format
+msgid "❌ Model not available: ***{model_name}***"
+msgstr "❌ النموذج غير متاح: ***{model_name}***"
+
+#: botserver/lib/commands/model.py:54
+#, python-brace-format
+msgid ""
+"✅ Model set to ***{model_name}*** for `{provider_key}`:\n"
+"> {model_description}"
+msgstr ""
+"✅ تم تعيين النموذج إلى ***{model_name}*** لـ `{provider_key}`:\n"
+"> {model_description}"
+
+#: botserver/lib/commands/models.py:37
+#, python-brace-format
+msgid "❌ No models available for ***{provider_key}***."
+msgstr "❌ لا توجد نماذج متاحة لـ ***{provider_key}***."
+
+#: botserver/lib/commands/models.py:43
+#, python-brace-format
+msgid ""
+"💡 Available models for `{provider_key}`:\n"
+"\n"
+"{models}"
+msgstr ""
+"💡 النماذج المتاحة لـ `{provider_key}`:\n"
+"\n"
+"{models}"
+
+#: botserver/lib/commands/new.py:21
+msgid ""
+"Your chat history has been cleared. You can now start a new conversation."
+msgstr ""
+"تم مسح سجل المحادثة الخاص بك. يمكنك الآن بدء محادثة جديدة."
+
+#: botserver/lib/commands/prompt.py:24
+msgid ""
+"❌ No content provided. Use `/ai prompt [your prompt]`, `/ai prompt show`, "
+"or `/ai prompt clear`."
+msgstr ""
+"❌ لم يتم تقديم محتوى. استخدم `/ai prompt [موجهك]`، `/ai prompt show`، "
+"أو `/ai prompt clear`."
+
+#: botserver/lib/commands/prompt.py:46
+msgid "✅ Prompt set in session scope."
+msgstr "✅ تم تعيين الموجه في نطاق الجلسة."
+
+#: botserver/lib/commands/prompt.py:57
+#, python-brace-format
+msgid ""
+"Current prompt in session scope:\n"
+"\n"
+"{prompt}"
+msgstr ""
+"الموجه الحالي في نطاق الجلسة:\n"
+"\n"
+"{prompt}"
+
+#: botserver/lib/commands/prompt.py:62
+msgid "❌ No prompt set in session scope."
+msgstr "❌ لم يتم تعيين موجه في نطاق الجلسة."
+
+#: botserver/lib/commands/prompt.py:77
+msgid "✅ Prompt cleared in session scope."
+msgstr "✅ تم مسح الموجه في نطاق الجلسة."
+
+#: botserver/lib/commands/provider.py:29
+#, python-brace-format
+msgid "Current provider for this chat context: ***{current}***"
+msgstr "المزود الحالي لسياق المحادثة هذا: ***{current}***"
+
+#: botserver/lib/commands/provider.py:35
+#, python-brace-format
+msgid "❌ Unknown provider: ***{provider_name}***"
+msgstr "❌ مزود غير معروف: ***{provider_name}***"
+
+#: botserver/lib/commands/provider.py:42
+#, python-brace-format
+msgid "✅ Provider set for this chat context: ***{provider_name}***"
+msgstr "✅ تم تعيين المزود لسياق المحادثة هذا: ***{provider_name}***"
+
+#: botserver/lib/commands/providers.py:21
+#, python-brace-format
+msgid ""
+"Available providers:\n"
+"- {providers}"
+msgstr ""
+"المزودون المتاحون:\n"
+"- {providers}"
+
+#: botserver/lib/commands/set.py:23
+msgid "❌ Invalid syntax. Use `/ai set [scope:]key=value`"
+msgstr "❌ صيغة غير صحيحة. استخدم `/ai set [نطاق:]مفتاح=قيمة`"
+
+#: botserver/lib/commands/set.py:29
+msgid "❌ Could not parse `key=value` format."
+msgstr "❌ لا يمكن تحليل صيغة `مفتاح=قيمة`."
+
+#: botserver/lib/commands/set.py:53 botserver/lib/commands/unset.py:46
+#, python-brace-format
+msgid "❌ Unknown config key: `{key}`"
+msgstr "❌ مفتاح تكوين غير معروف: `{key}`"
+
+#: botserver/lib/commands/set.py:60
+#, python-brace-format
+msgid "❌ Invalid value for `{key}`. Expected `{expected_type}`."
+msgstr "❌ قيمة غير صحيحة لـ `{key}`. متوقع `{expected_type}`."
+
+#: botserver/lib/commands/set.py:75 botserver/lib/commands/unset.py:59
+#, python-brace-format
+msgid "❌ Internal error: no ConfigKey enum for `{key}`."
+msgstr "❌ خطأ داخلي: لا يوجد تعداد ConfigKey لـ `{key}`."
+
+#: botserver/lib/commands/set.py:86
+#, python-brace-format
+msgid "✅ `{key}` set to `{value}` in `{scope}` scope."
+msgstr "✅ تم تعيين `{key}` إلى `{value}` في نطاق `{scope}`."
+
+#: botserver/lib/commands/unset.py:23
+msgid "❌ No key provided. Use `/ai unset [scope:]key`"
+msgstr "❌ لم يتم تقديم مفتاح. استخدم `/ai unset [نطاق:]مفتاح`"
+
+#: botserver/lib/commands/unset.py:51
+msgid "❌ Unsetting at the APP level is not allowed."
+msgstr "❌ إلغاء التعيين على مستوى APP غير مسموح."
+
+#: botserver/lib/commands/unset.py:71
+#, python-brace-format
+msgid "✅ `{key}` unset in `{scope}` scope."
+msgstr "✅ تم إلغاء تعيين `{key}` في نطاق `{scope}`."
+
+#: botserver/lib/commands/unset.py:76
+#, python-brace-format
+msgid "❌ Could not find `{key}` in `{scope}` scope to unset."
+msgstr "❌ لا يمكن العثور على `{key}` في نطاق `{scope}` لإلغاء التعيين."
+
+#: botserver/lib/commands/whitelist.py:19
+msgid "Not implemented"
+msgstr "غير مُنفذ"
+
+#: botserver/lib/event_handler.py:100 labs/botopenai.py:479
+msgid ""
+"You are not authorized to use this bot. Please contact an administrator."
+msgstr ""
+"أنت غير مخول لاستخدام هذا الروبوت. يرجى الاتصال بمدير."
+
+#: botserver/lib/event_handler.py:156
+#, python-brace-format
+msgid "Check out [this picture]({uploaded_file_url})!"
+msgstr "تحقق من [هذه الصورة]({uploaded_file_url})!"
+
+#: botserver/lib/event_handler.py:179
+msgid "Sorry, there was a problem with the AI backend."
+msgstr "عذراً، حدثت مشكلة مع الخلفية الخاصة بالذكاء الاصطناعي."
+
+#: labs/botopenai.py:238
+#, python-format
+msgid ""
+"# ChatGPT Assistant\n"
+"This is a chatbot assistant that uses OpenAI's ChatGPT API to generate "
+"responses to your messages.\n"
+"\n"
+"## How to use\n"
+"\n"
+"To use the bot, simply mention it in a message, e.g. @**%(bot_name)s** "
+"hello!. The bot will then generate a response and send it back to you.\n"
+"You can also write a private message to the bot without mentioning it.\n"
+"\n"
+"## Subcommands\n"
+"\n"
+"Subcommands are words starting with an exclamation mark, e.g. `!new`.\n"
+"You can use the following subcommands to control the bot:\n"
+"\n"
+"### General:\n"
+"- `!help` - show this help message\n"
+"\n"
+"### Context:\n"
+"- `!topic` - use context from the current topic (default behaviour; "
+"subcommand not implemented/needed)\n"
+"- `!stream` - use context from the current stream\n"
+"- `!new` - start a new conversation; no previous context (the bot will use "
+"context from the previous conversation by default which may affect the "
+"generated response)\n"
+"- `!contexts` - list all available contexts (e.g. `!cicada`, `!frankie`) and "
+"their values\n"
+"\n"
+"### Model (default depends on server settings):\n"
+"- `!gpt3` - use GPT-3.5 Turbo (4K tokens, up to 2.5K for input)\n"
+"- `!gpt4` - use GPT-4 (8K tokens, up to 6K for input)\n"
+"- `!gpt4o` - use GPT-4o (16K tokens, up to 8K for input)\n"
+"\n"
+"### Global settings:\n"
+"- `!set` - (not implemented yet) show current settings\n"
+"- `!set context <n> <value>` - upsert a context like !cicada. Example: `!"
+"set context cicada Cicada is a business wallet`\n"
+"- `!unset context <n>` - delete a context\n"
+"\n"
+"### User settings (not implemented yet):\n"
+"- `!me` - show your current settings\n"
+"- `!me model gpt3` - set your default model to GPT-3.5 Turbo\n"
+"- `!me model gpt4` - set your default model to GPT-4\n"
+"\n"
+"## Example usage\n"
+"- `@%(bot_name)s !gpt4 !stream Can you summarise previous messages?` - use "
+"GPT-4 and context from the current stream\n"
+"- `@%(bot_name)s !new I have a question...` - start a new conversation using "
+"GPT-3.5 Turbo and no context (previous messages will be ignored)\n"
+"\n"
+"Bot version: %(version)s\n"
+msgstr ""
+"# مساعد ChatGPT\n"
+"هذا مساعد روبوت محادثة يستخدم واجهة برمجة تطبيقات ChatGPT من OpenAI لإنتاج "
+"ردود على رسائلك.\n"
+"\n"
+"## كيفية الاستخدام\n"
+"\n"
+"لاستخدام الروبوت، ببساطة اذكره في رسالة، مثل @**%(bot_name)s** "
+"مرحبا!. سيقوم الروبوت بإنتاج رد وإرساله إليك.\n"
+"يمكنك أيضاً كتابة رسالة خاصة للروبوت بدون ذكره.\n"
+"\n"
+"## الأوامر الفرعية\n"
+"\n"
+"الأوامر الفرعية هي كلمات تبدأ بعلامة تعجب، مثل `!new`.\n"
+"يمكنك استخدام الأوامر الفرعية التالية للتحكم في الروبوت:\n"
+"\n"
+"### عام:\n"
+"- `!help` - إظهار رسالة المساعدة هذه\n"
+"\n"
+"### السياق:\n"
+"- `!topic` - استخدام السياق من الموضوع الحالي (السلوك الافتراضي؛ "
+"الأمر الفرعي غير مُنفذ/مطلوب)\n"
+"- `!stream` - استخدام السياق من التدفق الحالي\n"
+"- `!new` - بدء محادثة جديدة؛ لا سياق سابق (الروبوت سيستخدم "
+"السياق من المحادثة السابقة افتراضياً مما قد يؤثر على "
+"الرد المُنتج)\n"
+"- `!contexts` - عرض جميع السياقات المتاحة (مثل `!cicada`، `!frankie`) و "
+"قيمها\n"
+"\n"
+"### النموذج (الافتراضي يعتمد على إعدادات الخادم):\n"
+"- `!gpt3` - استخدام GPT-3.5 Turbo (4K رموز، حتى 2.5K للإدخال)\n"
+"- `!gpt4` - استخدام GPT-4 (8K رموز، حتى 6K للإدخال)\n"
+"- `!gpt4o` - استخدام GPT-4o (16K رموز، حتى 8K للإدخال)\n"
+"\n"
+"### الإعدادات العامة:\n"
+"- `!set` - (غير مُنفذ بعد) إظهار الإعدادات الحالية\n"
+"- `!set context <اسم> <قيمة>` - إنشاء/تعديل سياق مثل !cicada. مثال: `!"
+"set context cicada Cicada هو محفظة أعمال`\n"
+"- `!unset context <اسم>` - حذف سياق\n"
+"\n"
+"### إعدادات المستخدم (غير مُنفذ بعد):\n"
+"- `!me` - إظهار إعداداتك الحالية\n"
+"- `!me model gpt3` - تعيين نموذجك الافتراضي إلى GPT-3.5 Turbo\n"
+"- `!me model gpt4` - تعيين نموذجك الافتراضي إلى GPT-4\n"
+"\n"
+"## مثال على الاستخدام\n"
+"- `@%(bot_name)s !gpt4 !stream هل يمكنك تلخيص الرسائل السابقة؟` - استخدام "
+"GPT-4 والسياق من التدفق الحالي\n"
+"- `@%(bot_name)s !new لدي سؤال...` - بدء محادثة جديدة باستخدام "
+"GPT-3.5 Turbo وبدون سياق (الرسائل السابقة ستُتجاهل)\n"
+"\n"
+"إصدار الروبوت: %(version)s\n"
+
+#: labs/botopenai.py:414 labs/botopenai.py:447
+msgid "Sorry, only admins can un/set contexts"
+msgstr "عذراً، المديرون فقط يمكنهم إنشاء/حذف السياقات"
+
+#: labs/botopenai.py:434
+#, python-format
+msgid "Sorry, you can't set context for %(context_name)s"
+msgstr "عذراً، لا يمكنك تعيين سياق لـ %(context_name)s"
+
+#: labs/botopenai.py:439
+#, python-format
+msgid "I have set !%(context_name)s to: %(context_value)s"
+msgstr "لقد قمت بتعيين !%(context_name)s إلى: %(context_value)s"
+
+#: labs/botopenai.py:452
+#, python-format
+msgid "I have unset !%(context_name)s"
+msgstr "لقد قمت بحذف !%(context_name)s"
+
+#: labs/botopenai.py:551
+msgid "Available contexts:\n"
+msgstr "السياقات المتاحة:\n"
+
+#: labs/botopenai.py:553
+#, python-format
+msgid "- `!%(context_name)s`: %(context_value)s\n"
+msgstr "- `!%(context_name)s`: %(context_value)s\n"
+
+#: labs/botopenai.py:558
+msgid "This functionality is not implemented yet."
+msgstr "هذه الوظيفة غير مُنفذة بعد."

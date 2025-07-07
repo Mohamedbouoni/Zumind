@@ -7,6 +7,7 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
+from django.utils.translation import gettext as _
 from botserver.lib.commands.base import ZulipAICommand
 from botserver.lib.session_ai import SessionAI
 from botserver.models.constants import ConfigKey
@@ -19,7 +20,7 @@ class AIUnsetCommand(ZulipAICommand):
         self.logger.info("/ai unset command invoked: %s", content)
 
         if not content:
-            self.send_reply(session_ai=session_ai, response="❌ No key provided. Use `/ai unset [scope:]key`")
+            self.send_reply(session_ai=session_ai, response=_("❌ No key provided. Use `/ai unset [scope:]key`"))
             return
 
         # Scope detection
@@ -42,12 +43,12 @@ class AIUnsetCommand(ZulipAICommand):
         }
 
         if key not in valid_keys:
-            self.send_reply(session_ai=session_ai, response=f"❌ Unknown config key: `{key}`")
+            self.send_reply(session_ai=session_ai, response=_("❌ Unknown config key: `{key}`").format(key=key))
             return
 
         # Scope application
         if scope == "app":
-            self.send_reply(session_ai=session_ai, response="❌ Unsetting at the APP level is not allowed.")
+            self.send_reply(session_ai=session_ai, response=_("❌ Unsetting at the APP level is not allowed."))
             return
         else:
             context_scope = session_ai.get_session_id()  # default to session scope
@@ -55,7 +56,7 @@ class AIUnsetCommand(ZulipAICommand):
         # Enum check
         config_key_enum = getattr(ConfigKey, key.upper(), None)
         if not config_key_enum:
-            self.send_reply(session_ai=session_ai, response=f"❌ Internal error: no ConfigKey enum for `{key}`.")
+            self.send_reply(session_ai=session_ai, response=_("❌ Internal error: no ConfigKey enum for `{key}`.").format(key=key))
             return
 
         # Unset the configuration
@@ -67,10 +68,10 @@ class AIUnsetCommand(ZulipAICommand):
         if removed:
             self.send_reply(
                 session_ai=session_ai,
-                response=f"✅ `{key}` unset in `{scope}` scope."
+                response=_("✅ `{key}` unset in `{scope}` scope.").format(key=key, scope=scope)
             )
         else:
             self.send_reply(
                 session_ai=session_ai,
-                response=f"❌ Could not find `{key}` in `{scope}` scope to unset."
+                response=_("❌ Could not find `{key}` in `{scope}` scope to unset.").format(key=key, scope=scope)
             )

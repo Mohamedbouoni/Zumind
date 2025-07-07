@@ -7,6 +7,7 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
+from django.utils.translation import gettext as _
 from botserver.lib.commands.base import ZulipAICommand
 from botserver.lib.session_ai import SessionAI
 from botserver.models.constants import ConfigKey
@@ -20,7 +21,7 @@ class AIPromptCommand(ZulipAICommand):
 
         if not content:
             self.send_reply(session_ai=session_ai,
-                            response="❌ No content provided. Use `/ai prompt [your prompt]`, `/ai prompt show`, or `/ai prompt clear`.")
+                            response=_("❌ No content provided. Use `/ai prompt [your prompt]`, `/ai prompt show`, or `/ai prompt clear`."))
             return
 
         if content.lower() == "show":
@@ -42,7 +43,7 @@ class AIPromptCommand(ZulipAICommand):
 
         self.send_reply(
             session_ai=session_ai,
-            response=f"✅ Prompt set in session scope."
+            response=_("✅ Prompt set in session scope.")
         )
 
     def show_prompt(self, session_ai: SessionAI):
@@ -53,12 +54,12 @@ class AIPromptCommand(ZulipAICommand):
         if prompt:
             self.send_reply(
                 session_ai=session_ai,
-                response=f"Current prompt in session scope:\n\n{prompt}"
+                response=_("Current prompt in session scope:\n\n{prompt}").format(prompt=prompt)
             )
         else:
             self.send_reply(
                 session_ai=session_ai,
-                response="❌ No prompt set in session scope."
+                response=_("❌ No prompt set in session scope.")
             )
 
     def clear_prompt(self, session_ai: SessionAI):
@@ -73,5 +74,5 @@ class AIPromptCommand(ZulipAICommand):
 
         self.send_reply(
             session_ai=session_ai,
-            response="✅ Prompt cleared in session scope."
+            response=_("✅ Prompt cleared in session scope.")
         )

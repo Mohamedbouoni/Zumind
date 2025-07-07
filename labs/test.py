@@ -8,6 +8,8 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 import requests
+import time
+
 
 API_KEY = 'API_KEY_HERE'
 ENDPOINT = 'https://deepseek-r1-distill-llama-70b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/chat/completions'

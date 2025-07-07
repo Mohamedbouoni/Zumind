@@ -12,6 +12,7 @@ import re
 
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils.translation import gettext as _
 
 from botserver.lib.command_router import CommandRouter
 from botserver.lib.ruleset import Ruleset
@@ -96,7 +97,7 @@ class ZulipEventHandler:
                 self.logger.warning(f"Unauthorized sender: {sender_email}")
                 # FIXME : normally we send a message to the send in case not autorhised
                 self.zulip_client.send_reply(
-                    reply="You are not authorized to use this bot. Please contact an administrator.",
+                    reply=_("You are not authorized to use this bot. Please contact an administrator."),
                     session_ai=SessionAI(msg))
                 return
         else:
@@ -152,7 +153,7 @@ class ZulipEventHandler:
                         SimpleUploadedFile(name=filename, content=binary,
                                            content_type=result.headers.get("Content-type")))
                     # TODO: show the used prompt updated by the AI and improve the reply
-                    reply = "Check out [this picture]({uploaded_file['url']})!"
+                    reply = _("Check out [this picture]({uploaded_file_url})!").format(uploaded_file_url=uploaded_file['url'])
                 else:
                     reply = response
                 # FIXME: get pure_zulip response by provider and model
@@ -175,4 +176,5 @@ class ZulipEventHandler:
                 response_msg_id=zulip_msg_id)
         except Exception as e:
             self.logger.error(f"AI error: {e}", exc_info=True)
-            reply = "Sorry, there was a problem with the AI backend."
+            reply = _("Sorry, there was a problem with the AI backend.")
+            self.zulip_client.send_reply(reply=reply, session_ai=session_ai)
