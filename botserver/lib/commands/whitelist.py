@@ -7,6 +7,7 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
+from django.utils.translation import gettext as _
 from botserver.lib.commands.base import ZulipAICommand
 from botserver.lib.session_ai import SessionAI
 
@@ -15,7 +16,7 @@ class AISetCommand(ZulipAICommand):
     command_name = "whitelist"
 
     def handle(self, msg, subcommands, content, session_ai: SessionAI):
-        self.send_reply(session_ai=session_ai, response="Not implemented")
+        self.send_reply(session_ai=session_ai, response=_("Not implemented"))
         return
         # TODO: integrate code below
         self.logger.info("/ai whitelist command invoked")

@@ -7,6 +7,7 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
+from django.utils.translation import gettext as _
 from botserver.containers import injector
 from botserver.lib.commands.base import ZulipAICommand
 from botserver.lib.context import BotContext
@@ -27,17 +28,20 @@ class AIModelsCommand(ZulipAICommand):
 
         if not provider:
             self.logger.error(f"Unknown provider: {provider_key}")
-            self.send_reply(response=f":warning: Unknown provider: ***{provider_key}***", session_ai=session_ai)
+            self.send_reply(response=_("⚠️ Unknown provider: ***{provider_key}***").format(provider_key=provider_key), session_ai=session_ai)
             return
 
         models = provider.list_models()
         if not models:
             self.logger.warning(f"No models available for provider: {provider_key}")
-            self.send_reply(response=f":cross_mark: No models available for ***{provider_key}***.",
+            self.send_reply(response=_("❌ No models available for ***{provider_key}***.").format(provider_key=provider_key),
                             session_ai=session_ai)
             return
 
         self.send_reply(
             session_ai=session_ai,
-            response=f":bulb: Available models for `{provider_key}`:\n\n{"\n".join(models)}"
+            response=_("💡 Available models for `{provider_key}`:\n\n{models}").format(
+                provider_key=provider_key,
+                models="\n".join(models)
+            )
         )

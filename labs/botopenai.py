@@ -18,6 +18,7 @@ from server import setup_logging
 from server import setup_db
 import tiktoken
 import datetime
+from django.utils.translation import gettext as _
 
 # --- 1. ENV, Folders, Logging ---
 setup_logging(log_file="../zulip_chatgpt_bot.log", env_var="LOGLEVEL", default_level="DEBUG")
@@ -40,7 +41,7 @@ client = zulip.Client(config_file="../.zuliprc")
 
 PERMISSIONS_SET_CONTEXT = os.environ.get("PERMISSIONS_SET_CONTEXT", "admin")
 DEFAULT_MODEL_NAME = os.environ.get("DEFAULT_MODEL_NAME", "gpt-4o")
-BOT_NAME = os.environ.get("BOT_NAME", "RIA-GPT")
+BOT_NAME = os.environ.get("BOT_NAME", "Zumind")
 VERSION = "1.4.0"
 
 # Load the prompt from the environment
@@ -234,12 +235,12 @@ def get_gpt_response(messages, model=DEFAULT_MODEL_NAME):
 
 
 def print_help(msg):
-    help_message = f"""# ChatGPT Assistant
+    help_message = _("""# ChatGPT Assistant
 This is a chatbot assistant that uses OpenAI's ChatGPT API to generate responses to your messages.
 
 ## How to use
 
-To use the bot, simply mention it in a message, e.g. @**{BOT_NAME}** hello!. The bot will then generate a response and send it back to you.
+To use the bot, simply mention it in a message, e.g. @**%(bot_name)s** hello!. The bot will then generate a response and send it back to you.
 You can also write a private message to the bot without mentioning it.
 
 ## Subcommands
@@ -272,11 +273,11 @@ You can use the following subcommands to control the bot:
 - `!me model gpt4` - set your default model to GPT-4
 
 ## Example usage
-- `@{BOT_NAME} !gpt4 !stream Can you summarise previous messages?` - use GPT-4 and context from the current stream
-- `@{BOT_NAME} !new I have a question...` - start a new conversation using GPT-3.5 Turbo and no context (previous messages will be ignored)
+- `@%(bot_name)s !gpt4 !stream Can you summarise previous messages?` - use GPT-4 and context from the current stream
+- `@%(bot_name)s !new I have a question...` - start a new conversation using GPT-3.5 Turbo and no context (previous messages will be ignored)
 
-Bot version: {VERSION}
-"""
+Bot version: %(version)s
+""") % {'bot_name': BOT_NAME, 'version': VERSION}
     send_reply(help_message, msg)
 
 
@@ -410,7 +411,7 @@ def process_set_subcommands(client, msg, messages, subcommands, content):
     command = content_chunks[0].lower()
     if command == "context":
         if PERMISSIONS_SET_CONTEXT == "admin" and not is_admin(client, msg):
-            send_reply("Sorry, only admins can un/set contexts", msg)
+            send_reply(_("Sorry, only admins can un/set contexts"), msg)
             return
 
         context_name = content_chunks[1].lower()
@@ -430,12 +431,12 @@ def process_set_subcommands(client, msg, messages, subcommands, content):
             "stats",
         ]
         if context_name in disabled_contexts:
-            send_reply(f"Sorry, you can't set context for {context_name}", msg)
+            send_reply(_("Sorry, you can't set context for %(context_name)s") % {'context_name': context_name}, msg)
             return
 
         context_value = " ".join(content_chunks[2:])
         upsert_context(context_name, context_value)
-        send_reply(f"I have set !{context_name} to: {context_value}", msg)
+        send_reply(_("I have set !%(context_name)s to: %(context_value)s") % {'context_name': context_name, 'context_value': context_value}, msg)
 
 
 def process_unset_subcommands(client, msg, messages, subcommands, content):
@@ -443,12 +444,12 @@ def process_unset_subcommands(client, msg, messages, subcommands, content):
     command = content_chunks[0].lower()
     if command == "context":
         if PERMISSIONS_SET_CONTEXT == "admin" and not is_admin(client, msg):
-            send_reply("Sorry, only admins can un/set contexts", msg)
+            send_reply(_("Sorry, only admins can un/set contexts"), msg)
             return
 
         context_name = content_chunks[1].lower()
         delete_context(context_name)
-        send_reply(f"I have unset !{context_name}", msg)
+        send_reply(_("I have unset !%(context_name)s") % {'context_name': context_name}, msg)
 
 
 def handle_message(event):
@@ -475,7 +476,7 @@ def handle_message(event):
         logging.debug(f"User {msg['sender_email']} is not whitelisted.")
         if "not_allowed_warning_sent" not in msg or not msg["not_allowed_warning_sent"]:
             send_reply(
-                "You are not authorized to use this bot. Please contact an administrator.",
+                _("You are not authorized to use this bot. Please contact an administrator."),
                 msg,
             )
             msg["not_allowed_warning_sent"] = True
@@ -547,14 +548,14 @@ def handle_message(event):
     context_map = {context[0]: context[1] for context in contexts}
 
     if "contexts" in subcommands:
-        help_message = "Available contexts:\n"
+        help_message = _("Available contexts:\n")
         for context_name, context_value in contexts:
-            help_message += f"- `!{context_name}`: {context_value}\n"
+            help_message += _("- `!%(context_name)s`: %(context_value)s\n") % {'context_name': context_name, 'context_value': context_value}
         send_reply(help_message, msg)
         return
 
     if "me" in subcommands:
-        send_reply("This functionality is not implemented yet.", msg)
+        send_reply(_("This functionality is not implemented yet."), msg)
         return
 
     if "set" in subcommands:
