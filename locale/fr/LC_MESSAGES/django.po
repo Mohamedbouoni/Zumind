@@ -1,0 +1,444 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-07-07 07:59+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: botserver/lib/commands/help.py:22
+#, python-brace-format
+msgid ""
+"\n"
+"        **AI Command Help (v{version})**\n"
+"        `/ai help` - Show this help\n"
+"        `/ai contexts` - List available contexts\n"
+"        `/ai set <option=value>` - Configure settings\n"
+"        `/ai ask <question>` - Query the AI\n"
+"        "
+msgstr ""
+"\n"
+"        **Aide des Commandes IA (v{version})**\n"
+"        `/ai help` - Afficher cette aide\n"
+"        `/ai contexts` - Lister les contextes disponibles\n"
+"        `/ai set <option=valeur>` - Configurer les paramètres\n"
+"        `/ai ask <question>` - Interroger l'IA\n"
+"        "
+
+#: botserver/lib/commands/help.py:35
+#, python-brace-format
+msgid ""
+"# AI Assistant\n"
+"\n"
+"        This is a chatbot assistant supporting multiple AI providers "
+"(OpenAI, OVHcloud Mistral, etc.).\n"
+"        It uses your selected model to generate replies.\n"
+"    \n"
+"        ## How to use\n"
+"\n"
+"        Mention the bot, e.g. `@**{bot_name}** hello!`, or send a private "
+"message.\n"
+"\n"
+"        ## Subcommands\n"
+"    \n"
+"        **General**\n"
+"        - `!help` — Show this help message\n"
+"    \n"
+"        **AI provider/model management**\n"
+"        - `!ai providers` — List all available AI providers\n"
+"        - `!ai provider` — Show current provider\n"
+"        - `!ai provider <provider>` — Set provider (e.g. `openai`, "
+"`ovhcloud`)\n"
+"        - `!ai models` — List models for the current provider\n"
+"        - `!ai model` — Show current model\n"
+"        - `!ai model <model name>` — Set current model for provider\n"
+"    \n"
+"        **Context management**\n"
+"        - `!contexts` — List all available contexts and their values\n"
+"        - `!set context <name> <value>` — Upsert a context (e.g. `!set "
+"context cicada Cicada is a business wallet`)\n"
+"        - `!unset context <name>` — Delete a context\n"
+"    \n"
+"        **Other**\n"
+"        - `!new` — Start a new conversation (clear previous context)\n"
+"        - `!me` — Show your user settings (if implemented)\n"
+"        - `!whitelist add/remove <email>` — (Admin) Add or remove an email "
+"from the whitelist\n"
+"    \n"
+"        ---\n"
+"    \n"
+"        **Examples:**\n"
+"        - `@{bot_name} !ai provider openai !ai model gpt-4o What's the "
+"weather today?`\n"
+"        - `@{bot_name} !contexts`\n"
+"        - `@{bot_name} !set context cicada Cicada is a business wallet`\n"
+"        - `@{bot_name} !new Hello!`              Bot version: "
+"{version}                 "
+msgstr ""
+"# Assistant IA\n"
+"\n"
+"        Ceci est un assistant chatbot supportant plusieurs fournisseurs d'IA "
+"(OpenAI, OVHcloud Mistral, etc.).\n"
+"        Il utilise votre modèle sélectionné pour générer des réponses.\n"
+"    \n"
+"        ## Comment utiliser\n"
+"\n"
+"        Mentionnez le bot, par ex. `@**{bot_name}** bonjour !`, ou envoyez un "
+"message privé.\n"
+"\n"
+"        ## Sous-commandes\n"
+"    \n"
+"        **Général**\n"
+"        - `!help` — Afficher ce message d'aide\n"
+"    \n"
+"        **Gestion des fournisseurs/modèles IA**\n"
+"        - `!ai providers` — Lister tous les fournisseurs d'IA disponibles\n"
+"        - `!ai provider` — Afficher le fournisseur actuel\n"
+"        - `!ai provider <fournisseur>` — Définir le fournisseur (par ex. `openai`, "
+"`ovhcloud`)\n"
+"        - `!ai models` — Lister les modèles pour le fournisseur actuel\n"
+"        - `!ai model` — Afficher le modèle actuel\n"
+"        - `!ai model <nom du modèle>` — Définir le modèle actuel pour le fournisseur\n"
+"    \n"
+"        **Gestion des contextes**\n"
+"        - `!contexts` — Lister tous les contextes disponibles et leurs valeurs\n"
+"        - `!set context <nom> <valeur>` — Créer/modifier un contexte (par ex. `!set "
+"context cicada Cicada est un portefeuille professionnel`)\n"
+"        - `!unset context <nom>` — Supprimer un contexte\n"
+"    \n"
+"        **Autres**\n"
+"        - `!new` — Démarrer une nouvelle conversation (effacer le contexte précédent)\n"
+"        - `!me` — Afficher vos paramètres utilisateur (si implémenté)\n"
+"        - `!whitelist add/remove <email>` — (Admin) Ajouter ou supprimer un email "
+"de la liste blanche\n"
+"    \n"
+"        ---\n"
+"    \n"
+"        **Exemples :**\n"
+"        - `@{bot_name} !ai provider openai !ai model gpt-4o Quel temps fait-il "
+"aujourd'hui ?`\n"
+"        - `@{bot_name} !contexts`\n"
+"        - `@{bot_name} !set context cicada Cicada est un portefeuille professionnel`\n"
+"        - `@{bot_name} !new Bonjour !`              Version du bot : "
+"{version}                 "
+
+#: botserver/lib/commands/model.py:31 botserver/lib/commands/models.py:31
+#, python-brace-format
+msgid "⚠️ Unknown provider: ***{provider_key}***"
+msgstr "⚠️ Fournisseur inconnu : ***{provider_key}***"
+
+#: botserver/lib/commands/model.py:37
+#, python-brace-format
+msgid "Current model: ***{current_model}***"
+msgstr "Modèle actuel : ***{current_model}***"
+
+#: botserver/lib/commands/model.py:37
+msgid "not set"
+msgstr "non défini"
+
+#: botserver/lib/commands/model.py:45
+#, python-brace-format
+msgid "❌ Model not available: ***{model_name}***"
+msgstr "❌ Modèle non disponible : ***{model_name}***"
+
+#: botserver/lib/commands/model.py:54
+#, python-brace-format
+msgid ""
+"✅ Model set to ***{model_name}*** for `{provider_key}`:\n"
+"> {model_description}"
+msgstr ""
+"✅ Modèle défini sur ***{model_name}*** pour `{provider_key}` :\n"
+"> {model_description}"
+
+#: botserver/lib/commands/models.py:37
+#, python-brace-format
+msgid "❌ No models available for ***{provider_key}***."
+msgstr "❌ Aucun modèle disponible pour ***{provider_key}***."
+
+#: botserver/lib/commands/models.py:43
+#, python-brace-format
+msgid ""
+"💡 Available models for `{provider_key}`:\n"
+"\n"
+"{models}"
+msgstr ""
+"💡 Modèles disponibles pour `{provider_key}` :\n"
+"\n"
+"{models}"
+
+#: botserver/lib/commands/new.py:21
+msgid ""
+"Your chat history has been cleared. You can now start a new conversation."
+msgstr ""
+"Votre historique de conversation a été effacé. Vous pouvez maintenant commencer une nouvelle conversation."
+
+#: botserver/lib/commands/prompt.py:24
+msgid ""
+"❌ No content provided. Use `/ai prompt [your prompt]`, `/ai prompt show`, "
+"or `/ai prompt clear`."
+msgstr ""
+"❌ Aucun contenu fourni. Utilisez `/ai prompt [votre prompt]`, `/ai prompt show`, "
+"ou `/ai prompt clear`."
+
+#: botserver/lib/commands/prompt.py:46
+msgid "✅ Prompt set in session scope."
+msgstr "✅ Prompt défini dans la portée de session."
+
+#: botserver/lib/commands/prompt.py:57
+#, python-brace-format
+msgid ""
+"Current prompt in session scope:\n"
+"\n"
+"{prompt}"
+msgstr ""
+"Prompt actuel dans la portée de session :\n"
+"\n"
+"{prompt}"
+
+#: botserver/lib/commands/prompt.py:62
+msgid "❌ No prompt set in session scope."
+msgstr "❌ Aucun prompt défini dans la portée de session."
+
+#: botserver/lib/commands/prompt.py:77
+msgid "✅ Prompt cleared in session scope."
+msgstr "✅ Prompt effacé dans la portée de session."
+
+#: botserver/lib/commands/provider.py:29
+#, python-brace-format
+msgid "Current provider for this chat context: ***{current}***"
+msgstr "Fournisseur actuel pour ce contexte de conversation : ***{current}***"
+
+#: botserver/lib/commands/provider.py:35
+#, python-brace-format
+msgid "❌ Unknown provider: ***{provider_name}***"
+msgstr "❌ Fournisseur inconnu : ***{provider_name}***"
+
+#: botserver/lib/commands/provider.py:42
+#, python-brace-format
+msgid "✅ Provider set for this chat context: ***{provider_name}***"
+msgstr "✅ Fournisseur défini pour ce contexte de conversation : ***{provider_name}***"
+
+#: botserver/lib/commands/providers.py:21
+#, python-brace-format
+msgid ""
+"Available providers:\n"
+"- {providers}"
+msgstr ""
+"Fournisseurs disponibles :\n"
+"- {providers}"
+
+#: botserver/lib/commands/set.py:23
+msgid "❌ Invalid syntax. Use `/ai set [scope:]key=value`"
+msgstr "❌ Syntaxe invalide. Utilisez `/ai set [portée:]clé=valeur`"
+
+#: botserver/lib/commands/set.py:29
+msgid "❌ Could not parse `key=value` format."
+msgstr "❌ Impossible d'analyser le format `clé=valeur`."
+
+#: botserver/lib/commands/set.py:53 botserver/lib/commands/unset.py:46
+#, python-brace-format
+msgid "❌ Unknown config key: `{key}`"
+msgstr "❌ Clé de configuration inconnue : `{key}`"
+
+#: botserver/lib/commands/set.py:60
+#, python-brace-format
+msgid "❌ Invalid value for `{key}`. Expected `{expected_type}`."
+msgstr "❌ Valeur invalide pour `{key}`. Attendu `{expected_type}`."
+
+#: botserver/lib/commands/set.py:75 botserver/lib/commands/unset.py:59
+#, python-brace-format
+msgid "❌ Internal error: no ConfigKey enum for `{key}`."
+msgstr "❌ Erreur interne : aucune énumération ConfigKey pour `{key}`."
+
+#: botserver/lib/commands/set.py:86
+#, python-brace-format
+msgid "✅ `{key}` set to `{value}` in `{scope}` scope."
+msgstr "✅ `{key}` défini sur `{value}` dans la portée `{scope}`."
+
+#: botserver/lib/commands/unset.py:23
+msgid "❌ No key provided. Use `/ai unset [scope:]key`"
+msgstr "❌ Aucune clé fournie. Utilisez `/ai unset [portée:]clé`"
+
+#: botserver/lib/commands/unset.py:51
+msgid "❌ Unsetting at the APP level is not allowed."
+msgstr "❌ La suppression au niveau APP n'est pas autorisée."
+
+#: botserver/lib/commands/unset.py:71
+#, python-brace-format
+msgid "✅ `{key}` unset in `{scope}` scope."
+msgstr "✅ `{key}` supprimé dans la portée `{scope}`."
+
+#: botserver/lib/commands/unset.py:76
+#, python-brace-format
+msgid "❌ Could not find `{key}` in `{scope}` scope to unset."
+msgstr "❌ Impossible de trouver `{key}` dans la portée `{scope}` pour le supprimer."
+
+#: botserver/lib/commands/whitelist.py:19
+msgid "Not implemented"
+msgstr "Non implémenté"
+
+#: botserver/lib/event_handler.py:100 labs/botopenai.py:479
+msgid ""
+"You are not authorized to use this bot. Please contact an administrator."
+msgstr ""
+"Vous n'êtes pas autorisé à utiliser ce bot. Veuillez contacter un administrateur."
+
+#: botserver/lib/event_handler.py:156
+#, python-brace-format
+msgid "Check out [this picture]({uploaded_file_url})!"
+msgstr "Regardez [cette image]({uploaded_file_url}) !"
+
+#: botserver/lib/event_handler.py:179
+msgid "Sorry, there was a problem with the AI backend."
+msgstr "Désolé, il y a eu un problème avec le backend IA."
+
+#: labs/botopenai.py:238
+#, python-format
+msgid ""
+"# ChatGPT Assistant\n"
+"This is a chatbot assistant that uses OpenAI's ChatGPT API to generate "
+"responses to your messages.\n"
+"\n"
+"## How to use\n"
+"\n"
+"To use the bot, simply mention it in a message, e.g. @**%(bot_name)s** "
+"hello!. The bot will then generate a response and send it back to you.\n"
+"You can also write a private message to the bot without mentioning it.\n"
+"\n"
+"## Subcommands\n"
+"\n"
+"Subcommands are words starting with an exclamation mark, e.g. `!new`.\n"
+"You can use the following subcommands to control the bot:\n"
+"\n"
+"### General:\n"
+"- `!help` - show this help message\n"
+"\n"
+"### Context:\n"
+"- `!topic` - use context from the current topic (default behaviour; "
+"subcommand not implemented/needed)\n"
+"- `!stream` - use context from the current stream\n"
+"- `!new` - start a new conversation; no previous context (the bot will use "
+"context from the previous conversation by default which may affect the "
+"generated response)\n"
+"- `!contexts` - list all available contexts (e.g. `!cicada`, `!frankie`) and "
+"their values\n"
+"\n"
+"### Model (default depends on server settings):\n"
+"- `!gpt3` - use GPT-3.5 Turbo (4K tokens, up to 2.5K for input)\n"
+"- `!gpt4` - use GPT-4 (8K tokens, up to 6K for input)\n"
+"- `!gpt4o` - use GPT-4o (16K tokens, up to 8K for input)\n"
+"\n"
+"### Global settings:\n"
+"- `!set` - (not implemented yet) show current settings\n"
+"- `!set context <name> <value>` - upsert a context like !cicada. Example: `!"
+"set context cicada Cicada is a business wallet`\n"
+"- `!unset context <name>` - delete a context\n"
+"\n"
+"### User settings (not implemented yet):\n"
+"- `!me` - show your current settings\n"
+"- `!me model gpt3` - set your default model to GPT-3.5 Turbo\n"
+"- `!me model gpt4` - set your default model to GPT-4\n"
+"\n"
+"## Example usage\n"
+"- `@%(bot_name)s !gpt4 !stream Can you summarise previous messages?` - use "
+"GPT-4 and context from the current stream\n"
+"- `@%(bot_name)s !new I have a question...` - start a new conversation using "
+"GPT-3.5 Turbo and no context (previous messages will be ignored)\n"
+"\n"
+"Bot version: %(version)s\n"
+msgstr ""
+"# Assistant ChatGPT\n"
+"Ceci est un assistant chatbot qui utilise l'API ChatGPT d'OpenAI pour générer "
+"des réponses à vos messages.\n"
+"\n"
+"## Comment utiliser\n"
+"\n"
+"Pour utiliser le bot, mentionnez-le simplement dans un message, par ex. @**%(bot_name)s** "
+"bonjour !. Le bot générera alors une réponse et vous l'enverra.\n"
+"Vous pouvez également écrire un message privé au bot sans le mentionner.\n"
+"\n"
+"## Sous-commandes\n"
+"\n"
+"Les sous-commandes sont des mots commençant par un point d'exclamation, par ex. `!new`.\n"
+"Vous pouvez utiliser les sous-commandes suivantes pour contrôler le bot :\n"
+"\n"
+"### Général :\n"
+"- `!help` - afficher ce message d'aide\n"
+"\n"
+"### Contexte :\n"
+"- `!topic` - utiliser le contexte du sujet actuel (comportement par défaut ; "
+"sous-commande non implémentée/nécessaire)\n"
+"- `!stream` - utiliser le contexte du flux actuel\n"
+"- `!new` - démarrer une nouvelle conversation ; aucun contexte précédent (le bot utilisera "
+"le contexte de la conversation précédente par défaut ce qui peut affecter la "
+"réponse générée)\n"
+"- `!contexts` - lister tous les contextes disponibles (par ex. `!cicada`, `!frankie`) et "
+"leurs valeurs\n"
+"\n"
+"### Modèle (par défaut dépend des paramètres du serveur) :\n"
+"- `!gpt3` - utiliser GPT-3.5 Turbo (4K tokens, jusqu'à 2.5K pour l'entrée)\n"
+"- `!gpt4` - utiliser GPT-4 (8K tokens, jusqu'à 6K pour l'entrée)\n"
+"- `!gpt4o` - utiliser GPT-4o (16K tokens, jusqu'à 8K pour l'entrée)\n"
+"\n"
+"### Paramètres globaux :\n"
+"- `!set` - (pas encore implémenté) afficher les paramètres actuels\n"
+"- `!set context <nom> <valeur>` - créer/modifier un contexte comme !cicada. Exemple : `!"
+"set context cicada Cicada est un portefeuille professionnel`\n"
+"- `!unset context <nom>` - supprimer un contexte\n"
+"\n"
+"### Paramètres utilisateur (pas encore implémenté) :\n"
+"- `!me` - afficher vos paramètres actuels\n"
+"- `!me model gpt3` - définir votre modèle par défaut sur GPT-3.5 Turbo\n"
+"- `!me model gpt4` - définir votre modèle par défaut sur GPT-4\n"
+"\n"
+"## Exemple d'utilisation\n"
+"- `@%(bot_name)s !gpt4 !stream Pouvez-vous résumer les messages précédents ?` - utiliser "
+"GPT-4 et le contexte du flux actuel\n"
+"- `@%(bot_name)s !new J'ai une question...` - démarrer une nouvelle conversation en utilisant "
+"GPT-3.5 Turbo et aucun contexte (les messages précédents seront ignorés)\n"
+"\n"
+"Version du bot : %(version)s\n"
+
+#: labs/botopenai.py:414 labs/botopenai.py:447
+msgid "Sorry, only admins can un/set contexts"
+msgstr "Désolé, seuls les administrateurs peuvent créer/supprimer des contextes"
+
+#: labs/botopenai.py:434
+#, python-format
+msgid "Sorry, you can't set context for %(context_name)s"
+msgstr "Désolé, vous ne pouvez pas définir de contexte pour %(context_name)s"
+
+#: labs/botopenai.py:439
+#, python-format
+msgid "I have set !%(context_name)s to: %(context_value)s"
+msgstr "J'ai défini !%(context_name)s sur : %(context_value)s"
+
+#: labs/botopenai.py:452
+#, python-format
+msgid "I have unset !%(context_name)s"
+msgstr "J'ai supprimé !%(context_name)s"
+
+#: labs/botopenai.py:551
+msgid "Available contexts:\n"
+msgstr "Contextes disponibles :\n"
+
+#: labs/botopenai.py:553
+#, python-format
+msgid "- `!%(context_name)s`: %(context_value)s\n"
+msgstr "- `!%(context_name)s` : %(context_value)s\n"
+
+#: labs/botopenai.py:558
+msgid "This functionality is not implemented yet."
+msgstr "Cette fonctionnalité n'est pas encore implémentée."
