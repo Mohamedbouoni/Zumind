@@ -1,9 +1,12 @@
-# SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-#
-#, fuzzy
+# ===============================================================
+#  Created by:   RIADVICE SUARL
+#  Author:       Ghazi Triki
+#  Contact:      devops@riadvice.tn
+#  Copyright:    2025 RIADVICE SUARL (c)
+#  All rights reserved. You may not use, distribute, or modify
+#  this code in source or binary form without the express
+#  written permission of RIADVICE SUARL.
+# ===============================================================
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
