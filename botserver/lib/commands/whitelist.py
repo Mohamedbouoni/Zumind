@@ -9,17 +9,18 @@
 # ===============================================================
 from django.utils.translation import gettext as _
 from botserver.lib.commands.base import ZulipAICommand
+from django.utils.translation import gettext as _
 
 
 class AIWhitelistCommand(ZulipAICommand):
     command_name = "whitelist"
 
     def handle(self, message, subcommands, content, session_ai=None):
-        self.logger.info("/ai whitelist command invoked: %s", content)
+        self.logger.info(f"/ai whitelist command invoked: {content}")
 
         # TODO: use localisation
         if not content:
-            self.send_reply(message, response="❌ No user ID provided. Use `/ai whitelist <user_id>`")
+            self.send_reply(message, response=_("❌ No user ID provided. Use `/ai whitelist <user_id>`"))
             return
 
         try:

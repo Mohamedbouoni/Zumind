@@ -110,9 +110,9 @@ class OVHCloudProvider:
                         "doc_url"     : item.get("documentation_url", ""),
                         "tags"        : item.get("tags", []),
                     })
-                self.logger.info("Loaded %d models from %s", len(self.models), self.MODELS_JSON_PATH)
+                self.logger.info(f"Loaded {len(self.models)} models from {self.MODELS_JSON_PATH}")
         except Exception as e:
-            self.logger.error("Failed to load models: %s", e)
+            self.logger.error(f"Failed to load models: {e}")
             self.models = []
 
     def list_models(self):

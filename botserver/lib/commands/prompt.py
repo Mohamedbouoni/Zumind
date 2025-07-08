@@ -17,7 +17,7 @@ class AIPromptCommand(ZulipAICommand):
     command_name = "prompt"
 
     def handle(self, msg, subcommands, content, session_ai: SessionAI):
-        self.logger.info("/ai prompt command invoked: %s", content)
+        self.logger.info(f"/ai prompt command invoked: {content}", )
 
         if not content:
             self.send_reply(session_ai=session_ai,
