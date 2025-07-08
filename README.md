@@ -168,6 +168,52 @@ Path Mappings:
 Local path: Your project directory path
 Remote path: /app
 
+Debugging
+Setting Up Debug Configuration
+Once you have the remote interpreter configured, create a debug configuration for the bot:
+
+Go to: Run → Edit Configurations...
+Click: + (Add New Configuration)
+Select: Python
+
+Create two run/debug configurations for the project:
+1. Django Server Configuration
+
+Name: manage runserver
+Script: manage.py
+Parameters: runserver
+Working Directory: /app
+Environment: PYTHONUNBUFFERED=1
+
+2. Bot Process Configuration
+
+Name: manage runzulipbot
+Script: manage.py
+Parameters: runzulipbot
+Working Directory: /app
+Environment: PYTHONUNBUFFERED=1
+
+Compound Configuration
+Create a compound configuration called ZulipAIBot that includes both configurations:
+
+Go to Run/Debug Configurations
+Click the + button and select Compound
+Name it ZulipAIBot
+Add both manage runserver and manage runzulipbot configurations
+
+Debugging Workflow
+
+Individual debugging: Select either configuration and click the debug button
+Full system debugging: Select ZulipAIBot compound configuration to debug both services simultaneously
+
+Steps to debug:
+
+Set breakpoints by clicking in the left margin next to line numbers in your code
+Start debugging:
+
+Select your ZulipAIBot Debug configuration from the dropdown
+Click the debug button (🐛) or press Shift+F9
+
 
 ## Running the bot
 
