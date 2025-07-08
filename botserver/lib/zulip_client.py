@@ -115,6 +115,9 @@ class ZulipBotClient:
             request["to"] = recipient_ids
         return self.client.set_typing_status(request)
 
+    def ge_user_by_email(self, user_email: int):
+        return self.client.get
+
     def get_user_by_id(self, user_id: int) -> Dict[str, Any]:
         self.logger.info(f"Fetching Zulip user by ID: {user_id}")
         return self.client.get_user_by_id(user_id)

@@ -9,37 +9,38 @@
 # ===============================================================
 from django.utils.translation import gettext as _
 from botserver.lib.commands.base import ZulipAICommand
-from botserver.lib.session_ai import SessionAI
 
 
-class AISetCommand(ZulipAICommand):
+class AIWhitelistCommand(ZulipAICommand):
     command_name = "whitelist"
 
-    def handle(self, msg, subcommands, content, session_ai: SessionAI):
-        self.send_reply(session_ai=session_ai, response=_("Not implemented"))
-        return
-        # TODO: integrate code below
-        self.logger.info("/ai whitelist command invoked")
-        self.command_router.process_whitelist(self.zulip_client.client, msg, subcommands, clean_content)
-        return
-        ## TODO : implement below
-        self.logger.info(f"process_whitelist called by sender {msg.get('sender_email')} with content: {content}")
-        chunks = content.strip().split()
-        if len(chunks) < 3:
-            self.logger.warning(f"Not enough arguments for whitelist command: {content}")
-            self.zulip_client.send_reply(
-                response="Invalid whitelist command. Use '!whitelist add <email>' or '!whitelist remove <email>'",
-                session_ai=session_ai)
+    def handle(self, message, subcommands, content, session_ai=None):
+        self.logger.info("/ai whitelist command invoked: %s", content)
+
+        # TODO: use localisation
+        if not content:
+            self.send_reply(message, response="❌ No user ID provided. Use `/ai whitelist <user_id>`")
             return
-        action, email = chunks[1], chunks[2]
-        if action == "add" and self.zulip_client.msg_sent_by_admin(msg):
-            self.whitelist_set.add(email)
-            self.logger.info(f"Added {email} to whitelist")
-            self.zulip_client.send_reply(response=f"Added {email} to the whitelist.", session_ai=session_ai)
-        elif action == "remove" and self.zulip_client.msg_sent_by_admin(msg):
-            self.whitelist_set.remove(email)
-            self.logger.info(f"Removed {email} from whitelist")
-            self.zulip_client.send_reply(response=f"Removed {email} from the whitelist.", session_ai=session_ai)
-        else:
-            self.logger.warning(f"Invalid whitelist action or insufficient permissions: {content}")
-            self.zulip_client.send_reply(response="Invalid command or insufficient permissions.", session_ai=session_ai)
+
+        try:
+            user_id = int(content.strip())
+        except ValueError:
+            self.send_reply(message, response="❌ Invalid user ID. Please provide a valid integer.")
+            return
+
+        # Validate the user ID by checking if the user exists in Zulip
+        try:
+            user_profile = UserProfile.objects.get(id=user_id)
+        except UserProfile.DoesNotExist:
+            self.send_reply(message, response=f"❌ User with ID `{user_id}` does not exist in Zulip.")
+            return
+
+        # Check if the user ID is already whitelisted
+        if Whitelist.objects.filter(user_id=user_id).exists():
+            self.send_reply(message, response=f"❌ User ID `{user_id}` is already whitelisted.")
+            return
+
+        # Add the user ID to the whitelist
+        Whitelist.objects.create(user_id=user_id)
+
+        self.send_reply(message, response=f"✅ User ID `{user_id}` has been whitelisted.")

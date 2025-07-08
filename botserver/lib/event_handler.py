@@ -48,9 +48,9 @@ class ZulipEventHandler:
             f"Initialized with bot: {bot_name}, version: {version}, whitelist size: {len(whitelist_set) if whitelist_set else 0}"
         )
 
-    def is_user_whitelisted(self, email: str) -> bool:
-        whitelisted = email in self.whitelist_set
-        self.logger.debug(f"is_user_whitelisted({email}): {whitelisted}")
+    def is_user_whitelisted(self, zulip_user_id: str) -> bool:
+        whitelisted = zulip_user_id in self.whitelist_set
+        self.logger.debug(f"is_user_whitelisted({zulip_user_id}): {whitelisted}")
         return whitelisted
 
     def handle(self, event: dict):
@@ -74,7 +74,8 @@ class ZulipEventHandler:
 
         content = msg.get("content", "").strip()
         sender_email = msg.get("sender_email")
-        self.logger.info(f"Handling message from {sender_email}: {content!r}")
+        sender_id = msg.get("sender_id")
+        self.logger.info(f"Handling message from {sender_id}: {content!r}")
 
         # Ignore standard zulip commands
         if re.match(r'^(/me|/todo|/poll)', content):
@@ -93,9 +94,9 @@ class ZulipEventHandler:
 
         if not self.zulip_client.msg_sent_by_admin(msg):
             # Allowlist check
-            if not self.is_user_whitelisted(sender_email):
+            if not self.is_user_whitelisted(sender_id):
                 self.logger.warning(f"Unauthorized sender: {sender_email}")
-                # FIXME : normally we send a message to the send in case not autorhised
+                # FIXME : normally we send a message to the send in case unauthorised
                 self.zulip_client.send_reply(
                     reply=_("You are not authorized to use this bot. Please contact an administrator."),
                     session_ai=SessionAI(msg))
