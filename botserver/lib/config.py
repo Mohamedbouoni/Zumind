@@ -34,4 +34,6 @@ class BotConfig:
         self.BOT_PROMPT = os.environ.get("BOT_PROMPT")
 
         self.OVH_AI_ACCESS_TOKEN = os.environ.get("OVH_AI_ACCESS_TOKEN")
+        self.OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
+
         self.logger.info("BotConfig loaded successfully.")

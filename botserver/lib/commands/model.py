@@ -56,7 +56,7 @@ class AIModelCommand(ZulipAICommand):
             ).format(
                 model_name=model_info['name'],
                 provider_key=provider_key,
-                model_description=model_info['description']
+                model_description=model_info['description'] or ''
             ),
             session_ai=session_ai
         )

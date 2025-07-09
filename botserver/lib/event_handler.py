@@ -143,7 +143,7 @@ class ZulipEventHandler:
                 response = rag_result["result"]
                 self.logger.debug(f"RAG raw result: {rag_result!r}")
             else:
-                self.logger.debug(f"Passing to LangChain chatbot. Content: {content:40}")
+                self.logger.debug(f"Passing to LangChain chatbot. Content: {content[:40]}")
                 result = session_ai.bot_ai.send_to_ai(content, session_ai)
                 response = session_ai.bot_ai.extract_result(result)
                 if isinstance(response, tuple):
