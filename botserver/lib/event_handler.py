@@ -145,7 +145,6 @@ class ZulipEventHandler:
             else:
                 self.logger.debug(f"Passing to LangChain chatbot. Content: {content:40}")
                 result = session_ai.bot_ai.send_to_ai(content, session_ai)
-                metadata = session_ai.bot_ai.store_chat_metadata(result)
                 response = session_ai.bot_ai.extract_result(result)
                 if isinstance(response, tuple):
                     filename, binary = response
@@ -161,6 +160,7 @@ class ZulipEventHandler:
                 self.logger.debug(f"LangChain result raw object: {result!r}")
                 # Token usage self.logger
                 if hasattr(result, "response_metadata") and "token_usage" in result.response_metadata:
+                    metadata = session_ai.bot_ai.store_chat_metadata(result)
                     usage = result.response_metadata["token_usage"]
                     prompt_tokens = usage.get("prompt_tokens", "?")
                     completion_tokens = usage.get("completion_tokens", "?")
@@ -172,9 +172,10 @@ class ZulipEventHandler:
                     # Finally, send a reply
             self.logger.info(f"Sending reply to {sender_email}")
             zulip_msg_id = self.zulip_client.send_reply(reply=reply, session_ai=session_ai)
-            AIUsageMetadata.objects.set_response_message_id(
-                origin_msg_id=metadata.origin_zulip_message_id,
-                response_msg_id=zulip_msg_id)
+            if metadata:
+                AIUsageMetadata.objects.set_response_message_id(
+                    origin_msg_id=metadata.origin_zulip_message_id,
+                    response_msg_id=zulip_msg_id)
         except Exception as e:
             self.logger.error(f"AI error: {e}", exc_info=True)
             reply = _("Sorry, there was a problem with the AI backend.")
