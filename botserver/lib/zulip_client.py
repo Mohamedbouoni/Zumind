@@ -81,7 +81,7 @@ class ZulipBotClient:
             self.logger.error("Exception while sending Zulip message reply.")
             self.logger.exception(exc)
 
-    def send_direct_notification(self, user_email: str, message: str) -> int | None:
+    def send_direct_notification(self, user_id: int, message: str) -> int | None:
         """
         Send a direct private message notification to a specific user.
         This is used for authorization failures .
@@ -89,11 +89,11 @@ class ZulipBotClient:
         try:
             response = {
                 "type": "private",
-                "to": [user_email],
+                "to": [user_id],
                 "content": message,
             }
 
-            self.logger.info(f"Sending direct notification to {user_email}")
+            self.logger.info(f"Sending direct notification to {user_id}")
             self.logger.debug(f"Notification msg : {message}")
 
             result = self.client.send_message(response)
@@ -106,7 +106,7 @@ class ZulipBotClient:
                 return result.get("id")
 
         except Exception as exc:
-            self.logger.error(f"Exception while sending direct notification to {user_email}")
+            self.logger.error(f"Exception while sending direct notification to {user_id}")
             self.logger.exception(exc)
             return None
 
@@ -144,20 +144,12 @@ class ZulipBotClient:
             request["to"] = recipient_ids
         return self.client.set_typing_status(request)
 
+    def ge_user_by_email(self, user_email: int):
+        return self.client.get
+
     def get_user_by_id(self, user_id: int) -> Dict[str, Any]:
         self.logger.info(f"Fetching Zulip user by ID: {user_id}")
         return self.client.get_user_by_id(user_id)
-
-    def msg_sent_by_admin(self, msg):
-        """
-        Checks if the message sender is an admin.
-        """
-        sender_id = msg.get("sender_id")
-        self.logger.debug(f"Checking admin status for sender_id: {sender_id}")
-        member = self.get_user_by_id(sender_id)
-        is_admin = member.get("user", {}).get("is_admin")
-        self.logger.debug(f"is_admin={is_admin}")
-        return is_admin
 
     def call_on_each_event(self, handler):
         self.logger.info("Entering Zulip event loop with handler.")

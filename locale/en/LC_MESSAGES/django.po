@@ -222,8 +222,31 @@ msgstr ""
 msgid "❌ Could not find `{key}` in `{scope}` scope to unset."
 msgstr ""
 
-#: botserver/lib/commands/whitelist.py:19
-msgid "Not implemented"
+msgid "Only admins can manage the whitelist."
+msgstr ""
+
+msgid "Usage: @**bot** whitelist <add/remove> <user_id>"
+msgstr ""
+
+msgid "Invalid user ID provided. Please use a valid numeric ID."
+msgstr ""
+
+msgid "User already whitelisted."
+msgstr ""
+
+msgid "User added to whitelist successfully."
+msgstr ""
+
+msgid "User not in whitelist."
+msgstr ""
+
+msgid "User removed from whitelist successfully."
+msgstr ""
+
+msgid "Invalid action. Use 'add' or 'remove'."
+msgstr ""
+
+msgid "Error processing your request. Please try again."
 msgstr ""
 
 #: botserver/lib/event_handler.py:100 labs/botopenai.py:479

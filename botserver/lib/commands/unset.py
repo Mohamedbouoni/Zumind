@@ -17,7 +17,7 @@ class AIUnsetCommand(ZulipAICommand):
     command_name = "unset"
 
     def handle(self, msg, subcommands, content, session_ai: SessionAI):
-        self.logger.info("/ai unset command invoked: %s", content)
+        self.logger.info(f"/ai unset command invoked: {content}")
 
         if not content:
             self.send_reply(session_ai=session_ai, response=_("❌ No key provided. Use `/ai unset [scope:]key`"))
@@ -56,7 +56,8 @@ class AIUnsetCommand(ZulipAICommand):
         # Enum check
         config_key_enum = getattr(ConfigKey, key.upper(), None)
         if not config_key_enum:
-            self.send_reply(session_ai=session_ai, response=_("❌ Internal error: no ConfigKey enum for `{key}`.").format(key=key))
+            self.send_reply(session_ai=session_ai,
+                            response=_("❌ Internal error: no ConfigKey enum for `{key}`.").format(key=key))
             return
 
         # Unset the configuration

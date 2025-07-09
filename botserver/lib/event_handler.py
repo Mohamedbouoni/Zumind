@@ -18,7 +18,7 @@ from botserver.lib.command_router import CommandRouter
 from botserver.lib.ruleset import Ruleset
 from botserver.lib.session_ai import SessionAI
 from botserver.lib.zulip_client import ZulipBotClient
-from botserver.models import AIUsageMetadata
+from botserver.models import AIUsageMetadata, Whitelist
 
 
 class ZulipEventHandler:
@@ -48,9 +48,9 @@ class ZulipEventHandler:
             f"Initialized with bot: {bot_name}, version: {version}, whitelist size: {len(whitelist_set) if whitelist_set else 0}"
         )
 
-    def is_user_whitelisted(self, email: str) -> bool:
-        whitelisted = email in self.whitelist_set
-        self.logger.debug(f"is_user_whitelisted({email}): {whitelisted}")
+    def is_user_whitelisted(self, zulip_user_id: str) -> bool:
+        whitelisted = Whitelist.objects.is_whitelisted(zulip_user_id)
+        self.logger.debug(f"is_user_whitelisted({zulip_user_id}): {whitelisted}")
         return whitelisted
 
     def handle(self, event: dict):
@@ -74,7 +74,8 @@ class ZulipEventHandler:
 
         content = msg.get("content", "").strip()
         sender_email = msg.get("sender_email")
-        self.logger.info(f"Handling message from {sender_email}: {content!r}")
+        sender_id = msg.get("sender_id")
+        self.logger.info(f"Handling message from {sender_id}: {content!r}")
 
         # Ignore standard zulip commands
         if re.match(r'^(/me|/todo|/poll)', content):
@@ -91,13 +92,13 @@ class ZulipEventHandler:
             self.logger.debug("Ignoring message from notification bot.")
             return
 
-        if not self.zulip_client.msg_sent_by_admin(msg):
+        if not Ruleset.is_sender_zulip_admin(msg):
             # Allowlist check
-            if not self.is_user_whitelisted(sender_email):
+            if not self.is_user_whitelisted(sender_id):
                 self.logger.warning(f"Unauthorized sender: {sender_email}")
                 # Send private msg to unauthorized user
                 self.zulip_client.send_direct_notification(
-                    user_email=sender_email,
+                    user_id=sender_id(),
                     message=_("You are not authorized to use this bot. Please contact an administrator.")
                 )
                 return
@@ -144,7 +145,7 @@ class ZulipEventHandler:
                 response = rag_result["result"]
                 self.logger.debug(f"RAG raw result: {rag_result!r}")
             else:
-                self.logger.debug(f"Passing to LangChain chatbot. Content: {content!r}")
+                self.logger.debug(f"Passing to LangChain chatbot. Content: {content:40}")
                 result = session_ai.bot_ai.send_to_ai(content, session_ai)
                 metadata = session_ai.bot_ai.store_chat_metadata(result)
                 response = session_ai.bot_ai.extract_result(result)
@@ -154,7 +155,8 @@ class ZulipEventHandler:
                         SimpleUploadedFile(name=filename, content=binary,
                                            content_type=result.headers.get("Content-type")))
                     # TODO: show the used prompt updated by the AI and improve the reply
-                    reply = _("Check out [this picture]({uploaded_file_url})!").format(uploaded_file_url=uploaded_file['url'])
+                    reply = _("Check out [this picture]({uploaded_file_url})!").format(
+                        uploaded_file_url=uploaded_file['url'])
                 else:
                     reply = response
                 # FIXME: get pure_zulip response by provider and model

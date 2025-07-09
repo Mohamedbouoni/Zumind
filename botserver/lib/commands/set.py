@@ -17,7 +17,7 @@ class AISetCommand(ZulipAICommand):
     command_name = "set"
 
     def handle(self, msg, subcommands, content, session_ai: SessionAI):
-        self.logger.info("/ai set command invoked: %s", content)
+        self.logger.info(f"/ai set command invoked: {content}")
 
         if not content or "=" not in content:
             self.send_reply(session_ai=session_ai, response=_("❌ Invalid syntax. Use `/ai set [scope:]key=value`"))
