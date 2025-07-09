@@ -87,9 +87,13 @@ class ZulipEventHandler:
             self.logger.debug("Ignoring zulip standard command message.")
             return
 
+        if re.match(r'^✔', msg.get("subject")):
+            self.logger.debug("Ignoring zulip standard command message.")
+            return
+
         # Ignore a self-sent message
         if sender_email == self.zulip_client.client.email:
-            self.logger.debug("Ignoring self-sent message.")
+            self.logger.debug("Ignoring message sent to resolved topic.")
             return
 
         # Ignore notification bot messages
