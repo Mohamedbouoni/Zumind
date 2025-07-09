@@ -20,6 +20,8 @@ class SessionAI:
         from botserver.containers import injector
         from botserver.lib.bot_ai import BotAI
 
+        self.logger = logging.getLogger(__name__)
+
         self.msg = msg
         self.session_id = None
         self.ai_provider = None
@@ -28,6 +30,7 @@ class SessionAI:
         self.ai_temperature = None
         self.ai_max_tokens = None
         self.zulip_sender_id = None
+        self.is_zulip_admin = None
 
         self.context: BotContext = injector().context()
         self.bot_ai = BotAI(self)  # Safe to call now

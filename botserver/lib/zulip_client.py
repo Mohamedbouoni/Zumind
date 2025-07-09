@@ -115,20 +115,12 @@ class ZulipBotClient:
             request["to"] = recipient_ids
         return self.client.set_typing_status(request)
 
+    def ge_user_by_email(self, user_email: int):
+        return self.client.get
+
     def get_user_by_id(self, user_id: int) -> Dict[str, Any]:
         self.logger.info(f"Fetching Zulip user by ID: {user_id}")
         return self.client.get_user_by_id(user_id)
-
-    def msg_sent_by_admin(self, msg):
-        """
-        Checks if the message sender is an admin.
-        """
-        sender_id = msg.get("sender_id")
-        self.logger.debug(f"Checking admin status for sender_id: {sender_id}")
-        member = self.get_user_by_id(sender_id)
-        is_admin = member.get("user", {}).get("is_admin")
-        self.logger.debug(f"is_admin={is_admin}")
-        return is_admin
 
     def call_on_each_event(self, handler):
         self.logger.info("Entering Zulip event loop with handler.")

@@ -27,20 +27,20 @@ class OpenAIProvider:
     def list_models(self):
         self.logger.info("Listing all available OpenAI models")
         models = list(self._models.keys())
-        self.logger.debug("Model list: %s", models)
+        self.logger.debug(f"Model list: {models}", )
         return models
 
     def is_model_valid(self, name):
-        self.logger.info("Checking if model '%s' is valid", name)
+        self.logger.info(f"Checking if model '{name}' is valid")
         is_valid = name in self._models
-        self.logger.debug("Model '%s' valid: %s", name, is_valid)
+        self.logger.debug(f"Model '{name}' valid: {is_valid}")
         return is_valid
 
     def get_model_info(self, name):
-        self.logger.info("Fetching model info for: '%s'", name)
+        self.logger.info(f"Fetching model info for: '{name}'", )
         model_info = self._models.get(name)
         if model_info is None:
-            self.logger.warning("Model '%s' not found in OpenAIProvider.", name)
+            self.logger.warning(f"Model '{name}' not found in OpenAIProvider.")
         else:
-            self.logger.debug("Model info for '%s': %s", name, model_info)
+            self.logger.debug(f"Model info for '{name}': {model_info}")
         return model_info

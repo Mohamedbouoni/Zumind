@@ -288,9 +288,32 @@ msgstr "✅ `{key}` supprimé dans la portée `{scope}`."
 msgid "❌ Could not find `{key}` in `{scope}` scope to unset."
 msgstr "❌ Impossible de trouver `{key}` dans la portée `{scope}` pour le supprimer."
 
-#: botserver/lib/commands/whitelist.py:19
-msgid "Not implemented"
-msgstr "Non implémenté"
+msgid "Only admins can manage the whitelist."
+msgstr "Seuls les administrateurs peuvent gérer la liste blanche."
+
+msgid "Usage: @**bot** whitelist <add/remove> <user_id>"
+msgstr "Utilisation: @**bot** whitelist <add/remove> <id_utilisateur>"
+
+msgid "Invalid user ID provided. Please use a valid numeric ID."
+msgstr "ID utilisateur invalide fourni. Veuillez utiliser un ID numérique valide."
+
+msgid "User already whitelisted."
+msgstr "L'utilisateur est déjà en liste blanche."
+
+msgid "User added to whitelist successfully."
+msgstr "Utilisateur ajouté à la liste blanche avec succès."
+
+msgid "User not in whitelist."
+msgstr "L'utilisateur n'est pas en liste blanche."
+
+msgid "User removed from whitelist successfully."
+msgstr "Utilisateur supprimé de la liste blanche avec succès."
+
+msgid "Invalid action. Use 'add' or 'remove'."
+msgstr "Action invalide. Utilisez 'add' ou 'remove'."
+
+msgid "Error processing your request. Please try again."
+msgstr "Erreur lors du traitement de votre demande. Veuillez réessayer."
 
 #: botserver/lib/event_handler.py:100 labs/botopenai.py:479
 msgid ""

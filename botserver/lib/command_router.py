@@ -89,7 +89,7 @@ class CommandRouter:
         for subcommand in subcommands:
             content = re.sub(f"!{subcommand} ", "", content, flags=re.IGNORECASE).strip()
             content = re.sub(f"!{subcommand}", "", content, flags=re.IGNORECASE).strip()
-        self.logger.debug("Content after removal: '%s'", content)
+        self.logger.debug(f"Content after removal: '{content}'")
         return content
 
     def route_command(self, msg, subcommands, content, session_ai: SessionAI):
