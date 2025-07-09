@@ -49,7 +49,6 @@ class Container(containers.DeclarativeContainer):
                                         bot_name=config().BOT_NAME,
                                         version=config().VERSION,
                                         permissions_set_context=config().PERMISSIONS_SET_CONTEXT,
-                                        whitelist_set=config().whitelisted_users_set,
                                         command_router=command_router)
     logger.info("Event handler initialized.")
 

@@ -288,9 +288,32 @@ msgstr "✅ تم إلغاء تعيين `{key}` في نطاق `{scope}`."
 msgid "❌ Could not find `{key}` in `{scope}` scope to unset."
 msgstr "❌ لا يمكن العثور على `{key}` في نطاق `{scope}` لإلغاء التعيين."
 
-#: botserver/lib/commands/whitelist.py:19
-msgid "Not implemented"
-msgstr "غير مُنفذ"
+msgid "Only admins can manage the whitelist."
+msgstr "يمكن للمسؤولين فقط إدارة القائمة البيضاء."
+
+msgid "Usage: @**bot** whitelist <add/remove> <user_id>"
+msgstr "الاستخدام: @**bot** whitelist <add/remove> <id_المستخدم>"
+
+msgid "Invalid user ID provided. Please use a valid numeric ID."
+msgstr "تم تزويد bằng ID مستخدم غير صالح. يرجى استخدام ID رقمي صحيح."
+
+msgid "User already whitelisted."
+msgstr "المستخدم已经 في القائمة البيضاء."
+
+msgid "User added to whitelist successfully."
+msgstr "تم إضافة المستخدم إلى القائمة البيضاء بنجاح."
+
+msgid "User not in whitelist."
+msgstr "المستخدم ليس في القائمة البيضاء."
+
+msgid "User removed from whitelist successfully."
+msgstr "تم हटая المستخدم من القائمة البيضاء بنجاح."
+
+msgid "Invalid action. Use 'add' or 'remove'."
+msgstr "عملية غير صالحة. استخدم 'add' أو 'remove'."
+
+msgid "Error processing your request. Please try again."
+msgstr "خطأ في معالجة الطلب الخاص بك. يرجى المحاولة مرة أخرى."
 
 #: botserver/lib/event_handler.py:100 labs/botopenai.py:479
 msgid ""

@@ -33,10 +33,5 @@ class BotConfig:
         self.BOT_NAME = os.environ.get("BOT_NAME")
         self.BOT_PROMPT = os.environ.get("BOT_PROMPT")
 
-        self.whitelisted_users_set: Set[str] = set(
-            os.environ.get("WHITELISTED_USERS", zulip_client.client.email).split(","))
-        self.whitelisted_users_set.add(zulip_client.client.email)
-        self.logger.debug(f"Whitelisted users: {self.whitelisted_users_set}")
-
         self.OVH_AI_ACCESS_TOKEN = os.environ.get("OVH_AI_ACCESS_TOKEN")
         self.logger.info("BotConfig loaded successfully.")
