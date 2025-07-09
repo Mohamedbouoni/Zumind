@@ -28,14 +28,16 @@ class AIModelsCommand(ZulipAICommand):
 
         if not provider:
             self.logger.error(f"Unknown provider: {provider_key}")
-            self.send_reply(response=_("⚠️ Unknown provider: ***{provider_key}***").format(provider_key=provider_key), session_ai=session_ai)
+            self.send_reply(response=_("⚠️ Unknown provider: ***{provider_key}***").format(provider_key=provider_key),
+                            session_ai=session_ai)
             return
 
         models = provider.list_models()
         if not models:
             self.logger.warning(f"No models available for provider: {provider_key}")
-            self.send_reply(response=_("❌ No models available for ***{provider_key}***.").format(provider_key=provider_key),
-                            session_ai=session_ai)
+            self.send_reply(
+                response=_("❌ No models available for ***{provider_key}***.").format(provider_key=provider_key),
+                session_ai=session_ai)
             return
 
         self.send_reply(

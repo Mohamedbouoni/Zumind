@@ -21,7 +21,8 @@ class AIPromptCommand(ZulipAICommand):
 
         if not content:
             self.send_reply(session_ai=session_ai,
-                            response=_("❌ No content provided. Use `/ai prompt [your prompt]`, `/ai prompt show`, or `/ai prompt clear`."))
+                            response=_(
+                                "❌ No content provided. Use `/ai prompt [your prompt]`, `/ai prompt show`, or `/ai prompt clear`."))
             return
 
         if content.lower() == "show":

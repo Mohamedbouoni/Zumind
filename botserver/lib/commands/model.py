@@ -28,13 +28,15 @@ class AIModelCommand(ZulipAICommand):
         provider_instance = registry.providers.get(provider_key)
         if not provider_instance:
             self.logger.error(f"Unknown provider: {provider_key}")
-            self.send_reply(session_ai=session_ai, response=_("⚠️ Unknown provider: ***{provider_key}***").format(provider_key=provider_key))
+            self.send_reply(session_ai=session_ai,
+                            response=_("⚠️ Unknown provider: ***{provider_key}***").format(provider_key=provider_key))
             return
 
         if not content:
             current_model = bot_context.get_context_config(ConfigKey.MODEL, scope=scope)
             self.logger.info(f"Showing current model for scope '{scope}': {current_model}")
-            self.send_reply(session_ai=session_ai, response=_("Current model: ***{current_model}***").format(current_model=current_model or _('not set')))
+            self.send_reply(session_ai=session_ai, response=_("Current model: ***{current_model}***").format(
+                current_model=current_model or _('not set')))
             return
 
         model_name = content.strip()
@@ -42,7 +44,8 @@ class AIModelCommand(ZulipAICommand):
 
         if not model_info:
             self.logger.warning(f"Invalid model: {model_name} (provider: {provider_key})")
-            self.send_reply(session_ai=session_ai, response=_("❌ Model not available: ***{model_name}***").format(model_name=model_name))
+            self.send_reply(session_ai=session_ai,
+                            response=_("❌ Model not available: ***{model_name}***").format(model_name=model_name))
             return
 
         # Save config and confirm
