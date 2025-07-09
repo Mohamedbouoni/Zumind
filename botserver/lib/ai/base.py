@@ -19,6 +19,7 @@ logger = logging.getLogger(__name__)
 class ProviderBase:
     """
     Abstract base class for AI providers. All backends must implement these methods.
+    https://python.langchain.com/docs/integrations/providers/all/
     """
 
     def build_llm(self, model_name, session_ai: SessionAI):
