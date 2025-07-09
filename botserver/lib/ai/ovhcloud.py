@@ -18,12 +18,13 @@ from langchain_mistralai import ChatMistralAI
 from requests import Response
 
 from botserver.containers import injector
+from botserver.lib.ai.base import ProviderBase
 from botserver.lib.config import BotConfig
 from botserver.lib.session_ai import SessionAI
 from botserver.models import AIUsageMetadata
 
 
-class OVHCloudBackend:
+class OVHCloudBackend(ProviderBase):
     """
     OVHCloud LLM backend for LangChain. Supports multiple OVHCloud-hosted models.
     """

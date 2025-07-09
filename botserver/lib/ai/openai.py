@@ -14,6 +14,7 @@ from langchain_openai import ChatOpenAI
 from django.conf import settings
 
 from botserver.containers import injector
+from botserver.lib.ai.base import ProviderBase
 from botserver.lib.config import BotConfig
 from botserver.lib.session_ai import SessionAI
 from botserver.models import AIUsageMetadata
@@ -21,7 +22,7 @@ from openai import OpenAI
 from requests import Response
 
 
-class OpenAIBackend:
+class OpenAIBackend(ProviderBase):
     """
     OpenAI LLM backend for LangChain. Handles all OpenAI-supported models.
     """

@@ -11,14 +11,16 @@ import logging
 
 from botserver.lib.providers.openai import OpenAIProvider
 from botserver.lib.providers.ovhcloud import OVHCloudProvider
+from botserver.lib.providers.stability import StabilityProvider
 
 
 class AIBackendRegistry:
     def __init__(self):
         self.logger = logging.getLogger(__name__)
         self.providers = {
-            "ovhcloud": OVHCloudProvider(),
-            "openai"  : OpenAIProvider()
+            "ovhcloud" : OVHCloudProvider(),
+            "openai"   : OpenAIProvider(),
+            "stability": StabilityProvider()
         }
 
         self.logger.info(f"Initialized AI backends: {list(self.providers.keys())}")

@@ -23,8 +23,9 @@ from botserver.lib.session_ai import SessionAI
 from botserver.models import AIUsageMetadata
 
 PROVIDER_REGISTRY = {
-    "openai"  : "botserver.lib.ai.openai.OpenAIBackend",
-    "ovhcloud": "botserver.lib.ai.ovhcloud.OVHCloudBackend"
+    "openai"   : "botserver.lib.ai.openai.OpenAIBackend",
+    "ovhcloud" : "botserver.lib.ai.ovhcloud.OVHCloudBackend",
+    "stability": "botserver.lib.ai.stability.StabilityBackend"
 }
 
 
@@ -88,13 +89,15 @@ class BotAI:
             ("human", "{input}"),
         ])
         self.llm = self._provider_backend.build_llm(self.model_name, self.session_ai)
-        self.conversation_chain = self.prompt | self.llm
-        self.chatbot = RunnableWithMessageHistory(
-            self.conversation_chain,
-            self.get_message_history,
-            input_messages_key="input",
-            history_messages_key="history"
-        )
+        # The provider do not provide LLM conversation feature
+        if self.llm:
+            self.conversation_chain = self.prompt | self.llm
+            self.chatbot = RunnableWithMessageHistory(
+                self.conversation_chain,
+                self.get_message_history,
+                input_messages_key="input",
+                history_messages_key="history"
+            )
 
     def _maybe_enable_rag(self):
         # OVHcloud/mistral only for now

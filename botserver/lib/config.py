@@ -9,7 +9,6 @@
 # ===============================================================
 import logging
 import os
-from typing import Set
 
 from botserver.lib.zulip_client import ZulipBotClient
 from botserver.version import VersionInfo
@@ -35,5 +34,6 @@ class BotConfig:
 
         self.OVH_AI_ACCESS_TOKEN = os.environ.get("OVH_AI_ACCESS_TOKEN")
         self.OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
+        self.STABILITY_API_KEY = os.environ.get("STABILITY_API_KEY")
 
         self.logger.info("BotConfig loaded successfully.")
