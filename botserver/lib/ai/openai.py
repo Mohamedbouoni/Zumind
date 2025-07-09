@@ -17,6 +17,8 @@ from botserver.containers import injector
 from botserver.lib.config import BotConfig
 from botserver.lib.session_ai import SessionAI
 from botserver.models import AIUsageMetadata
+from openai import OpenAI
+from requests import Response
 
 
 class OpenAIBackend:
@@ -35,6 +37,10 @@ class OpenAIBackend:
                           "enabled"    : True,
                           "description": "GPT-3.5 Turbo models can understand and generate natural language or code and have been optimized for chat using the Chat Completions API but work well for non-chat tasks as well. As of July 2024, use gpt-4o-mini in place of GPT-3.5 Turbo, as it is cheaper, more capable, multimodal, and just as fast. GPT-3.5 Turbo is still available for use in the API.",
                           "type"       : "chat"},
+        "gpt-image-1"  : {"model_name" : "gpt-image-1",
+                          "enabled"    : True,
+                          "description": "GPT Image 1 is our new state-of-the-art image generation model. It is a natively multimodal language model that accepts both text and image inputs, and produces image outputs.",
+                          "type"       : "text2image"}
 
     }
 
@@ -70,6 +76,9 @@ class OpenAIBackend:
 
     def is_chat_model(self, model_name):
         return self.MODELS.get(model_name).get("type") == "chat"
+
+    def is_image_generation(self, model_name):
+        return self.MODELS.get(model_name).get('type') == 'text2image'
 
     def extract_zulip_message(self, result: AIMessage):
         model = self.MODELS.get(result.response_metadata.get("model_name"))
@@ -107,3 +116,18 @@ class OpenAIBackend:
         valid = model_name in self.MODELS
         self.logger.debug(f"Model '{model_name}' valid: {valid}")
         return valid
+
+    def send_raw_api_call(self, content, session_ai: SessionAI) -> Response:
+        if session_ai.get_ai_model() == "gpt-image-1":
+            client = OpenAI(api_key=self.api_key)
+            img = client.images.generate(
+                model="gpt-image-1",
+                prompt=content,
+                background="auto",
+                n=1,
+                quality="high",
+                size="1024x1024",
+                output_format="png",
+                moderation="auto",
+            )
+            return img

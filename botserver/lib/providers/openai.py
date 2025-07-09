@@ -19,13 +19,20 @@ class OpenAIProvider:
     # https://platform.openai.com/docs/models
     _models = {
         "gpt-4-turbo"  : {"model_name" : "gpt-4-turbo",
+                          "name"       : "gpt-4-turbo",
                           "enabled"    : True,
                           "description": "GPT-4 Turbo is the next generation of GPT-4, an older high-intelligence GPT model. It was designed to be a cheaper, better version of GPT-4. Today, we recommend using a newer model like GPT-4o.",
                           "type"       : "chat"},
         "gpt-3.5-turbo": {"model_name" : "gpt-3.5-turbo",
+                          "name"       : "gpt-3.5-turbo",
                           "enabled"    : True,
                           "description": "GPT-3.5 Turbo models can understand and generate natural language or code and have been optimized for chat using the Chat Completions API but work well for non-chat tasks as well. As of July 2024, use gpt-4o-mini in place of GPT-3.5 Turbo, as it is cheaper, more capable, multimodal, and just as fast. GPT-3.5 Turbo is still available for use in the API.",
                           "type"       : "chat"},
+        "gpt-image-1"  : {"model_name" : "gpt-image-1",
+                          "name"       : "gpt-image-1",
+                          "enabled"    : True,
+                          "description": "GPT Image 1 is our new state-of-the-art image generation model. It is a natively multimodal language model that accepts both text and image inputs, and produces image outputs.",
+                          "type"       : "text2image"}
     }
 
     MODELS_JSON_PATH = os.path.join("resources", "openai_models.json")
