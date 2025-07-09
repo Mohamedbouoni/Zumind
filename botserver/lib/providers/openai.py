@@ -16,6 +16,7 @@ class OpenAIProvider:
     OpenAIProvider handles model information and validation for OpenAI LLMs.
     """
     # Display Name: model_name (OpenAI does not require endpoint URL)
+    # https://platform.openai.com/docs/models
     _models = {
         "gpt-4-turbo"  : {"model_name" : "gpt-4-turbo",
                           "enabled"    : True,
