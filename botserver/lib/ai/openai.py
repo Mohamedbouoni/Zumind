@@ -8,10 +8,15 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 import logging
+
+from langchain_core.messages import AIMessage
 from langchain_openai import ChatOpenAI
 from django.conf import settings
 
+from botserver.containers import injector
+from botserver.lib.config import BotConfig
 from botserver.lib.session_ai import SessionAI
+from botserver.models import AIUsageMetadata
 
 
 class OpenAIBackend:
@@ -22,13 +27,23 @@ class OpenAIBackend:
 
     # Static OpenAI model definitions (could be dynamic if required)
     MODELS = {
-        "gpt-4-turbo"  : {"model_name": "gpt-4-turbo"},
-        "gpt-3.5-turbo": {"model_name": "gpt-3.5-turbo"},
+        "gpt-4-turbo"  : {"model_name" : "gpt-4-turbo",
+                          "enabled"    : True,
+                          "description": "GPT-4 Turbo is the next generation of GPT-4, an older high-intelligence GPT model. It was designed to be a cheaper, better version of GPT-4. Today, we recommend using a newer model like GPT-4o.",
+                          "type"       : "chat"},
+        "gpt-3.5-turbo": {"model_name" : "gpt-3.5-turbo",
+                          "enabled"    : True,
+                          "description": "GPT-3.5 Turbo models can understand and generate natural language or code and have been optimized for chat using the Chat Completions API but work well for non-chat tasks as well. As of July 2024, use gpt-4o-mini in place of GPT-3.5 Turbo, as it is cheaper, more capable, multimodal, and just as fast. GPT-3.5 Turbo is still available for use in the API.",
+                          "type"       : "chat"},
+
     }
 
-    def __init__(self, api_key: str):
+    MODELS_ALIASES = {"gpt-3.5-turbo-0125": "gpt-3.5-turbo"}
+
+    def __init__(self):
         self.logger = logging.getLogger(__name__)
-        self.api_key = api_key
+        bot_config: BotConfig = injector().config()
+        self.api_key = bot_config.OPENAI_API_KEY
         self.logger.info("Initialized with provided API key.")
 
     def build_llm(self, model_name: str, session_ai: SessionAI) -> ChatOpenAI:
@@ -38,7 +53,9 @@ class OpenAIBackend:
         self.logger.info(f"Building LLM for model: {model_name}")
         if model_name not in self.MODELS:
             self.logger.error(f"Requested unknown OpenAI model: {model_name}")
-            raise ValueError(f"Unknown OpenAI model: {model_name}")
+            # raise ValueError(f"Unknown OpenAI model: {model_name}")
+        # FIXME
+        model_name = "gpt-3.5-turbo"
         # https://python.langchain.com/docs/integrations/chat/openai/
         # https://python.langchain.com/docs/integrations/llms/openai/
         # https://python.langchain.com/docs/integrations/text_embedding/
@@ -50,6 +67,24 @@ class OpenAIBackend:
             model=model_name)
         self.logger.debug(f"Created ChatOpenAI instance for '{model_name}'")
         return llm
+
+    def is_chat_model(self, model_name):
+        return self.MODELS.get(model_name).get("type") == "chat"
+
+    def extract_zulip_message(self, result: AIMessage):
+        model = self.MODELS.get(result.response_metadata.get("model_name"))
+        if not model:
+            model = self.MODELS.get(self.MODELS_ALIASES.get(result.response_metadata.get("model_name")))
+        if model.get("type") == "chat":
+            return result.content.strip()
+        else:
+            raise NotImplementedError("Model response not implemented")
+
+    def save_ai_metadata(self, ai_message: AIMessage, ai_session: AIMessage):
+        return AIUsageMetadata.objects.create_from_ai_message(
+            ai_message=ai_message,
+            ai_session=ai_session
+        )
 
     def list_models(self):
         """

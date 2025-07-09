@@ -35,11 +35,13 @@ class OVHCloudBackend:
         "Qwen2.5-Coder-32B-Instruct"              : {
             "model_name": "Qwen2.5-Coder-32B-Instruct",
             "endpoint"  : "https://qwen-2-5-coder-32b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/",
+            "enabled"   : True,
             "type"      : "chat"
         },
         "Qwen2.5-VL-72B-Instruct"                 : {
             "model_name": "Qwen2.5-VL-72B-Instruct",
             "endpoint"  : "https://qwen-2-5-vl-72b-instruct.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/",
+            "enabled"   : True,
             "type"      : "chat"
         },
         "Mistral-Nemo-Instruct-2407"              : {
