@@ -33,7 +33,6 @@ class ZulipEventHandler:
             bot_name: str,
             version: str,
             permissions_set_context,
-            whitelist_set,
             command_router: CommandRouter,
     ):
         self.logger = logging.getLogger(__name__)
@@ -41,11 +40,10 @@ class ZulipEventHandler:
         self.bot_name = bot_name
         self.version = version
         self.permissions_set_context = permissions_set_context
-        self.whitelist_set = whitelist_set
         self.command_router = command_router
 
         self.logger.info(
-            f"Initialized with bot: {bot_name}, version: {version}, whitelist size: {len(whitelist_set) if whitelist_set else 0}"
+            f"Initialized with bot: {bot_name}, version: {version}"
         )
 
     def is_user_whitelisted(self, zulip_user_id: str) -> bool:

@@ -20,7 +20,7 @@ class Ruleset:
     def should_respond_to_message(msg, content: str):
         """Determine if the bot should respond to this message"""
         # Always respond to private messages
-        if msg.get("type") == "private":
+        if msg.get("type") == "private" and len(msg.get('display_recipient')) == 2:
             return True
 
         # Check for @mentions (with or without a bold)

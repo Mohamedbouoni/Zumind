@@ -20,15 +20,14 @@ from botserver.lib.zulip_client import ZulipBotClient
 class CommandRouter:
     """
     Routes and executes commands sent to the Zulip bot.
-    Handles admin, context, whitelist, and AI provider/model selection logic.
+    Handles admin, context, and AI provider/model selection logic.
     """
 
-    def __init__(self, zulip_client: ZulipBotClient, bot_name: str, permissions_set_context, whitelist_set):
+    def __init__(self, zulip_client: ZulipBotClient, bot_name: str, permissions_set_context):
         self.logger = logging.getLogger(__name__)
         self.zulip_client = zulip_client
         self.bot_name = bot_name
         self.permissions_set_context = permissions_set_context
-        self.whitelist_set = whitelist_set
         self.commands = self._discover_commands()
 
     def _discover_commands(self) -> dict:

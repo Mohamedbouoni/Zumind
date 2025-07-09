@@ -39,8 +39,7 @@ class Container(containers.DeclarativeContainer):
     command_router = providers.Singleton(CommandRouter,
                                          zulip_client=zulip_client(),
                                          bot_name=config().BOT_NAME,
-                                         permissions_set_context=config().PERMISSIONS_SET_CONTEXT,
-                                         whitelist_set=config().whitelisted_users_set)
+                                         permissions_set_context=config().PERMISSIONS_SET_CONTEXT)
     logger.info("Command router initialized.")
 
     logger.info("Initializing event handler...")
