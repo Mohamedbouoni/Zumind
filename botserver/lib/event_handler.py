@@ -96,10 +96,11 @@ class ZulipEventHandler:
             # Allowlist check
             if not self.is_user_whitelisted(sender_id):
                 self.logger.warning(f"Unauthorized sender: {sender_email}")
-                # FIXME : normally we send a message to the send in case unauthorised
-                self.zulip_client.send_reply(
-                    reply=_("You are not authorized to use this bot. Please contact an administrator."),
-                    session_ai=SessionAI(msg))
+                # Send private msg to unauthorized user
+                self.zulip_client.send_direct_notification(
+                    user_id=sender_id(),
+                    message=_("You are not authorized to use this bot. Please contact an administrator.")
+                )
                 return
         else:
             self.logger.debug(f"Admin user sending message: {msg['sender_id']}")
@@ -154,7 +155,8 @@ class ZulipEventHandler:
                         SimpleUploadedFile(name=filename, content=binary,
                                            content_type=result.headers.get("Content-type")))
                     # TODO: show the used prompt updated by the AI and improve the reply
-                    reply = _("Check out [this picture]({uploaded_file_url})!").format(uploaded_file_url=uploaded_file['url'])
+                    reply = _("Check out [this picture]({uploaded_file_url})!").format(
+                        uploaded_file_url=uploaded_file['url'])
                 else:
                     reply = response
                 # FIXME: get pure_zulip response by provider and model
@@ -179,3 +181,6 @@ class ZulipEventHandler:
             self.logger.error(f"AI error: {e}", exc_info=True)
             reply = _("Sorry, there was a problem with the AI backend.")
             self.zulip_client.send_reply(reply=reply, session_ai=session_ai)
+
+        finally:
+            self.zulip_client.bot_typing(msg, False)
