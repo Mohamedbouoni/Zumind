@@ -56,11 +56,15 @@ class ZulipEventHandler:
         Main entrypoint for event handling.
         Routes messages to commands or AI as appropriate.
         """
-        if event.get("type") not in ["message", "update_message"]:
+        if event.get("type") not in ["message", "update_message", "delete_message"]:
             self.logger.debug(f"Ignored non-message event: {event.get('type')}")
             return
 
         self.logger.debug(f"Received event: {event}")
+
+        if event.get("type") == "delete_message":
+            self.zulip_client.handle_message_delete(event)
+            return
 
         # TODO #67 if "update_message" check if the message not processed or being processed
         # check orig_content and content

@@ -69,3 +69,18 @@ class BotConfigManager(models.Manager):
             return True
         except BotConfig.DoesNotExist:
             return False
+
+    def remove_config_group(self, scope=ConfigScope.TOPIC):
+        """
+        Remove all config values for a specific scope.
+        """
+        from botserver.models import BotConfig
+        try:
+            # Get all configurations for the given scope
+            configs = self.filter(scope=scope)
+            # Delete all matching configurations
+            configs.delete()
+            return True
+        except Exception as e:
+            self.model.objects.none().delete()  # Safe delete
+            return False
