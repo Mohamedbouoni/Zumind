@@ -168,51 +168,87 @@ Path Mappings:
 Local path: Your project directory path
 Remote path: /app
 
-Debugging
-Setting Up Debug Configuration
-Once you have the remote interpreter configured, create a debug configuration for the bot:
 
-Go to: Run → Edit Configurations...
-Click: + (Add New Configuration)
-Select: Python
 
-Create two run/debug configurations for the project:
-1. Django Server Configuration
 
-Name: manage runserver
-Script: manage.py
-Parameters: runserver
-Working Directory: /app
-Environment: PYTHONUNBUFFERED=1
 
-2. Bot Process Configuration
 
-Name: manage runzulipbot
-Script: manage.py
-Parameters: runzulipbot
-Working Directory: /app
-Environment: PYTHONUNBUFFERED=1
 
-Compound Configuration
-Create a compound configuration called ZulipAIBot that includes both configurations:
 
-Go to Run/Debug Configurations
-Click the + button and select Compound
-Name it ZulipAIBot
-Add both manage runserver and manage runzulipbot configurations
 
-Debugging Workflow
 
-Individual debugging: Select either configuration and click the debug button
-Full system debugging: Select ZulipAIBot compound configuration to debug both services simultaneously
 
-Steps to debug:
 
-Set breakpoints by clicking in the left margin next to line numbers in your code
-Start debugging:
 
-Select your ZulipAIBot Debug configuration from the dropdown
-Click the debug button (🐛) or press Shift+F9
+# Debugging
+
+## Setting Up Remote Debug Configuration
+
+### Step 1: Configure Remote Interpreter
+Ensure your PyCharm is configured with SSH interpreter:
+1. **Host**: `127.0.0.1`
+2. **Port**: `2222`
+3. **Username**: `vagrant`
+4. **Interpreter**: `/home/vagrant/.venv/bin/python`
+5. **Sync folders**: Local project path ↔ `/app` (VM path)
+
+### Step 2: Configure Django Settings for Remote Access
+
+Before creating debug configurations, modify your Django settings to allow remote connections:
+
+1. Open `zulipaibot/settings.py`
+2. Find the `ALLOWED_HOSTS` setting and modify it to allow external connections:
+```python
+
+# change this line with :
+# ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'zumind.test', '0.0.0.0']
+```
+3. Save the file
+
+**Note**: This configuration is essential for remote debugging as PyCharm needs to connect to the Django server running in the VM from your host machine.
+
+### Step 3: Create Debug Configurations
+
+Once you have the remote interpreter configured and Django settings updated, create debug configurations for the bot:
+
+1. Go to: **Run → Edit Configurations...**
+2. Click: **+** (Add New Configuration)
+3. Select: **Python**
+
+Create a run/debug configurations for the project:
+
+#### Bot Process Configuration
+- **Name**: `Zulip Bot (Remote)`
+- **Script path**: `manage.py`
+- **Parameters**: `runzulipbot`
+- **Python interpreter**: Select your SSH interpreter
+- **Working directory**: Your local project path
+- **Environment variables**:
+  - `PYTHONUNBUFFERED=1`
+  - Add path to `.env` file if needed
+
+
+## Steps to Debug
+
+1. **Set breakpoints** by clicking in the left margin next to line numbers in your code
+2. **Ensure file synchronization** between local and VM:
+   - Go to **Tools → Deployment → Sync with Deployed**
+   - Or right-click project → **Deployment → Download from vagrant@127.0.0.1:2222**
+3. **Start debugging**:
+   - Select your debug configuration from the dropdown
+   - Click the debug button (🐛) or press `Shift+F9`
+4. **Trigger the code path** to hit your breakpoints
+5. **Use PyCharm's debugging features**:
+   - Step through code (`F8` for step over, `F7` for step into)
+   - Inspect variables in the debug console
+   - Evaluate expressions
+
+
+6. **Access Your Application**:
+- Django Server: `http://zumind.test:8000`
+- Admin Panel: `http://zumind.test:8000/admin`
+- help page: `http://zumind.test:8000/help`
+
 
 
 ## Running the bot
