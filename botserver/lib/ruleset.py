@@ -12,6 +12,11 @@ import re
 from django.conf import settings
 import logging
 
+from django.db.models import QuerySet
+
+from botserver.lib.session_ai import SessionAI
+from botserver.models import AIUsageMetadata
+
 logger = logging.getLogger(__name__)
 
 
@@ -43,3 +48,24 @@ class Ruleset:
         is_admin = member.get("user", {}).get("is_admin")
         logger.debug(f"is_admin={is_admin}")
         return is_admin
+
+    @staticmethod
+    def get_tokens_sum(token_usage: QuerySet):
+        grand_total = sum(item['total_tokens_sum'] for item in token_usage if item['total_tokens_sum'] is not None)
+        return grand_total if token_usage else 0
+
+    @staticmethod
+    def can_consume_tokens(session_ai: SessionAI):
+        from botserver.containers import injector
+        from botserver.lib.config import BotConfig
+
+        bot_config: BotConfig = injector().config()
+        if bot_config.USER_MAX_TOKENS == 0:
+            return True
+
+        user_token_usage = Ruleset.get_tokens_sum(
+            AIUsageMetadata.objects.get_user_token_usage(session_ai.get_zulip_sender_id()))
+
+        logging.info(f'User {session_ai.get_zulip_sender_id()} consumed {user_token_usage} tokens')
+
+        return user_token_usage < bot_config.USER_MAX_TOKENS
