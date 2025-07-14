@@ -36,4 +36,8 @@ class BotConfig:
         self.OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
         self.STABILITY_API_KEY = os.environ.get("STABILITY_API_KEY")
 
+        self.DISABLED_COMMANDS = os.environ.get("DISABLED_COMMANDS").split(',')
+
+        self.USER_MAX_TOKENS = int(os.environ.get("USER_MAX_TOKENS"))
+
         self.logger.info("BotConfig loaded successfully.")

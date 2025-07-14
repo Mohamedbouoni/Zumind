@@ -128,8 +128,19 @@ class ZulipEventHandler:
 
         self.logger.debug(f"Cleaned message content: {content!r}")
 
-        self.zulip_client.bot_typing(msg, True)
+        # Check token usage allowance
+        if not Ruleset.can_consume_tokens(session_ai):
+            reply = _('''**No Tokens Available**  
 
+You have no tokens remaining. Please contact:  
+- Your Zulip administrator  
+- Or email [contact@zumind.ai](mailto:contact@zumind.ai) to purchase a subscription  
+
+*Thank you for using the demo!*''')
+            self.zulip_client.send_reply(reply=reply, session_ai=session_ai)
+            return
+
+        self.zulip_client.bot_typing(msg, True)
         reply = None
         # Conversation/session memory & (optional) RAG handling
         # FIXME : memory = self.bot_ai.get_message_history(session_id)

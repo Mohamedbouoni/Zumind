@@ -321,6 +321,23 @@ msgid ""
 msgstr ""
 "أنت غير مخول لاستخدام هذا الروبوت. يرجى الاتصال بمدير."
 
+msgid ""
+"**No Tokens Available**  \n"
+"\n"
+"You have no tokens remaining. Please contact:  \n"
+"- Your Zulip administrator  \n"
+"- Or email [contact@zumind.ai](mailto:contact@zumind.ai) to purchase a subscription  \n"
+"\n"
+"*Thank you for using the demo!*"
+msgstr ""
+"**لا توجد رصيد متاح**  \n"
+"\n"
+"ليس لديك أي رصيد متبقي. يرجى الاتصال بـ:  \n"
+"- مدير نظام Zulip الخاص بك  \n"
+"- أو إرسال بريد إلكتروني إلى [contact@zumind.ai](mailto:contact@zumind.ai) لشراء اشتراك  \n"
+"\n"
+"*شكراً لك على استخدام النسخة التجريبية!*"
+
 #: botserver/lib/event_handler.py:156
 #, python-brace-format
 msgid "Check out [this picture]({uploaded_file_url})!"

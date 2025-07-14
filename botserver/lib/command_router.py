@@ -94,6 +94,12 @@ class CommandRouter:
     def route_command(self, msg, subcommands, content, session_ai: SessionAI):
         """Dynamic command routing"""
         cmd = subcommands[0].lower()
+
+        from botserver.containers import injector
+        if cmd in injector().config().DISABLED_COMMANDS:
+            # Say command is disabled
+            return
+
         if cmd not in self.commands:
             # self._send_usage(msg)
             return
