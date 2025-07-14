@@ -19,8 +19,8 @@ class Ruleset:
     @staticmethod
     def should_respond_to_message(msg, content: str):
         """Determine if the bot should respond to this message"""
-        # Always respond to private messages
-        if msg.get("type") == "private" and len(msg.get('display_recipient')) == 2:
+        # Always respond to private messages (both 1-on-1 and group private messages)
+        if msg.get("type") == "private":
             return True
 
         # Check for /ai commands
@@ -36,9 +36,9 @@ class Ruleset:
     @staticmethod
     def _is_bot_mentioned(content: str) -> bool:
         """
-        cheking if the bot is mentioned in a way that should trigger a response
-        returns True only for plain @BotName mentions (not bold formatted).
-        Ignores mentions inside code blocks.
+        Checking if the bot is mentioned in a way that should trigger a response.
+        Returns True only for plain @BotName mentions and Zulip-style @**BotName** mentions.
+        Ignores bold formatted **@BotName** mentions and mentions inside code blocks.
         """
         bot_name = settings.BOT_NAME
 
@@ -46,39 +46,26 @@ class Ruleset:
         content_without_code = Ruleset._remove_code_blocks(content)
 
         # Pattern for plain @BotName mentions (case insensitive)
-        plain_mention_pattern = r'@{bot}'.format(bot=re.escape(bot_name))
-
-        # Pattern for bold formatted mentions **@BotName**
-        bold_mention_pattern = r'\*\*@{bot}\*\*'.format(bot=re.escape(bot_name))
+        # word boundaries to ensure we match the exact mention
+        plain_mention_pattern = r'(?<!\*\*)@{bot}(?!\*\*)'.format(bot=re.escape(bot_name))
 
         # Pattern for Zulip-style mentions @**BotName**
         zulip_mention_pattern = r'@\*\*{bot}\*\*'.format(bot=re.escape(bot_name))
 
-        # Check if there are any plain mentions
+        # Check if there are any plain mentions (not preceded or followed by **)
         plain_mentions = re.findall(plain_mention_pattern, content_without_code, re.IGNORECASE)
 
-        # Check if there are any bold mentions that should be ignored
-        bold_mentions = re.findall(bold_mention_pattern, content_without_code, re.IGNORECASE)
-
-        # Check if there are any Zulipstyle mention
+        # Check if there are any Zulipstyle mentions
         zulip_mentions = re.findall(zulip_mention_pattern, content_without_code, re.IGNORECASE)
 
-        # Log for debugging
+
         logger.debug(f"Content without code blocks: '{content_without_code}'")
         logger.debug(f"Plain mentions found: {len(plain_mentions)}")
-        logger.debug(f"Bold mentions found: {len(bold_mentions)}")
         logger.debug(f"Zulip mentions found: {len(zulip_mentions)}")
 
-        # Only respond to plain mentions or Zulipstyle mentions
-        # Do NOT respond to bold formatted mentions
+        # Only respond to plain mentions or Zulip-style mentions
+        # Do NOT respond to bold formatted mentions **@BotName**
         has_valid_mention = len(plain_mentions) > 0 or len(zulip_mentions) > 0
-        has_invalid_mention = len(bold_mentions) > 0
-
-        # If there are bold mentions, we need to check if they're the ONLY mentions
-        # If there are both plain and bold mentions, we still respond (plain takes precedence)
-        if has_invalid_mention and not has_valid_mention:
-            logger.debug("Only bold formatted mentions found - ignoring")
-            return False
 
         return has_valid_mention
 
