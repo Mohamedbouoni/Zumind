@@ -32,6 +32,7 @@ sudo percona-release setup ppg-17
 sudo apt install -y percona-postgresql-17 \
   percona-postgresql-17-contrib \
   percona-postgresql-17-pgaudit \
+  percona-postgresql-17-pgvector \
   percona-postgresql-17-wal2json
 
 info "Configure PostgreSQL to listen for remote connections"
@@ -45,3 +46,4 @@ info "Initializing dev database and user"
 sudo -u postgres psql -c "CREATE USER django_bot WITH PASSWORD 'django_bot';"
 sudo -u postgres psql -c "CREATE DATABASE django_bot WITH OWNER 'django_bot';"
 sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE django_bot TO django_bot;"
+sudo -u postgres psql -d zulipaibot -c "CREATE EXTENSION IF NOT EXISTS vector CASCADE;"
