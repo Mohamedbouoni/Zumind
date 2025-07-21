@@ -3,6 +3,7 @@
 A commercial AI-powered bot for Zulip that supports multiple AI providers including OpenAI, OVHcloud, and others.
 
 ## Table of Contents
+
 - [Development Environment Setup](#development-environment-setup)
 - [Running the bot](#running-the-bot)
 - [Deployment](#Docker setup)
@@ -12,12 +13,13 @@ A commercial AI-powered bot for Zulip that supports multiple AI providers includ
 ### Prerequisites
 
 Before setting up the development environment, ensure you have:
+
 - **VirtualBox**: Virtualization environment.
 - **Vagrant**: The development environment is provisioned with Vagrant
 - **Dependencies**: Python 3.12 minimum, Git
 - **API Requirements**:
-  - AI Providers API Key (OVHcloud, OpenAI, etc.)
-  - Zulip bot credentials
+    - AI Providers API Key (OVHcloud, OpenAI, etc.)
+    - Zulip bot credentials
 
 ### Setting up Vagrant Environment
 
@@ -33,7 +35,6 @@ vagrant ssh
 # Navigate to the project directory (synced from host)
 cd /app
 ```
-
 
 Once inside the VM and in the `/app` directory, proceed with the setup steps below.
 
@@ -70,6 +71,7 @@ The `init_env.sh` script provides complete environment configuration:
 ```
 
 **What the automated setup configures:**
+
 - Python virtual environment (`.venv` directory)
 - PostgreSQL 17 with dedicated database (`zulipaibot`) and user (`zulipai_user`)
 - Redis server for caching and session management
@@ -112,6 +114,7 @@ site=https://your-zulip-domain.com
 ```
 
 **To obtain bot credentials:**
+
 1. Navigate to your Zulip organization settings
 2. Create a new Generic bot (recommended name: "Zumind")
 3. Download the `.zuliprc` file or manually copy the credentials
@@ -119,6 +122,7 @@ site=https://your-zulip-domain.com
 ### Development Workflow
 
 #### Daily Development Setup
+
 ```shell
 # Activate the virtual environment
 source .venv/bin/activate
@@ -127,17 +131,19 @@ source .venv/bin/activate
 python manage.py runzulipbot
 ```
 
-
 ### PyCharm IDE Configuration
+
 #### Setting up PyCharm with Vagrant VM
+
 To develop with PyCharm while executing code in the Vagrant VM:
 
 Get SSH Connection Details:
+
 ```shell
 vagrant ssh-config
 ```
-Note the Host, Port, and IdentityFile values.
 
+Note the Host, Port, and IdentityFile values.
 
 Configure Remote Interpreter:
 
@@ -145,7 +151,6 @@ Open PyCharm Settings: File → Settings
 Navigate to: Project:zumind → Python Interpreter
 Click on the ... → Add interpreter
 Select on SSH
-
 
 SSH Configuration:
 (details from vagrant ssh-config output)
@@ -156,36 +161,24 @@ Authentication: Key pair
 Private key file: Use the path from IdentityFile in ssh-config output
 (typically: C:/Users/yourusername/.vagrant.d/insecure_private_keys/vagrant.key.ed25519)
 
-
 Interpreter Path:
 
 Remote interpreter: /app/.venv/bin/python (the virtual environment Python in the VM)
 If unsure, run: `ssh -c "which python3"`
-
 
 Path Mappings:
 
 Local path: Your project directory path
 Remote path: /app
 
-
-
-
-
-
-
-
-
-
-
-
-
 # Debugging
 
 ## Setting Up Remote Debug Configuration
 
 ### Step 1: Configure Remote Interpreter
+
 Ensure your PyCharm is configured with SSH interpreter:
+
 1. **Host**: `127.0.0.1`
 2. **Port**: `2222`
 3. **Username**: `vagrant`
@@ -198,14 +191,17 @@ Before creating debug configurations, modify your Django settings to allow remot
 
 1. Open `zulipaibot/settings.py`
 2. Find the `ALLOWED_HOSTS` setting and modify it to allow external connections:
+
 ```python
 
 # change this line with :
 # ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'zumind.test', '0.0.0.0']
 ```
+
 3. Save the file
 
-**Note**: This configuration is essential for remote debugging as PyCharm needs to connect to the Django server running in the VM from your host machine.
+**Note**: This configuration is essential for remote debugging as PyCharm needs to connect to the Django server running
+in the VM from your host machine.
 
 ### Step 3: Create Debug Configurations
 
@@ -218,38 +214,37 @@ Once you have the remote interpreter configured and Django settings updated, cre
 Create a run/debug configurations for the project:
 
 #### Bot Process Configuration
+
 - **Name**: `Zulip Bot (Remote)`
 - **Script path**: `manage.py`
 - **Parameters**: `runzulipbot`
 - **Python interpreter**: Select your SSH interpreter
 - **Working directory**: Your local project path
 - **Environment variables**:
-  - `PYTHONUNBUFFERED=1`
-  - Add path to `.env` file if needed
-
+    - `PYTHONUNBUFFERED=1`
+    - Add path to `.env` file if needed
 
 ## Steps to Debug
 
 1. **Set breakpoints** by clicking in the left margin next to line numbers in your code
 2. **Ensure file synchronization** between local and VM:
-   - Go to **Tools → Deployment → Sync with Deployed**
-   - Or right-click project → **Deployment → Download from vagrant@127.0.0.1:2222**
+    - Go to **Tools → Deployment → Sync with Deployed**
+    - Or right-click project → **Deployment → Download from vagrant@127.0.0.1:2222**
 3. **Start debugging**:
-   - Select your debug configuration from the dropdown
-   - Click the debug button (🐛) or press `Shift+F9`
+    - Select your debug configuration from the dropdown
+    - Click the debug button (🐛) or press `Shift+F9`
 4. **Trigger the code path** to hit your breakpoints
 5. **Use PyCharm's debugging features**:
-   - Step through code (`F8` for step over, `F7` for step into)
-   - Inspect variables in the debug console
-   - Evaluate expressions
+    - Step through code (`F8` for step over, `F7` for step into)
+    - Inspect variables in the debug console
+    - Evaluate expressions
 
 
 6. **Access Your Application**:
+
 - Django Server: `http://zumind.test:8000`
 - Admin Panel: `http://zumind.test:8000/admin`
 - help page: `http://zumind.test:8000/help`
-
-
 
 ## Running the bot
 
@@ -276,6 +271,12 @@ python3 -m venv env # optional
 source env/bin/activate # optional
 
 pip install -r requirements.txt
+```
+
+Update dependencies
+
+```shell
+pcu -u
 ```
 
 ```shell
