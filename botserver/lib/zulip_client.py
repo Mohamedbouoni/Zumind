@@ -9,8 +9,8 @@
 # ===============================================================
 import logging
 import os
+import re
 import tempfile
-import uuid
 from typing import Any, Dict
 from urllib.parse import urlparse
 
@@ -160,6 +160,32 @@ class ZulipBotClient:
         except Exception as e:
             self.logger.error(f"Error during file download: {str(e)}")
             return ""
+
+    def extract_files_from_message(self, message_content: str) -> list:
+        """Extracts and deduplicates file URLs from a Zulip message."""
+        try:
+            # Regex pattern to match Markdown file links
+            file_pattern = r'\[.*?\]\((/user_uploads/.*?)\)'
+            matches = re.findall(file_pattern, message_content)
+
+            if not matches:
+                self.logger.info("No files found in the message.")
+                return []
+
+            # Deduplicate files while preserving order
+            seen = set()
+            unique_files = []
+            for file in matches:
+                if file not in seen:
+                    seen.add(file)
+                    unique_files.append(file)
+
+            self.logger.info(f"Found {len(unique_files)} unique files.")
+            return unique_files
+
+        except Exception as e:
+            self.logger.error(f"Error extracting files: {str(e)}")
+            return []
 
     def bot_typing(self, msg: dict, is_typing: bool) -> dict:
         """
