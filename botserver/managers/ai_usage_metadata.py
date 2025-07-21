@@ -12,6 +12,8 @@ from langchain_core.messages import AIMessage
 
 from botserver.lib.session_ai import SessionAI
 
+from django.db.models import Sum
+
 
 class AIUsageMetadataManager(models.Manager):
     def create_from_ai_message(
@@ -40,3 +42,14 @@ class AIUsageMetadataManager(models.Manager):
         usage.response_zulip_message_id = response_msg_id
         usage.save(update_fields=["response_zulip_message_id"])
         return usage
+
+    def get_user_token_usage(self, user_id):
+        token_usage = self.filter(
+            zulip_user_id=user_id
+        ).values(
+            'ai_provider',
+            'model_name'
+        ).annotate(
+            total_tokens_sum=Sum('total_tokens')
+        ).order_by('ai_provider', 'model_name')
+        return token_usage

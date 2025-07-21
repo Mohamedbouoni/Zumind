@@ -321,6 +321,23 @@ msgid ""
 msgstr ""
 "Vous n'êtes pas autorisé à utiliser ce bot. Veuillez contacter un administrateur."
 
+msgid ""
+"**No Tokens Available**  \n"
+"\n"
+"You have no tokens remaining. Please contact:  \n"
+"- Your Zulip administrator  \n"
+"- Or email [contact@zumind.ai](mailto:contact@zumind.ai) to purchase a subscription  \n"
+"\n"
+"*Thank you for using the demo!*"
+msgstr ""
+"**Aucun Jeton Disponible**  \n"
+"\n"
+"Vous n'avez plus de jetons. Veuillez contacter :  \n"
+"- Votre administrateur Zulip  \n"
+"- Ou envoyez un email à [contact@zumind.ai](mailto:contact@zumind.ai) pour acheter un abonnement  \n"
+"\n"
+"*Merci d'avoir utilisé la démo !*"
+
 #: botserver/lib/event_handler.py:156
 #, python-brace-format
 msgid "Check out [this picture]({uploaded_file_url})!"

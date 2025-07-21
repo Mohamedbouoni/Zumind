@@ -4,16 +4,15 @@ A commercial AI-powered bot for Zulip that supports multiple AI providers includ
 
 ## Table of Contents
 - [Development Environment Setup](#development-environment-setup)
-- [Running the Bot](#running-the-bot)
-- [Docker Setup](#docker-setup)
+- [Running the bot](#running-the-bot)
+- [Deployment](#Docker setup)
 
 ## Development Environment Setup
 
 ### Prerequisites
 
 Before setting up the development environment, ensure you have:
-
-- **VirtualBox**: Virtualization environment
+- **VirtualBox**: Virtualization environment.
 - **Vagrant**: The development environment is provisioned with Vagrant
 - **Dependencies**: Python 3.12 minimum, Git
 - **API Requirements**:
@@ -77,7 +76,7 @@ The `init_env.sh` script provides complete environment configuration:
 - All required Python dependencies
 - Database schema migrations
 
-Note: The script displays the PostgreSQL password after installation. Make sure you copy it to configure the .env file.
+Note: The script displays the PostgreSQL password after installation make sure you copy it to configure the .env.
 
 ### Configuration Files
 
@@ -92,7 +91,7 @@ OVH_AI_ACCESS_TOKEN=your_ovh_api_key_here
 # Database
 DB_NAME=zulipaibot
 DB_USER=zulipai_user
-DB_PASS=your_db_password_displayed_when_running_the_script
+DB_PASS=your db password (displayed when running the script )
 
 REDIS_URL=redis://localhost:6379/0
 
@@ -130,9 +129,7 @@ python manage.py runzulipbot
 
 
 ### PyCharm IDE Configuration
-
 #### Setting up PyCharm with Vagrant VM
-
 To develop with PyCharm while executing code in the Vagrant VM:
 
 **Get SSH Connection Details:**
@@ -140,7 +137,6 @@ To develop with PyCharm while executing code in the Vagrant VM:
 ```shell
 vagrant ssh-config
 ```
-
 Note the Host, Port, and IdentityFile values.
 
 **Configure Remote Interpreter:**
@@ -247,7 +243,7 @@ pip install -r requirements.txt
 python3 generate_headers
 ```
 
-### Run Development Environment
+## Run dev
 
 ```shell
 ./tools/run-dev
