@@ -23,11 +23,6 @@ class Ruleset:
         if msg.get("type") == "private":
             return True
 
-        # Check for /ai commands
-        is_command = content.strip().startswith('/ai')
-        if is_command:
-            return True
-
         # Check for valid @mentions (plain mentions only, not bold formatted)
         is_mentioned = Ruleset._is_bot_mentioned(content)
 
@@ -46,7 +41,6 @@ class Ruleset:
         content_without_code = Ruleset._remove_code_blocks(content)
 
         # Pattern for plain @BotName mentions (case insensitive)
-        # word boundaries to ensure we match the exact mention
         plain_mention_pattern = r'(?<!\*\*)@{bot}(?!\*\*)'.format(bot=re.escape(bot_name))
 
         # Pattern for Zulip-style mentions @**BotName**

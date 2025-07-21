@@ -1,6 +1,8 @@
-
-
 from .settings import *
+import environ
+
+
+env = environ.Env()
 
 DEBUG = False
 
@@ -8,26 +10,32 @@ DEBUG = False
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': env('DB_NAME', default='zulipaibot'),
+        'NAME': env('DB_NAME', default='zulipaibot_test'),
         'USER': env('DB_USER', default='zulipai_user'),
         'PASSWORD': env('DB_PASS'),
         'HOST': env('DB_HOST', default='localhost'),
         'PORT': env('DB_PORT', default=5432),
         'TEST': {
-            'NAME': 'test_zulipaibot_auto',  # Django will create this automatically
+            'NAME': 'test_zulipaibot_auto',
         }
     }
 }
 
+# Alternative: Use SQLite for faster testing (recommended for unit tests)
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.sqlite3',
+#         'NAME': ':memory:',
+#     }
+# }
 
-# Disable migrations for faster testing (optional)
+# disable migrations for faster testing
 class DisableMigrations:
     def __contains__(self, item):
         return True
 
     def __getitem__(self, item):
         return None
-
 
 # Uncomment this line if you want to disable migrations during testing
 # MIGRATION_MODULES = DisableMigrations()
@@ -60,14 +68,14 @@ LOGGING = {
     },
 }
 
-# Test-specific bot configuration
-BOT_NAME = env('BOT_NAME')
 
+BOT_NAME = env('BOT_NAME', default='TestBot')
 
+# Celery settings for testing
 CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
 
-
+# AI configuration for testing
 AI_TEMPERATURE = 0.7
 AI_MAX_TOKENS = 1000
 AI_MAX_RETRIES = 3
@@ -79,5 +87,5 @@ PASSWORD_HASHERS = [
     'django.contrib.auth.hashers.MD5PasswordHasher',
 ]
 
-
+# Use locmem email backend for testing
 EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'

@@ -4,15 +4,16 @@ A commercial AI-powered bot for Zulip that supports multiple AI providers includ
 
 ## Table of Contents
 - [Development Environment Setup](#development-environment-setup)
-- [Running the bot](#running-the-bot)
-- [Deployment](#Docker setup)
+- [Running the Bot](#running-the-bot)
+- [Docker Setup](#docker-setup)
 
 ## Development Environment Setup
 
 ### Prerequisites
 
 Before setting up the development environment, ensure you have:
-- **VirtualBox**: Virtualization environment.
+
+- **VirtualBox**: Virtualization environment
 - **Vagrant**: The development environment is provisioned with Vagrant
 - **Dependencies**: Python 3.12 minimum, Git
 - **API Requirements**:
@@ -57,7 +58,7 @@ cp .env-example .env
 cp .zuliprc-example .zuliprc
 # Edit both files with your API keys and bot credentials
 
-python manage runzulipaibot
+python manage.py runzulipaibot
 ```
 
 ### Automated Environment Setup
@@ -76,7 +77,7 @@ The `init_env.sh` script provides complete environment configuration:
 - All required Python dependencies
 - Database schema migrations
 
-Note: The script displays the PostgreSQL password after installation make sure you copy it to configure the .env.
+Note: The script displays the PostgreSQL password after installation. Make sure you copy it to configure the .env file.
 
 ### Configuration Files
 
@@ -91,7 +92,7 @@ OVH_AI_ACCESS_TOKEN=your_ovh_api_key_here
 # Database
 DB_NAME=zulipaibot
 DB_USER=zulipai_user
-DB_PASS=your db password (displayed when running the script )
+DB_PASS=your_db_password_displayed_when_running_the_script
 
 REDIS_URL=redis://localhost:6379/0
 
@@ -129,102 +130,102 @@ python manage.py runzulipbot
 
 
 ### PyCharm IDE Configuration
+
 #### Setting up PyCharm with Vagrant VM
+
 To develop with PyCharm while executing code in the Vagrant VM:
 
-Get SSH Connection Details:
+**Get SSH Connection Details:**
+
 ```shell
 vagrant ssh-config
 ```
+
 Note the Host, Port, and IdentityFile values.
 
+**Configure Remote Interpreter:**
 
-Configure Remote Interpreter:
+1. Open PyCharm Settings: File → Settings
+2. Navigate to: Project:zumind → Python Interpreter
+3. Click on the ... → Add interpreter
+4. Select on SSH
 
-Open PyCharm Settings: File → Settings
-Navigate to: Project:zumind → Python Interpreter
-Click on the ... → Add interpreter
-Select on SSH
+**SSH Configuration:**
 
+(Details from vagrant ssh-config output)
 
-SSH Configuration:
-(details from vagrant ssh-config output)
-Host: 127.0.0.1
-Port: 2222
-Username: vagrant
-Authentication: Key pair
-Private key file: Use the path from IdentityFile in ssh-config output
-(typically: C:/Users/yourusername/.vagrant.d/insecure_private_keys/vagrant.key.ed25519)
+- Host: 127.0.0.1
+- Port: 2222
+- Username: vagrant
+- Authentication: Key pair
+- Private key file: Use the path from IdentityFile in ssh-config output (typically: `C:/Users/yourusername/.vagrant.d/insecure_private_keys/vagrant.key.ed25519`)
 
+**Interpreter Path:**
 
-Interpreter Path:
+- Remote interpreter: `/app/.venv/bin/python` (the virtual environment Python in the VM)
+- If unsure, run: `ssh -c "which python3"`
 
-Remote interpreter: /app/.venv/bin/python (the virtual environment Python in the VM)
-If unsure, run: `ssh -c "which python3"`
+**Path Mappings:**
 
+- Local path: Your project directory path
+- Remote path: `/app`
 
-Path Mappings:
+### Debugging
 
-Local path: Your project directory path
-Remote path: /app
+#### Setting Up Debug Configuration
 
-Debugging
-Setting Up Debug Configuration
 Once you have the remote interpreter configured, create a debug configuration for the bot:
 
-Go to: Run → Edit Configurations...
-Click: + (Add New Configuration)
-Select: Python
+1. Go to: Run → Edit Configurations...
+2. Click: + (Add New Configuration)
+3. Select: Python
 
 Create two run/debug configurations for the project:
 1. Django Server Configuration
 
-Name: manage runserver
-Script: manage.py
-Parameters: runserver
-Working Directory: /app
-Environment: PYTHONUNBUFFERED=1
+- Name: manage runserver
+- Script: manage.py
+- Parameters: runserver
+- Working Directory: /app
+- Environment: PYTHONUNBUFFERED=1
 
-2. Bot Process Configuration
+**2. Bot Process Configuration**
 
-Name: manage runzulipbot
-Script: manage.py
-Parameters: runzulipbot
-Working Directory: /app
-Environment: PYTHONUNBUFFERED=1
+- Name: manage runzulipbot
+- Script: manage.py
+- Parameters: runzulipbot
+- Working Directory: /app
+- Environment: PYTHONUNBUFFERED=1
 
-Compound Configuration
+#### Compound Configuration
+
 Create a compound configuration called ZulipAIBot that includes both configurations:
 
-Go to Run/Debug Configurations
-Click the + button and select Compound
-Name it ZulipAIBot
-Add both manage runserver and manage runzulipbot configurations
+1. Go to Run/Debug Configurations
+2. Click the + button and select Compound
+3. Name it ZulipAIBot
+4. Add both manage runserver and manage runzulipbot configurations
 
-Debugging Workflow
+#### Debugging Workflow
 
-Individual debugging: Select either configuration and click the debug button
-Full system debugging: Select ZulipAIBot compound configuration to debug both services simultaneously
+- **Individual debugging:** Select either configuration and click the debug button
+- **Full system debugging:** Select ZulipAIBot compound configuration to debug both services simultaneously
 
-Steps to debug:
+**Steps to debug:**
 
-Set breakpoints by clicking in the left margin next to line numbers in your code
-Start debugging:
+1. Set breakpoints by clicking in the left margin next to line numbers in your code
+2. Start debugging:
+   - Select your ZulipAIBot Debug configuration from the dropdown
+   - Click the debug button (🐛) or press Shift+F9
 
-Select your ZulipAIBot Debug configuration from the dropdown
-Click the debug button (🐛) or press Shift+F9
+## Running the Bot
 
-
-## Running the bot
-
-Steps to do:
+### Steps to do:
 
 1. Add Zulip Generic bot called `Zumind`, and download/update the `.zuliprc`
-2. [Obtain AI Providers API key]
+2. Obtain AI Providers API key
 3. Install `python3`, `pip` and `git`
-4. (optional) Create virtual env
-
-<br>
+4. (Optional) Create virtual env
 
 ```shell
 git clone https://gitea.riadvice.net/RIADVICE/zumind
@@ -246,16 +247,33 @@ pip install -r requirements.txt
 python3 generate_headers
 ```
 
-## Run dev
+### Run Development Environment
 
 ```shell
 ./tools/run-dev
 ```
 
-4. You may also want to modify the bot role in `.env` which says:
-   `"You are an internal chatbot assistant in a software development company."`
+You may also want to modify the bot role in `.env` which says: `"You are an internal chatbot assistant in a software development company."`
 
-## Running the bot in Docker container (not tested)
+## Testing
+
+Run the test suite to verify your setup and ensure code quality:
+
+```shell
+# Run all tests
+python manage.py test --settings=zulipaibot.test_settings
+
+# Run specific test modules
+python manage.py test botserver.tests.test_ruleset_mention --settings=zulipaibot.test_settings
+python manage.py test botserver.tests.test_ruleset_response --settings=zulipaibot.test_settings
+python manage.py test botserver.tests.test_ruleset_code_blocks --settings=zulipaibot.test_settings
+
+# Run specific test classes
+python manage.py test botserver.tests.test_ruleset_mention.RulesetIsBotMentionedTests --settings=zulipaibot.test_settings
+python manage.py test botserver.tests.test_ruleset_code_blocks.RulesetRemoveCodeBlocksTests --settings=zulipaibot.test_settings
+```
+
+## Docker Setup
 
 **TODO**: Complete Docker setup documentation
 
