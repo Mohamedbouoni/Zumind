@@ -65,25 +65,17 @@ class CommandRouter:
 
         # Case 2: /ai with subcommands (handling multiline)
         ai_match = re.match(
-            r'^(?:/ai\s*)(.*)',
+            r'^/ai\s+(\w+)(?:\s+(.*))?$',
             content,
             flags=re.IGNORECASE | re.DOTALL
         )
         if ai_match:
-            # Extract subcommands and arguments ignoring newlines and extra whitespace
-            subcommands_content = ai_match.group(1)
-            subcommands = re.findall(r'\S+', subcommands_content)
-            return 'ai', subcommands, ""
+            subcmd = ai_match.group(1).lower()
+            args = ai_match.group(2) or ""
+            cleaned_content = args.strip()
+            return 'ai', [subcmd], cleaned_content
 
-        # Case 3: Legacy direct subcommands (/help etc)
-        subcommands = [
-            word[1:].lower()
-            for word in content.split()
-            if word.startswith('/')
-        ]
-        cleaned = re.sub(r'^/\w+\s*', '', content).strip()
-
-        return None, subcommands, cleaned
+        return None, [], ""
 
     def remove_subcommands(self, content, subcommands):
         """
