@@ -10,8 +10,8 @@
 import logging
 
 from dependency_injector import containers, providers
+from lingua.lingua import LanguageDetectorBuilder
 
-from botserver.lib.bot_ai import BotAI
 from botserver.lib.command_router import CommandRouter
 from botserver.lib.config import BotConfig
 from botserver.lib.event_handler import ZulipEventHandler
@@ -50,6 +50,11 @@ class Container(containers.DeclarativeContainer):
                                         permissions_set_context=config().PERMISSIONS_SET_CONTEXT,
                                         command_router=command_router)
     logger.info("Event handler initialized.")
+
+    logger.info("Initializing all languages for language detection.")
+    language_detector = providers.Singleton(
+        LanguageDetectorBuilder.from_all_languages().with_preloaded_language_models().build)
+    logger.info("Language detector initialized.")
 
     logger.info("Initializing AI providers backend...")
     registry = providers.Singleton(AIBackendRegistry)
