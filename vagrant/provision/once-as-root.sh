@@ -21,7 +21,7 @@ sudo apt update
 sudo apt upgrade -y
 
 info "Install base developer tools"
-sudo apt install -y wget curl git gnupg2 lsb-release zip unzip build-essential net-tools bash-completion jq
+sudo apt install -y wget curl git libmagic1 gnupg2 lsb-release zip unzip build-essential net-tools bash-completion jq
 
 info "Install Redis for caching"
 sudo apt install -y redis-server
