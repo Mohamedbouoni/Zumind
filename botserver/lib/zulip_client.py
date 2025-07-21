@@ -8,8 +8,14 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 import logging
+import os
+import tempfile
+import uuid
 from typing import Any, Dict
+from urllib.parse import urlparse
 
+import pycurl
+import requests
 import zulip
 
 from botserver.lib.session_ai import SessionAI
@@ -88,8 +94,8 @@ class ZulipBotClient:
         """
         try:
             response = {
-                "type": "private",
-                "to": [user_id],
+                "type"   : "private",
+                "to"     : [user_id],
                 "content": message,
             }
 
@@ -112,6 +118,48 @@ class ZulipBotClient:
 
     def send_file(self, binary):
         return self.client.upload_file(binary)
+
+    def download_zulip_file(self, file_path: str) -> str:
+        """Download a file from Zulip using pycurl and save it with its original filename."""
+        try:
+            # Extract the filename from the URL
+            parsed_url = urlparse(file_path)
+            file_name = os.path.basename(parsed_url.path)
+            temp_dir = tempfile.mkdtemp()
+            temp_file = os.path.join(temp_dir, file_name)
+
+            # First, get the temporary URL for the file
+            api_endpoint = f"{self.client.base_url}v1{file_path}"
+
+            # Make the authenticated request to get the download URL
+            response = requests.get(api_endpoint, auth=(self.client.email, self.client.api_key))
+            if response.status_code != 200:
+                self.logger.error(f"Failed to get download URL. Status code: {response.status_code}")
+                return ""
+
+            data = response.json()
+            if data.get("result") != "success":
+                self.logger.error(f"API request failed: {data.get('msg', 'Unknown error')}")
+                return ""
+
+            file_url = f"{self.client.base_url.removesuffix('/api/')}{data.get('url')}"
+
+            # Download the file using pycurl
+            with open(temp_file, 'wb') as f:
+                c = pycurl.Curl()
+                c.setopt(pycurl.URL, file_url)
+                c.setopt(pycurl.USERNAME, self.client.email)
+                c.setopt(pycurl.PASSWORD, self.client.api_key)
+                c.setopt(pycurl.WRITEDATA, f)
+                c.perform()
+                c.close()
+
+            self.logger.info(f"File downloaded successfully to {temp_file}")
+            return temp_file
+
+        except Exception as e:
+            self.logger.error(f"Error during file download: {str(e)}")
+            return ""
 
     def bot_typing(self, msg: dict, is_typing: bool) -> dict:
         """

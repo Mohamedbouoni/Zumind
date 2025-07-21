@@ -1,3 +1,4 @@
+beautifulsoup4==4.13.4
 dependency-injector==4.48.1
 Django==5.2.4
 django-celery-beat==2.8.1
@@ -11,10 +12,16 @@ langchain-mistralai==0.2.11
 langchain-openai==0.3.27
 langchain-postgres==0.0.15
 langchainhub==0.1.21
+lingua-language-detector==2.1.1
 openai==1.97.0
+openpyxl==3.1.5
+pdfplumber==0.11.7
 psycopg2-binary==2.9.10
+pycurl==7.45.6
+pypdf==5.8.0
 requests==2.32.4
 sentence-transformers==5.0.0
 tiktoken==0.9.0
+# wdoc==3.3.0
 unstructured==0.18.9
 zulip==0.9.0

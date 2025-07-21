@@ -126,7 +126,7 @@ class ZulipEventHandler:
         if not command:
             content = re.sub(r"@\*\*{bot}\*\*".format(bot=self.bot_name), "", clean_content)
 
-        self.logger.debug(f"Cleaned message content: {content!r}")
+        self.logger.debug(f"Cleaned message content: {content[:40]}")
 
         # Check token usage allowance
         if not Ruleset.can_consume_tokens(session_ai):
