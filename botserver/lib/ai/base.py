@@ -8,8 +8,13 @@
 #  written permission of RIADVICE SUARL.
 # ===============================================================
 import logging
+import os
+import uuid
+from typing import List
 
+from langchain.schema import Document
 from langchain_core.messages import AIMessage
+from lingua.lingua import Language
 
 from botserver.lib.session_ai import SessionAI
 
@@ -71,6 +76,88 @@ class ProviderBase:
         logger.error("is_image_generation() called directly. Must be implemented by subclass.")
         raise NotImplementedError("Provider must implement is_image_generation().")
 
+    def count_tokens(self, text: str):
+        """
+        Should return the number of tokens
+        """
+        logger.error("count_tokens() called directly. Must be implemented by subclass.")
+        raise NotImplementedError("Provider must implement count_tokens().")
+
+    def encode(self, text: str) -> List[int]:
+        return self.tokenizer.encode(text)
+
+    def decode(self, tokens: List[int]) -> str:
+        return self.tokenizer.decode(tokens)
+
+    def build_langchain_docs(
+            self,
+            data: str,
+            file_path: str,
+            language,
+            tokenizer,
+            session_ai,
+            collection_name: str,
+            provider: str
+    ) -> List[Document]:
+        # Split the text into token-safe chunks
+        chunks = self.split_text_by_tokens(data, tokenizer)
+
+        # Gather common metadata
+        base_metadata = {
+            "source"    : "file",
+            "file_name" : os.path.basename(file_path),
+            "file_size" : os.path.getsize(file_path),
+            "zulip_user": session_ai.get_zulip_sender_id(),
+            "language"  : language.name,
+            "provider"  : provider,
+            "parent_id" : collection_name,
+        }
+
+        # Build Document objects with metadata for each chunk
+        langchain_docs = []
+        for i, chunk in enumerate(chunks):
+            metadata = base_metadata.copy()
+            metadata["chunk_id"] = i
+            metadata["id"] = str(uuid.uuid4())  # per-chunk ID (optional but useful)
+
+            langchain_docs.append(Document(
+                page_content=chunk,
+                metadata=metadata
+            ))
+
+        return langchain_docs
+
+    def split_text_by_tokens(self, text: str, tokenizer, max_len: int = 1024, overlap: int = 124) -> List[str]:
+        splits: List[str] = []
+        input_ids = tokenizer.encode(text)
+
+        start = 0
+        while start < len(input_ids):
+            end = min(start + max_len, len(input_ids))
+            chunk = input_ids[start:end]
+            splits.append(tokenizer.decode(chunk))
+            start += max_len - overlap
+
+        return splits
+
+    def generate_embeddings(self, collection_name: str, data: str, file: str, session_ai: SessionAI,
+                            language: Language, date: str):
+        """
+          Should return the id of the embeddings
+          """
+        logger.error("generate_embeddings() called directly. Must be implemented by subclass.")
+        raise NotImplementedError("Provider must implement generate_embeddings().")
+
     def save_ai_metadata(self):
         logger.error("save_ai_metadata() called directly. Must be implemented by subclass.")
         raise NotImplementedError("Provider must implement save_ai_metadata().")
+
+    def get_sqlalchemy_connection_string(self) -> str:
+        from django.conf import settings
+        from urllib.parse import quote_plus
+
+        db = settings.DATABASES["default"]
+        return (
+            f"postgresql://{quote_plus(db['USER'])}:{quote_plus(db['PASSWORD'])}@"
+            f"{db.get('HOST', 'localhost')}:{db.get('PORT', '5432')}/{db['NAME']}"
+        )

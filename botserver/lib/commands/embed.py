@@ -7,21 +7,17 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
-import os
-import uuid
+import datetime
 from pathlib import Path
 
 import magic
-from langchain_community.embeddings import OVHCloudEmbeddings
-from langchain_core.documents import Document
-from langchain_postgres import PGVector
 
 from botserver.containers import injector
 from botserver.lib.commands.base import ZulipAICommand
-from botserver.lib.config import BotConfig
 from botserver.lib.processors.pdf import PDFProcessor
 from botserver.lib.session_ai import SessionAI
-from botserver.lib.utils.ai_helper import generate_collection_name
+from botserver.lib.utils.ai_helper import AIHelper
+import datetime
 
 
 class AIPromptCommand(ZulipAICommand):
@@ -49,38 +45,10 @@ class AIPromptCommand(ZulipAICommand):
     def create_embeddings(self, data: str, file: str, session_ai: SessionAI):
         detector = injector().language_detector()
         language = detector.detect_language_of(data)
-
-        # FIXME: move collection to the upper level
-        collection_name = generate_collection_name(os.path.basename(file))
-        # openai_embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
-        bot_config: BotConfig = injector().config()
-        ovh_api_key = bot_config.OVH_AI_ACCESS_TOKEN
-        if ovh_api_key:
-            ovhcloud_embeddings = OVHCloudEmbeddings(model_name="bge-multilingual-gemma2", region="kepler",
-                                                     access_token=ovh_api_key)
-
-            langchain_docs = [
-                Document(
-                    page_content=data,
-                    metadata={'source'    : 'file',
-                              'file_name' : os.path.basename(file),
-                              'file_size' : os.path.getsize(file),
-                              'zulip_user': session_ai.get_zulip_sender_id(),
-                              'language'  : language.name,
-                              'provider'  : 'ovhcloud',
-                              'id'        : str(uuid.uuid4())}
-                )
-            ]
-
-            vectorstore = PGVector(
-                connection=self.get_sqlalchemy_connection_string(),
-                embeddings=ovhcloud_embeddings,
-                collection_name=collection_name,
-                collection_metadata={'source': 'file'},
-                pre_delete_collection=True,  # Important! Preserves existing data
-            )
-            vectorstore.add_documents(langchain_docs)
-            # vectorstore.similarity_search("LangChain is a framework for LLM application")
+        provider = session_ai.bot_ai.get_provider_instance('ovhcloud')
+        provider.generate_embeddings(data=data, file=file, session_ai=session_ai, language=language,
+                                     collection_name=AIHelper.generate_collection_name_for_file(file),
+                                     date=datetime.datetime.now(datetime.timezone.utc).isoformat())
 
     def get_sqlalchemy_connection_string(self) -> str:
         from django.conf import settings
