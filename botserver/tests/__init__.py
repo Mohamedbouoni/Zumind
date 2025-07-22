@@ -7,6 +7,3 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
-from django.test import TestCase
-
-# Create your tests here.

@@ -51,6 +51,19 @@ class ZulipEventHandler:
         self.logger.debug(f"is_user_whitelisted({zulip_user_id}): {whitelisted}")
         return whitelisted
 
+    def _clean_mentions(self, content: str) -> str:
+        """
+        Clean bot mentions from content for processing.
+        Removes both plain @BotName and Zulip-style @**BotName** mentions.
+        """
+        # Remove Zulip-style mentions @**BotName**
+        content = re.sub(r"@\*\*{bot}\*\*".format(bot=re.escape(self.bot_name)), "", content, flags=re.IGNORECASE)
+
+        # Remove plain mentions @BotName
+        content = re.sub(r"@{bot}".format(bot=re.escape(self.bot_name)), "", content, flags=re.IGNORECASE)
+
+        return content.strip()
+
     def handle(self, event: dict):
         """
         Main entrypoint for event handling.
@@ -96,7 +109,7 @@ class ZulipEventHandler:
                 self.logger.warning(f"Unauthorized sender: {sender_email}")
                 # Send private msg to unauthorized user
                 self.zulip_client.send_direct_notification(
-                    user_id=sender_id(),
+                    user_id=sender_id,
                     message=_("You are not authorized to use this bot. Please contact an administrator.")
                 )
                 return
@@ -124,7 +137,7 @@ class ZulipEventHandler:
 
         # Clean mentions if needed (only when not using /ai syntax)
         if not command:
-            content = re.sub(r"@\*\*{bot}\*\*".format(bot=self.bot_name), "", clean_content)
+            content = self._clean_mentions(clean_content)
 
         self.logger.debug(f"Cleaned message content: {content!r}")
 
