@@ -58,7 +58,7 @@ cp .env-example .env
 cp .zuliprc-example .zuliprc
 # Edit both files with your API keys and bot credentials
 
-python manage runzulipaibot
+python manage.py runzulipaibot
 ```
 
 ### Automated Environment Setup
@@ -137,7 +137,7 @@ python manage.py runzulipbot
 
 To develop with PyCharm while executing code in the Vagrant VM:
 
-Get SSH Connection Details:
+**Get SSH Connection Details:**
 
 ```shell
 vagrant ssh-config
@@ -145,31 +145,36 @@ vagrant ssh-config
 
 Note the Host, Port, and IdentityFile values.
 
-Configure Remote Interpreter:
+**Configure Remote Interpreter:**
 
-Open PyCharm Settings: File → Settings
-Navigate to: Project:zumind → Python Interpreter
-Click on the ... → Add interpreter
-Select on SSH
+1. Open PyCharm Settings: File → Settings
+2. Navigate to: Project:zumind → Python Interpreter
+3. Click on the ... → Add interpreter
+4. Select on SSH
 
-SSH Configuration:
-(details from vagrant ssh-config output)
-Host: 127.0.0.1
-Port: 2222
-Username: vagrant
-Authentication: Key pair
-Private key file: Use the path from IdentityFile in ssh-config output
-(typically: C:/Users/yourusername/.vagrant.d/insecure_private_keys/vagrant.key.ed25519)
+**SSH Configuration:**
 
-Interpreter Path:
+(Details from vagrant ssh-config output)
 
-Remote interpreter: /app/.venv/bin/python (the virtual environment Python in the VM)
-If unsure, run: `ssh -c "which python3"`
+- Host: 127.0.0.1
+- Port: 2222
+- Username: vagrant
+- Authentication: Key pair
+- Private key file: Use the path from IdentityFile in ssh-config output (typically: `C:/Users/yourusername/.vagrant.d/insecure_private_keys/vagrant.key.ed25519`)
 
-Path Mappings:
+**Interpreter Path:**
 
-Local path: Your project directory path
-Remote path: /app
+- Remote interpreter: `/app/.venv/bin/python` (the virtual environment Python in the VM)
+- If unsure, run: `ssh -c "which python3"`
+
+**Path Mappings:**
+
+- Local path: Your project directory path
+- Remote path: `/app`
+
+### Debugging
+
+#### Setting Up Debug Configuration
 
 # Debugging
 
@@ -249,13 +254,12 @@ Create a run/debug configurations for the project:
 ## Running the bot
 
 Steps to do:
+### Steps to do:
 
 1. Add Zulip Generic bot called `Zumind`, and download/update the `.zuliprc`
-2. [Obtain AI Providers API key]
+2. Obtain AI Providers API key
 3. Install `python3`, `pip` and `git`
-4. (optional) Create virtual env
-
-<br>
+4. (Optional) Create virtual env
 
 ```shell
 git clone https://gitea.riadvice.net/RIADVICE/zumind
@@ -289,10 +293,27 @@ python3 generate_headers
 ./tools/run-dev
 ```
 
-4. You may also want to modify the bot role in `.env` which says:
-   `"You are an internal chatbot assistant in a software development company."`
+You may also want to modify the bot role in `.env` which says: `"You are an internal chatbot assistant in a software development company."`
 
-## Running the bot in Docker container (not tested)
+## Testing
+
+Run the test suite to verify your setup and ensure code quality:
+
+```shell
+# Run all tests
+python manage.py test --settings=zulipaibot.test_settings
+
+# Run specific test modules
+python manage.py test botserver.tests.test_ruleset_mention --settings=zulipaibot.test_settings
+python manage.py test botserver.tests.test_ruleset_response --settings=zulipaibot.test_settings
+python manage.py test botserver.tests.test_ruleset_code_blocks --settings=zulipaibot.test_settings
+
+# Run specific test classes
+python manage.py test botserver.tests.test_ruleset_mention.RulesetIsBotMentionedTests --settings=zulipaibot.test_settings
+python manage.py test botserver.tests.test_ruleset_code_blocks.RulesetRemoveCodeBlocksTests --settings=zulipaibot.test_settings
+```
+
+## Docker Setup
 
 **TODO**: Complete Docker setup documentation
 

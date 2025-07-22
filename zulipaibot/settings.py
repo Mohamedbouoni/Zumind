@@ -39,7 +39,9 @@ SECRET_KEY = 'django-insecure-k9%r6v76#pi99$d2ga^v^$^dna9qisf*r+bw!gy&rus=1@=g5=
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env('DEBUG', False)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [ "zumind.test",
+    "127.0.0.1",
+    "localhost",]
 
 # Application definition
 
