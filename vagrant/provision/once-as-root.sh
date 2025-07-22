@@ -45,3 +45,6 @@ info "Initializing dev database and user"
 sudo -u postgres psql -c "CREATE USER django_bot WITH PASSWORD 'django_bot';"
 sudo -u postgres psql -c "CREATE DATABASE django_bot WITH OWNER 'django_bot';"
 sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE django_bot TO django_bot;"
+
+sudo -u postgres psql -c "CREATE USER zulipaibot_test WITH PASSWORD 'zulipaibot_test'"
+sudo -u postgres psql -c "ALTER ROLE zulipaibot_test SUPERUSER;"

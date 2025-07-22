@@ -1,6 +1,14 @@
+# ===============================================================
+#  Created by:   RIADVICE SUARL
+#  Author:       Ghazi Triki
+#  Contact:      devops@riadvice.tn
+#  Copyright:    2025 RIADVICE SUARL (c)
+#  All rights reserved. You may not use, distribute, or modify
+#  this code in source or binary form without the express
+#  written permission of RIADVICE SUARL.
+# ===============================================================
 from .settings import *
 import environ
-
 
 env = environ.Env()
 
@@ -9,17 +17,18 @@ DEBUG = False
 # Test database configuration
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': env('DB_NAME', default='zulipaibot_test'),
-        'USER': env('DB_USER', default='zulipai_user'),
-        'PASSWORD': env('DB_PASS'),
-        'HOST': env('DB_HOST', default='localhost'),
-        'PORT': env('DB_PORT', default=5432),
-        'TEST': {
-            'NAME': 'test_zulipaibot_auto',
+        'ENGINE'  : 'django.db.backends.postgresql_psycopg2',
+        'NAME'    : 'zulipaibot_test',
+        'USER'    : 'zulipaibot_test',
+        'PASSWORD': 'zulipaibot_test',
+        'HOST'    : env('DB_HOST', default='localhost'),
+        'PORT'    : env('DB_PORT', default=5432),
+        'TEST'    : {
+            'NAME': 'zulipaibot_test',  # Django will create this automatically
         }
     }
 }
+
 
 # Alternative: Use SQLite for faster testing (recommended for unit tests)
 # DATABASES = {
@@ -37,6 +46,7 @@ class DisableMigrations:
     def __getitem__(self, item):
         return None
 
+
 # Uncomment this line if you want to disable migrations during testing
 # MIGRATION_MODULES = DisableMigrations()
 
@@ -49,25 +59,24 @@ CACHES = {
 
 # Disable logging during tests (optional)
 LOGGING = {
-    'version': 1,
+    'version'                 : 1,
     'disable_existing_loggers': False,
-    'handlers': {
+    'handlers'                : {
         'null': {
             'class': 'logging.NullHandler',
         },
     },
-    'loggers': {
-        'django': {
+    'loggers'                 : {
+        'django'   : {
             'handlers': ['null'],
-            'level': 'INFO',
+            'level'   : 'INFO',
         },
         'botserver': {
             'handlers': ['null'],
-            'level': 'INFO',
+            'level'   : 'INFO',
         },
     },
 }
-
 
 BOT_NAME = env('BOT_NAME', default='TestBot')
 
@@ -81,7 +90,6 @@ AI_MAX_TOKENS = 1000
 AI_MAX_RETRIES = 3
 OPEN_AI_DEFAULT_MODEL = 'gpt-4o-mini'
 OVH_AI_DEFAULT_MODEL = 'test-model'
-
 
 PASSWORD_HASHERS = [
     'django.contrib.auth.hashers.MD5PasswordHasher',

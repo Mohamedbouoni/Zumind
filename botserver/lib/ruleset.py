@@ -57,7 +57,6 @@ class Ruleset:
         # Check if there are any Zulipstyle mentions
         zulip_mentions = re.findall(zulip_mention_pattern, content_without_code, re.IGNORECASE)
 
-
         logger.debug(f"Content without code blocks: '{content_without_code}'")
         logger.debug(f"Plain mentions found: {len(plain_mentions)}")
         logger.debug(f"Zulip mentions found: {len(zulip_mentions)}")
@@ -74,7 +73,7 @@ class Ruleset:
         Remove code blocks from content to avoid triggering on mentions inside code.
         Handles both inline code (`code`) and multiline code blocks (```code```).
         """
-        # Remove multiline code blocks first (```...```)
+        # Remove multiline code blocks first (```...```)Rv
         content = re.sub(r'```.*?```', '', content, flags=re.DOTALL)
 
         # Remove inline code blocks (`...`)

@@ -1,3 +1,12 @@
+# ===============================================================
+#  Created by:   RIADVICE SUARL
+#  Author:       Ghazi Triki
+#  Contact:      devops@riadvice.tn
+#  Copyright:    2025 RIADVICE SUARL (c)
+#  All rights reserved. You may not use, distribute, or modify
+#  this code in source or binary form without the express
+#  written permission of RIADVICE SUARL.
+# ===============================================================
 import unittest
 from unittest.mock import patch
 from django.test import TestCase
@@ -23,7 +32,7 @@ class RulesetShouldRespondToMessageTests(TestCase):
     def test_should_respond_to_private_message(self):
         """Test that bot responds to private messages regardless of mentions."""
         msg = {
-            "type": "private",
+            "type"             : "private",
             "display_recipient": [{"id": 1}, {"id": 2}]  # 2 recipients = private
         }
         content = "Hello, how are you?"
@@ -34,7 +43,7 @@ class RulesetShouldRespondToMessageTests(TestCase):
     def test_should_respond_to_plain_mention(self):
         """Test that bot responds to plain @BotName mentions."""
         msg = {
-            "type": "stream",
+            "type"             : "stream",
             "display_recipient": "general"
         }
         content = f"@{self.bot_name} can you help me?"
@@ -45,7 +54,7 @@ class RulesetShouldRespondToMessageTests(TestCase):
     def test_should_respond_to_zulip_mention(self):
         """Test that bot responds to Zulip-style @**BotName** mentions."""
         msg = {
-            "type": "stream",
+            "type"             : "stream",
             "display_recipient": "general"
         }
         content = f"@**{self.bot_name}** can you help me?"
@@ -56,7 +65,7 @@ class RulesetShouldRespondToMessageTests(TestCase):
     def test_should_not_respond_to_bold_mention(self):
         """Test that bot does NOT respond to bold formatted **@BotName** mentions."""
         msg = {
-            "type": "stream",
+            "type"             : "stream",
             "display_recipient": "general"
         }
         content = f"**@{self.bot_name}** should not trigger"
@@ -67,7 +76,7 @@ class RulesetShouldRespondToMessageTests(TestCase):
     def test_should_not_respond_to_no_mention(self):
         """Test that bot does not respond to messages without mentions."""
         msg = {
-            "type": "stream",
+            "type"             : "stream",
             "display_recipient": "general"
         }
         content = "This is just a regular message"
@@ -78,7 +87,7 @@ class RulesetShouldRespondToMessageTests(TestCase):
     def test_should_not_respond_to_mention_in_code(self):
         """Test that bot does not respond to mentions inside code blocks."""
         msg = {
-            "type": "stream",
+            "type"             : "stream",
             "display_recipient": "general"
         }
         content = f"Use `@{self.bot_name}` in your code"
@@ -89,7 +98,7 @@ class RulesetShouldRespondToMessageTests(TestCase):
     def test_should_respond_to_mention_outside_code(self):
         """Test that bot responds to valid mentions outside code blocks."""
         msg = {
-            "type": "stream",
+            "type"             : "stream",
             "display_recipient": "general"
         }
         content = f"Use `@OtherBot` in code but @{self.bot_name} here is valid"
@@ -100,7 +109,7 @@ class RulesetShouldRespondToMessageTests(TestCase):
     def test_group_private_message(self):
         """Test should_respond_to_message with group private messages."""
         msg = {
-            "type": "private",
+            "type"             : "private",
             "display_recipient": [{"id": 1}, {"id": 2}, {"id": 3}]  # 3 recipients = group
         }
         content = "Hello everyone"
@@ -112,7 +121,7 @@ class RulesetShouldRespondToMessageTests(TestCase):
         """Test behavior with empty content for different message types."""
         # Private message with empty content
         private_msg = {
-            "type": "private",
+            "type"             : "private",
             "display_recipient": [{"id": 1}, {"id": 2}]
         }
         result = Ruleset.should_respond_to_message(private_msg, "")
@@ -120,7 +129,7 @@ class RulesetShouldRespondToMessageTests(TestCase):
 
         # Stream message with empty content
         stream_msg = {
-            "type": "stream",
+            "type"             : "stream",
             "display_recipient": "general"
         }
         result = Ruleset.should_respond_to_message(stream_msg, "")
@@ -129,7 +138,7 @@ class RulesetShouldRespondToMessageTests(TestCase):
     def test_case_insensitive_mention_in_stream(self):
         """Test that case insensitive mentions work in stream messages."""
         msg = {
-            "type": "stream",
+            "type"             : "stream",
             "display_recipient": "general"
         }
         content = f"@{self.bot_name.upper()} help me please"
@@ -140,7 +149,7 @@ class RulesetShouldRespondToMessageTests(TestCase):
     def test_multiline_code_block_mention(self):
         """Test that mentions in multiline code blocks are ignored."""
         msg = {
-            "type": "stream",
+            "type"             : "stream",
             "display_recipient": "general"
         }
         content = f"```\n@{self.bot_name} this should be ignored\n```"
