@@ -445,4 +445,5 @@ cython_debug/
 
 data/
 .zuliprc*
+.idea/
 .idea/.vagrant/
