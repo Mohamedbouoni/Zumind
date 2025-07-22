@@ -21,6 +21,7 @@ from requests import Response
 
 from botserver.lib.session_ai import SessionAI
 from botserver.models import AIUsageMetadata
+from botserver.utils.database import DatabaseUtils
 
 PROVIDER_REGISTRY = {
     "openai"   : "botserver.lib.ai.openai.OpenAIBackend",
@@ -114,22 +115,15 @@ class BotAI:
         self.logger.debug(f"Fetching message history for session: {session_id}")
         return SQLChatMessageHistory(
             session_id=session_id,
-            connection=self.get_sqlalchemy_connection_string()
+            connection=DatabaseUtils.get_sqlalchemy_connection_string()
         )
 
     def clear_message_history(self, session_id: str):
         session_history = SQLChatMessageHistory(
             session_id=session_id,
-            connection=self.get_sqlalchemy_connection_string()
+            connection=DatabaseUtils.get_sqlalchemy_connection_string()
         )
         session_history.clear()
-
-    def get_sqlalchemy_connection_string(self) -> str:
-        db = settings.DATABASES["default"]
-        return (
-            f"postgresql://{quote_plus(db['USER'])}:{quote_plus(db['PASSWORD'])}@"
-            f"{db.get('HOST', 'localhost')}:{db.get('PORT', '5432')}/{db['NAME']}"
-        )
 
     def chat(self, content, session_id) -> AIMessage:
         self.logger.info(f"Processing chat for session {session_id}. Content: {content[:40]}...")

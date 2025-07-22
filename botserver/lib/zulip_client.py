@@ -17,8 +17,11 @@ from urllib.parse import urlparse
 import pycurl
 import requests
 import zulip
+from langchain_community.chat_message_histories import SQLChatMessageHistory
 
 from botserver.lib.session_ai import SessionAI
+from botserver.models import BotConfig
+from botserver.utils.database import DatabaseUtils
 
 
 class ZulipBotClient:
@@ -217,6 +220,28 @@ class ZulipBotClient:
             ]
             request["to"] = recipient_ids
         return self.client.set_typing_status(request)
+
+    def handle_message_delete(self, event):
+        if event.get("message_type") == "stream":
+            topics = self.client.get_stream_topics(event.get("stream_id")).get("topics")
+            for topic in topics:
+                if topic.get("name") == event.get("topic"):
+                    logging.info(f"Topic {event.get("topic")} found. Not deleting")
+                    return
+
+            logging.info(f"Topic {event.get("topic")} was deleted.")
+            streams = self.client.get_streams().get("streams")
+            for stream in streams:
+                if stream.get("stream_id") == event.get("stream_id"):
+                    session_id = f"<stream>{stream.get("name")}</stream>::<topic>{event.get("topic")}</topic>"
+                    BotConfig.objects.remove_config_group(session_id)
+                    session_history = SQLChatMessageHistory(
+                        session_id=session_id,
+                        connection=DatabaseUtils.get_sqlalchemy_connection_string()
+                    )
+                    session_history.clear()
+                    return
+        return
 
     def ge_user_by_email(self, user_email: int):
         return self.client.get
