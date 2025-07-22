@@ -72,7 +72,8 @@ class AISetCommand(ZulipAICommand):
         # Enum check
         config_key_enum = getattr(ConfigKey, key.upper(), None)
         if not config_key_enum:
-            self.send_reply(session_ai=session_ai, response=_("❌ Internal error: no ConfigKey enum for `{key}`.").format(key=key))
+            self.send_reply(session_ai=session_ai,
+                            response=_("❌ Internal error: no ConfigKey enum for `{key}`.").format(key=key))
             return
 
         session_ai.context.set_context_config(
