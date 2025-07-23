@@ -17,7 +17,6 @@ from botserver.lib.commands.base import ZulipAICommand
 from botserver.lib.processors.pdf import PDFProcessor
 from botserver.lib.session_ai import SessionAI
 from botserver.lib.utils.ai_helper import AIHelper
-import datetime
 
 
 class AIPromptCommand(ZulipAICommand):
@@ -47,7 +46,7 @@ class AIPromptCommand(ZulipAICommand):
         language = detector.detect_language_of(data)
         provider = session_ai.bot_ai.get_provider_instance('ovhcloud')
         provider.generate_embeddings(data=data, file=file, session_ai=session_ai, language=language,
-                                     collection_name=AIHelper.generate_collection_name_for_file(file),
+                                     collection_name=AIHelper.generate_id_for_file(file),
                                      date=datetime.datetime.now(datetime.timezone.utc).isoformat())
 
     def get_sqlalchemy_connection_string(self) -> str:

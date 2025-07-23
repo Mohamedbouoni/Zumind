@@ -9,13 +9,11 @@
 # ===============================================================
 import json
 import logging
-import os
 import re
 
 import requests
 from django.conf import settings
 from langchain_community.embeddings import OVHCloudEmbeddings
-from langchain_core.documents import Document
 from langchain_core.messages import AIMessage
 from langchain_mistralai import ChatMistralAI
 from langchain_postgres import PGVector
@@ -280,30 +278,33 @@ class OVHCloudBackend(ProviderBase):
             return
 
         self.tokenizer = AutoTokenizer.from_pretrained("BAAI/bge-multilingual-gemma2", use_fast=False)
-        collection_name = AIHelper.generate_collection_name_for_file(file)
-
-        ovhcloud_embeddings = OVHCloudEmbeddings(model_name="bge-multilingual-gemma2", region="kepler",
-                                                 access_token=self.api_key)
-
+        document_id = AIHelper.generate_id_for_file(file)
+        collection_name = f'langchain_{self.PROVIDER_KEY}'
         langchain_docs = self.build_langchain_docs(
             data=data,
             file_path=file,
             language=language,
             tokenizer=self.tokenizer,
             session_ai=session_ai,
+            document_id=document_id,
             collection_name=collection_name,
             provider=self.PROVIDER_KEY
         )
 
         vectorstore = PGVector(
             connection=self.get_sqlalchemy_connection_string(),
-            embeddings=ovhcloud_embeddings,
+            embeddings=self.get_embeddings(),
             collection_name=collection_name,
-            collection_metadata={'source': 'file'},
-            pre_delete_collection=True,  # Important! Preserves existing data
+            collection_metadata={'provider': self.PROVIDER_KEY},
+            pre_delete_collection=False,
         )
         embedding_id = vectorstore.add_documents(langchain_docs)
+        # TODO: add embedding tokens usage history
         return embedding_id
+
+    def get_embeddings(self):
+        return OVHCloudEmbeddings(model_name="bge-multilingual-gemma2", region="kepler",
+                                  access_token=self.api_key)
 
     def count_tokens(self, text: str):
         return len(self.tokenizer.encode(text))

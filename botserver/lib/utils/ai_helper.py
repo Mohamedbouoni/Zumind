@@ -21,6 +21,6 @@ class AIHelper:
         return f"{base_name}_{timestamp}_{uuid.uuid4().hex[:6]}"
 
     @staticmethod
-    def generate_collection_name_for_file(file: str):
+    def generate_id_for_file(file: str):
         with open(file, "rb") as f:
             return f'document_{os.path.basename(file)}_{hashlib.sha256(f.read()).hexdigest()}'

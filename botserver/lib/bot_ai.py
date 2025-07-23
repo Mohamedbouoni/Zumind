@@ -86,19 +86,21 @@ class BotAI:
     def _build_llm(self):
         self.logger.info(f"Building LLM for provider={self.provider}, model={self.model_name}")
         self.prompt = ChatPromptTemplate.from_messages([
-            ("system", self.session_ai.get_ai_prompt() + " The conversation history is {history}."),
-            ("human", "{input}"),
+            ("system", self.session_ai.get_ai_prompt() +
+             "\n\nThe retrieved context is:\n{context}\n\nThe conversation history is:\n{history}"),
+            ("human", "{input}")
         ])
         self.llm = self._provider_backend.build_llm(self.model_name, self.session_ai)
+        if not self.llm:
+            return
         # The provider do not provide LLM conversation feature
-        if self.llm:
-            self.conversation_chain = self.prompt | self.llm
-            self.chatbot = RunnableWithMessageHistory(
-                self.conversation_chain,
-                self.get_message_history,
-                input_messages_key="input",
-                history_messages_key="history"
-            )
+        self.conversation_chain = self.prompt | self.llm
+        self.chatbot = RunnableWithMessageHistory(
+            self.conversation_chain,
+            self.get_message_history,
+            input_messages_key="input",
+            history_messages_key="history"
+        )
 
     def _maybe_enable_rag(self):
         # OVHcloud/mistral only for now

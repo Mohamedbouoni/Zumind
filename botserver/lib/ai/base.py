@@ -93,9 +93,10 @@ class ProviderBase:
             self,
             data: str,
             file_path: str,
-            language,
+            language: Language,
             tokenizer,
-            session_ai,
+            session_ai: SessionAI,
+            document_id: str,
             collection_name: str,
             provider: str
     ) -> List[Document]:
@@ -104,13 +105,14 @@ class ProviderBase:
 
         # Gather common metadata
         base_metadata = {
-            "source"    : "file",
-            "file_name" : os.path.basename(file_path),
-            "file_size" : os.path.getsize(file_path),
-            "zulip_user": session_ai.get_zulip_sender_id(),
-            "language"  : language.name,
-            "provider"  : provider,
-            "parent_id" : collection_name,
+            'source'     : 'file',
+            'file_name'  : os.path.basename(file_path),
+            'file_size'  : os.path.getsize(file_path),
+            'zulip_user' : session_ai.get_zulip_sender_id(),
+            'language'   : language.name,
+            'provider'   : provider,
+            'document_id': document_id,
+            'parent_id'  : collection_name,
         }
 
         # Build Document objects with metadata for each chunk
@@ -148,7 +150,7 @@ class ProviderBase:
         logger.error("generate_embeddings() called directly. Must be implemented by subclass.")
         raise NotImplementedError("Provider must implement generate_embeddings().")
 
-    def save_ai_metadata(self):
+    def save_ai_metadata(self, ai_message: AIMessage, ai_session: AIMessage):
         logger.error("save_ai_metadata() called directly. Must be implemented by subclass.")
         raise NotImplementedError("Provider must implement save_ai_metadata().")
 
