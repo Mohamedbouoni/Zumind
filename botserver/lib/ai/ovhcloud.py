@@ -15,6 +15,7 @@ import requests
 from django.conf import settings
 from langchain_community.embeddings import OVHCloudEmbeddings
 from langchain_core.messages import AIMessage
+from langchain_core.retrievers import BaseRetriever
 from langchain_mistralai import ChatMistralAI
 from langchain_postgres import PGVector
 from lingua.lingua import Language
@@ -220,6 +221,16 @@ class OVHCloudBackend(ProviderBase):
         )
         self.logger.debug(f"Created ChatMistralAI instance for '{model_name}'")
         return llm
+
+    def build_retriever(self, session_ai: SessionAI) -> BaseRetriever:
+        collection_name = f'langchain_{self.PROVIDER_KEY}'
+        vectorstore = PGVector(
+            connection=self.get_sqlalchemy_connection_string(),
+            embeddings=self.get_embeddings(),
+            collection_name=collection_name,
+            pre_delete_collection=False,
+        )
+        return vectorstore.as_retriever(search_kwargs={"k": 3})
 
     def send_raw_api_call(self, content, session_ai: SessionAI) -> Response:
         if self.is_image_generation(session_ai.get_ai_model()):

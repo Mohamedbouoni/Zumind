@@ -16,7 +16,5 @@ class PDFProcessor(BaseFileProcessor):
 
     def process(self) -> str:
         with pdfplumber.open(self.file) as pdf:
-            text = ""
-            for page in pdf.pages:
-                text += page.extract_text()
+            text = "\n".join([page.extract_text() for page in pdf.pages])
         return text.strip()
