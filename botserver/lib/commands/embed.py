@@ -14,7 +14,9 @@ import magic
 
 from botserver.containers import injector
 from botserver.lib.commands.base import ZulipAICommand
+from botserver.lib.processors.base import BaseFileProcessor
 from botserver.lib.processors.pdf import PDFProcessor
+from botserver.lib.processors.word import WordProcessor
 from botserver.lib.session_ai import SessionAI
 from botserver.lib.utils.ai_helper import AIHelper
 
@@ -37,6 +39,9 @@ class AIPromptCommand(ZulipAICommand):
         match kind:
             case 'application/pdf':
                 processor = PDFProcessor(zulip_client=self.zulip_client, file=zulip_file)
+                return processor.process()
+            case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+                processor = WordProcessor(zulip_client=self.zulip_client, file=zulip_file)
                 return processor.process()
 
         return None
