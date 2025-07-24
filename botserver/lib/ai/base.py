@@ -153,13 +153,3 @@ class ProviderBase:
     def save_ai_metadata(self, ai_message: AIMessage, ai_session: AIMessage):
         logger.error("save_ai_metadata() called directly. Must be implemented by subclass.")
         raise NotImplementedError("Provider must implement save_ai_metadata().")
-
-    def get_sqlalchemy_connection_string(self) -> str:
-        from django.conf import settings
-        from urllib.parse import quote_plus
-
-        db = settings.DATABASES["default"]
-        return (
-            f"postgresql://{quote_plus(db['USER'])}:{quote_plus(db['PASSWORD'])}@"
-            f"{db.get('HOST', 'localhost')}:{db.get('PORT', '5432')}/{db['NAME']}"
-        )

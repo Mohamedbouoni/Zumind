@@ -53,13 +53,3 @@ class AIPromptCommand(ZulipAICommand):
         provider.generate_embeddings(data=data, file=file, session_ai=session_ai, language=language,
                                      collection_name=AIHelper.generate_id_for_file(file),
                                      date=datetime.datetime.now(datetime.timezone.utc).isoformat())
-
-    def get_sqlalchemy_connection_string(self) -> str:
-        from django.conf import settings
-        from urllib.parse import quote_plus
-
-        db = settings.DATABASES["default"]
-        return (
-            f"postgresql://{quote_plus(db['USER'])}:{quote_plus(db['PASSWORD'])}@"
-            f"{db.get('HOST', 'localhost')}:{db.get('PORT', '5432')}/{db['NAME']}"
-        )

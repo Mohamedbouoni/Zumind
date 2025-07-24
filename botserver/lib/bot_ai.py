@@ -114,16 +114,6 @@ class BotAI:
             history_messages_key="history"
         )
 
-    def get_sqlalchemy_connection_string(self) -> str:
-        from django.conf import settings
-        from urllib.parse import quote_plus
-
-        db = settings.DATABASES["default"]
-        return (
-            f"postgresql://{quote_plus(db['USER'])}:{quote_plus(db['PASSWORD'])}@"
-            f"{db.get('HOST', 'localhost')}:{db.get('PORT', '5432')}/{db['NAME']}"
-        )
-
     def _maybe_enable_rag(self):
         # OVHcloud/mistral only for now
         import os

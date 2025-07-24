@@ -28,6 +28,7 @@ from botserver.lib.config import BotConfig
 from botserver.lib.session_ai import SessionAI
 from botserver.lib.utils.ai_helper import AIHelper
 from botserver.models import AIUsageMetadata
+from botserver.utils.database import DatabaseUtils
 
 
 class OVHCloudBackend(ProviderBase):
@@ -225,7 +226,7 @@ class OVHCloudBackend(ProviderBase):
     def build_retriever(self, session_ai: SessionAI) -> BaseRetriever:
         collection_name = f'langchain_{self.PROVIDER_KEY}'
         vectorstore = PGVector(
-            connection=self.get_sqlalchemy_connection_string(),
+            connection=DatabaseUtils.get_sqlalchemy_connection_string(),
             embeddings=self.get_embeddings(),
             collection_name=collection_name,
             pre_delete_collection=False,
@@ -303,7 +304,7 @@ class OVHCloudBackend(ProviderBase):
         )
 
         vectorstore = PGVector(
-            connection=self.get_sqlalchemy_connection_string(),
+            connection=DatabaseUtils.get_sqlalchemy_connection_string(),
             embeddings=self.get_embeddings(),
             collection_name=collection_name,
             collection_metadata={'provider': self.PROVIDER_KEY},

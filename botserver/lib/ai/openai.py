@@ -12,7 +12,6 @@ import logging
 import os
 import uuid
 
-import tiktoken
 from django.conf import settings
 from langchain_community.embeddings import OVHCloudEmbeddings
 from langchain_core.documents import Document
@@ -30,6 +29,7 @@ from botserver.lib.config import BotConfig
 from botserver.lib.session_ai import SessionAI
 from botserver.lib.utils.ai_helper import generate_collection_name
 from botserver.models import AIUsageMetadata
+from botserver.utils.database import DatabaseUtils
 
 
 class OpenAIBackend(ProviderBase):
@@ -128,7 +128,7 @@ class OpenAIBackend(ProviderBase):
             ]
 
             vectorstore = PGVector(
-                connection=self.get_sqlalchemy_connection_string(),
+                connection=DatabaseUtils.get_sqlalchemy_connection_string(),
                 embeddings=ovhcloud_embeddings,
                 collection_name=collection_name,
                 collection_metadata={'source': 'file'},
