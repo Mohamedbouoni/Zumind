@@ -127,11 +127,6 @@ class ZulipEventHandler:
         else:
             self.logger.debug(f"Admin user sending message: {msg['sender_id']}")
 
-        # Ignore unmentioned public messages
-        if not Ruleset.should_respond_to_message(msg, content):
-            self.logger.debug("Message not addressed to bot, ignoring.")
-            return
-
         # Subcommand parsing and content cleanup
         command, subcommands, clean_content = self.command_router.get_subcommands(content)
         self.logger.debug(f"Extracted subcommands: {subcommands}")
@@ -144,6 +139,11 @@ class ZulipEventHandler:
             self.zulip_client.bot_typing(msg, True)
             self.command_router.route_command(msg, subcommands, clean_content, session_ai)
             self.zulip_client.bot_typing(msg, False)
+            return
+
+        # Ignore unmentioned public messages
+        if not Ruleset.should_respond_to_message(msg, content):
+            self.logger.debug("Message not addressed to bot, ignoring.")
             return
 
         # Clean mentions if needed (only when not using /ai syntax)
