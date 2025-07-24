@@ -27,7 +27,6 @@ from botserver.containers import injector
 from botserver.lib.ai.base import ProviderBase
 from botserver.lib.config import BotConfig
 from botserver.lib.session_ai import SessionAI
-from botserver.lib.utils.ai_helper import generate_collection_name
 from botserver.models import AIUsageMetadata
 from botserver.utils.database import DatabaseUtils
 

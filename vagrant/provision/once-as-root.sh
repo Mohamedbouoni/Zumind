@@ -51,3 +51,5 @@ sudo -u postgres psql -d zulipaibot -c "CREATE EXTENSION IF NOT EXISTS vector CA
 
 sudo -u postgres psql -c "CREATE USER zulipaibot_test WITH PASSWORD 'zulipaibot_test'"
 sudo -u postgres psql -c "ALTER ROLE zulipaibot_test SUPERUSER;"
+sudo -u postgres psql -d zulipaibot_test -c "CREATE EXTENSION IF NOT EXISTS vector CASCADE;"
+

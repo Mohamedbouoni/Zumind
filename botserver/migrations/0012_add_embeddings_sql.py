@@ -21,6 +21,7 @@ class Migration(migrations.Migration):
     operations = [
         migrations.RunSQL(
             sql="""
+CREATE EXTENSION IF NOT EXISTS vector CASCADE;
 CREATE TABLE ai_documents (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     
