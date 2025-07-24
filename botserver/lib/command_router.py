@@ -75,7 +75,15 @@ class CommandRouter:
             cleaned_content = args.strip()
             return 'ai', [subcmd], cleaned_content
 
-        return None, [], ""
+        # Case 3: Legacy direct subcommands (/help etc)
+        subcommands = [
+            word[1:].lower()
+            for word in content.split()
+            if word.startswith('/')
+        ]
+        cleaned = re.sub(r'^/\w+\s*', '', content).strip()
+
+        return None, subcommands, cleaned
 
     def remove_subcommands(self, content, subcommands):
         """
