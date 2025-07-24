@@ -36,34 +36,38 @@ class Ruleset:
     @staticmethod
     def _is_bot_mentioned(content: str) -> bool:
         """
-        Checking if the bot is mentioned in a way that should trigger a response.
-        Returns True only for plain @BotName mentions and Zulip-style @**BotName** mentions.
-        Ignores bold formatted **@BotName** mentions and mentions inside code blocks.
+        Check if the bot is mentioned in a way that should trigger a response.
+        Returns True only for:
+        - Plain @BotName mentions (case insensitive)
+        - Zulip-style @**BotName** mentions
+        Ignores:
+        - Bold formatted **@BotName** mentions
+        - Mentions inside code blocks
         """
         bot_name = settings.BOT_NAME
+        if not bot_name or not content:
+            return False
 
-        # First, remove code blocks (both inline and multiline) from content
+        # Remove code blocks first
         content_without_code = Ruleset._remove_code_blocks(content)
 
-        # Pattern for plain @BotName mentions (case insensitive)
-        plain_mention_pattern = r'(?<!\*\*)@{bot}(?!\*\*)'.format(bot=re.escape(bot_name))
+        # Combined pattern for both mention types
+        mention_pattern = re.compile(
+            r'(?:'  # Start non-capturing group for alternatives
+            r'(?<!\*\*)@{0}(?!\*\*)'  # Plain mention (not surrounded by **)
+            r'|'  # OR
+            r'@\*\*{0}\*\*'  # Zulip-style mention
+            r')'.format(re.escape(bot_name)),
+            re.IGNORECASE
+        )
 
-        # Pattern for Zulip-style mentions @**BotName**
-        zulip_mention_pattern = r'@\*\*{bot}\*\*'.format(bot=re.escape(bot_name))
+        # Search for any valid mention
+        has_valid_mention = bool(mention_pattern.search(content_without_code))
 
-        # Check if there are any plain mentions (not preceded or followed by **)
-        plain_mentions = re.findall(plain_mention_pattern, content_without_code, re.IGNORECASE)
-
-        # Check if there are any Zulipstyle mentions
-        zulip_mentions = re.findall(zulip_mention_pattern, content_without_code, re.IGNORECASE)
-
-        logger.debug(f"Content without code blocks: '{content_without_code}'")
-        logger.debug(f"Plain mentions found: {len(plain_mentions)}")
-        logger.debug(f"Zulip mentions found: {len(zulip_mentions)}")
-
-        # Only respond to plain mentions or Zulip-style mentions
-        # Do NOT respond to bold formatted mentions **@BotName**
-        has_valid_mention = len(plain_mentions) > 0 or len(zulip_mentions) > 0
+        logger.debug(
+            f"Bot mention check - Content: '{content_without_code}', "
+            f"Result: {has_valid_mention}"
+        )
 
         return has_valid_mention
 
