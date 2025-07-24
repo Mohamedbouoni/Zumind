@@ -7,19 +7,29 @@
 #  this code in source or binary form without the express
 #  written permission of RIADVICE SUARL.
 # ===============================================================
-import logging
 
+import logging
+import os
+import uuid
+
+import tiktoken
+from django.conf import settings
+from langchain_community.embeddings import OVHCloudEmbeddings
+from langchain_core.documents import Document
 from langchain_core.messages import AIMessage
 from langchain_openai import ChatOpenAI
-from django.conf import settings
+from langchain_postgres import PGVector
+from lingua.lingua import Language
+from openai import OpenAI
+from requests import Response
+from transformers import AutoTokenizer
 
 from botserver.containers import injector
 from botserver.lib.ai.base import ProviderBase
 from botserver.lib.config import BotConfig
 from botserver.lib.session_ai import SessionAI
+from botserver.lib.utils.ai_helper import generate_collection_name
 from botserver.models import AIUsageMetadata
-from openai import OpenAI
-from requests import Response
 
 
 class OpenAIBackend(ProviderBase):
@@ -95,6 +105,36 @@ class OpenAIBackend(ProviderBase):
             ai_message=ai_message,
             ai_session=ai_session
         )
+
+    def generate_embeddings(self, collection_name: str, data: str, file: str, session_ai: SessionAI,
+                            language: Language, date: str):
+        # openai_embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+        tokenizer = AutoTokenizer.from_pretrained("BAAI/bge-multilingual-gemma2", use_fast=False)
+        if self.api_key:
+            ovhcloud_embeddings = OVHCloudEmbeddings(model_name="bge-multilingual-gemma2", region="kepler",
+                                                     access_token=self.api_key)
+
+            langchain_docs = [
+                Document(
+                    page_content=data,
+                    metadata={'source'    : 'file',
+                              'file_name' : os.path.basename(file),
+                              'file_size' : os.path.getsize(file),
+                              'zulip_user': session_ai.get_zulip_sender_id(),
+                              'language'  : language.name,
+                              'provider'  : 'ovhcloud',
+                              'id'        : str(uuid.uuid4())}
+                )
+            ]
+
+            vectorstore = PGVector(
+                connection=self.get_sqlalchemy_connection_string(),
+                embeddings=ovhcloud_embeddings,
+                collection_name=collection_name,
+                collection_metadata={'source': 'file'},
+                pre_delete_collection=True,  # Important! Preserves existing data
+            )
+            vectorstore.add_documents(langchain_docs)
 
     def list_models(self):
         """

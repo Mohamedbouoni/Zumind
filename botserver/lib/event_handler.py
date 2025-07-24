@@ -150,7 +150,7 @@ class ZulipEventHandler:
         if not command:
             content = self._clean_mentions(clean_content)
 
-        self.logger.debug(f"Cleaned message content: {content!r}")
+        self.logger.debug(f"Cleaned message content: {content[:40]}")
 
         # Check token usage allowance
         if not Ruleset.can_consume_tokens(session_ai):

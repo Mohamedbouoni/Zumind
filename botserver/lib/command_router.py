@@ -54,7 +54,7 @@ class CommandRouter:
 
     def get_subcommands(self, content):
         """
-        Enhanced Zulip command parser with /ai handling
+        Enhanced Zulip command parser with /ai handling for multiline commands
         Returns: (main_command, subcommands, cleaned_content)
         """
         content = content.strip()
@@ -63,22 +63,19 @@ class CommandRouter:
         if content.lower() == '/ai':
             return 'ai', ['help'], ""
 
-        # Case 2: /ai with subcommands
-        ai_match = re.match(r'^/ai\s+(\w+)(?:\s+(.*))?$', content, re.IGNORECASE)
+        # Case 2: /ai with subcommands (handling multiline)
+        ai_match = re.match(
+            r'^/ai\s+(\w+)(?:\s+(.*))?$',
+            content,
+            flags=re.IGNORECASE | re.DOTALL
+        )
         if ai_match:
             subcmd = ai_match.group(1).lower()
             args = ai_match.group(2) or ""
-            return 'ai', [subcmd], args.strip()
+            cleaned_content = args.strip()
+            return 'ai', [subcmd], cleaned_content
 
-        # Case 3: Legacy direct subcommands (/help etc)
-        subcommands = [
-            word[1:].lower()
-            for word in content.split()
-            if word.startswith('/')
-        ]
-        cleaned = re.sub(r'^/\w+\s*', '', content).strip()
-
-        return None, subcommands, cleaned
+        return None, [], ""
 
     def remove_subcommands(self, content, subcommands):
         """

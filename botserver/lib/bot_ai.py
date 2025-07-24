@@ -9,14 +9,13 @@
 # ===============================================================
 import importlib
 import logging
-from urllib.parse import quote_plus
 
-from django.conf import settings
 from langchain.chains import RetrievalQA
+from langchain_core.runnables.history import RunnableWithMessageHistory
+from langchain.schema.runnable import RunnableMap
 from langchain_community.chat_message_histories.sql import SQLChatMessageHistory
 from langchain_core.messages import AIMessage
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables.history import RunnableWithMessageHistory
 from requests import Response
 
 from botserver.lib.session_ai import SessionAI
@@ -86,19 +85,44 @@ class BotAI:
     def _build_llm(self):
         self.logger.info(f"Building LLM for provider={self.provider}, model={self.model_name}")
         self.prompt = ChatPromptTemplate.from_messages([
-            ("system", self.session_ai.get_ai_prompt() + " The conversation history is {history}."),
-            ("human", "{input}"),
+            ("system", self.session_ai.get_ai_prompt() +
+             "\n\nThe retrieved context is:\n{context}\n\nThe conversation history is:\n{history}"),
+            ("human", "{input}")
         ])
         self.llm = self._provider_backend.build_llm(self.model_name, self.session_ai)
-        # The provider do not provide LLM conversation feature
-        if self.llm:
-            self.conversation_chain = self.prompt | self.llm
-            self.chatbot = RunnableWithMessageHistory(
-                self.conversation_chain,
-                self.get_message_history,
-                input_messages_key="input",
-                history_messages_key="history"
-            )
+        if not self.llm:
+            return
+
+        retriever = self._provider_backend.build_retriever(self.session_ai)
+
+        def retrieve_and_format(input_dict):
+            question = input_dict["input"]
+            docs = retriever.get_relevant_documents(question)
+            context = "\n\n".join(doc.page_content for doc in docs)
+            return {"context": context, **input_dict}
+
+        self.conversation_chain = RunnableMap({
+            "context": retrieve_and_format,
+            "history": lambda input: input.get("history", []),
+            "input"  : lambda input: input["input"]
+        }) | self.prompt | self.llm
+
+        self.chatbot = RunnableWithMessageHistory(
+            self.conversation_chain,
+            self.get_message_history,
+            input_messages_key="input",
+            history_messages_key="history"
+        )
+
+    def get_sqlalchemy_connection_string(self) -> str:
+        from django.conf import settings
+        from urllib.parse import quote_plus
+
+        db = settings.DATABASES["default"]
+        return (
+            f"postgresql://{quote_plus(db['USER'])}:{quote_plus(db['PASSWORD'])}@"
+            f"{db.get('HOST', 'localhost')}:{db.get('PORT', '5432')}/{db['NAME']}"
+        )
 
     def _maybe_enable_rag(self):
         # OVHcloud/mistral only for now

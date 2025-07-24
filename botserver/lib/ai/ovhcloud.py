@@ -13,14 +13,20 @@ import re
 
 import requests
 from django.conf import settings
+from langchain_community.embeddings import OVHCloudEmbeddings
 from langchain_core.messages import AIMessage
+from langchain_core.retrievers import BaseRetriever
 from langchain_mistralai import ChatMistralAI
+from langchain_postgres import PGVector
+from lingua.lingua import Language
 from requests import Response
+from transformers import AutoTokenizer
 
 from botserver.containers import injector
 from botserver.lib.ai.base import ProviderBase
 from botserver.lib.config import BotConfig
 from botserver.lib.session_ai import SessionAI
+from botserver.lib.utils.ai_helper import AIHelper
 from botserver.models import AIUsageMetadata
 
 
@@ -29,6 +35,21 @@ class OVHCloudBackend(ProviderBase):
     OVHCloud LLM backend for LangChain. Supports multiple OVHCloud-hosted models.
     """
     PROVIDER_KEY = "ovhcloud"
+
+    EMBEDDINGS = {
+        "bge-multilingual-gemma2": {
+            "model_name": "bge-multilingual-gemma2",
+            "endpoint"  : "https://bge-multilingual-gemma2.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "bge-base-en-v1.5"       : {
+            "model_name": "bge-base-en-v1.5",
+            "endpoint"  : "https://bge-base-en-v1-5.endpoints.kepler.ai.cloud.ovh.net/api/"
+        },
+        "BGE-M3"                 : {
+            "model_name": "BGE-M3",
+            "endpoint"  : "https://bge-m3.endpoints.kepler.ai.cloud.ovh.net/api/"
+        }
+    }
 
     # Define available OVHCloud models and their API endpoints
     MODELS = {
@@ -108,10 +129,6 @@ class OVHCloudBackend(ProviderBase):
             "model_name": "nvr-tts-it-it",
             "endpoint"  : "https://nvr-tts-it-it.endpoints.kepler.ai.cloud.ovh.net/api/"
         },
-        "bge-multilingual-gemma2"                 : {
-            "model_name": "bge-multilingual-gemma2",
-            "endpoint"  : "https://bge-multilingual-gemma2.endpoints.kepler.ai.cloud.ovh.net/api/"
-        },
         "roberta-base-go_emotions"                : {
             "model_name": "roberta-base-go_emotions",
             "endpoint"  : "https://roberta-base-go-emotions.endpoints.kepler.ai.cloud.ovh.net/api/text2emotion",
@@ -141,14 +158,6 @@ class OVHCloudBackend(ProviderBase):
             "model_name": "stable-diffusion-xl-base-v10",
             "endpoint"  : "https://stable-diffusion-xl.endpoints.kepler.ai.cloud.ovh.net/api/text2image",
             "type"      : "text2image"
-        },
-        "bge-base-en-v1.5"                        : {
-            "model_name": "bge-base-en-v1.5",
-            "endpoint"  : "https://bge-base-en-v1-5.endpoints.kepler.ai.cloud.ovh.net/api/"
-        },
-        "BGE-M3"                                  : {
-            "model_name": "BGE-M3",
-            "endpoint"  : "https://bge-m3.endpoints.kepler.ai.cloud.ovh.net/api/"
         },
         "nvr-tts-de-de"                           : {
             "model_name": "nvr-tts-de-de",
@@ -213,6 +222,16 @@ class OVHCloudBackend(ProviderBase):
         self.logger.debug(f"Created ChatMistralAI instance for '{model_name}'")
         return llm
 
+    def build_retriever(self, session_ai: SessionAI) -> BaseRetriever:
+        collection_name = f'langchain_{self.PROVIDER_KEY}'
+        vectorstore = PGVector(
+            connection=self.get_sqlalchemy_connection_string(),
+            embeddings=self.get_embeddings(),
+            collection_name=collection_name,
+            pre_delete_collection=False,
+        )
+        return vectorstore.as_retriever(search_kwargs={"k": 3})
+
     def send_raw_api_call(self, content, session_ai: SessionAI) -> Response:
         if self.is_image_generation(session_ai.get_ai_model()):
             headers = {
@@ -262,6 +281,44 @@ class OVHCloudBackend(ProviderBase):
             ai_message=ai_message,
             ai_session=ai_session
         )
+
+    def generate_embeddings(self, collection_name: str, data: str, file: str, session_ai: SessionAI,
+                            language: Language, date: str):
+        if not self.api_key:
+            self.logger.info("Ignoring embedding of OVHcloud provider. No API Key was provided.")
+            return
+
+        self.tokenizer = AutoTokenizer.from_pretrained("BAAI/bge-multilingual-gemma2", use_fast=False)
+        document_id = AIHelper.generate_id_for_file(file)
+        collection_name = f'langchain_{self.PROVIDER_KEY}'
+        langchain_docs = self.build_langchain_docs(
+            data=data,
+            file_path=file,
+            language=language,
+            tokenizer=self.tokenizer,
+            session_ai=session_ai,
+            document_id=document_id,
+            collection_name=collection_name,
+            provider=self.PROVIDER_KEY
+        )
+
+        vectorstore = PGVector(
+            connection=self.get_sqlalchemy_connection_string(),
+            embeddings=self.get_embeddings(),
+            collection_name=collection_name,
+            collection_metadata={'provider': self.PROVIDER_KEY},
+            pre_delete_collection=False,
+        )
+        embedding_id = vectorstore.add_documents(langchain_docs)
+        # TODO: add embedding tokens usage history
+        return embedding_id
+
+    def get_embeddings(self):
+        return OVHCloudEmbeddings(model_name="bge-multilingual-gemma2", region="kepler",
+                                  access_token=self.api_key)
+
+    def count_tokens(self, text: str):
+        return len(self.tokenizer.encode(text))
 
     def list_models(self):
         """

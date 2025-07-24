@@ -21,7 +21,7 @@ sudo apt update
 sudo apt upgrade -y
 
 info "Install base developer tools"
-sudo apt install -y wget curl git gnupg2 lsb-release zip unzip build-essential net-tools bash-completion jq
+sudo apt install -y wget curl git libmagic1 gnupg2 lsb-release zip unzip build-essential net-tools bash-completion jq
 
 info "Install Redis for caching"
 sudo apt install -y redis-server
@@ -32,6 +32,7 @@ sudo percona-release setup ppg-17
 sudo apt install -y percona-postgresql-17 \
   percona-postgresql-17-contrib \
   percona-postgresql-17-pgaudit \
+  percona-postgresql-17-pgvector \
   percona-postgresql-17-wal2json
 
 info "Configure PostgreSQL to listen for remote connections"
@@ -45,6 +46,8 @@ info "Initializing dev database and user"
 sudo -u postgres psql -c "CREATE USER django_bot WITH PASSWORD 'django_bot';"
 sudo -u postgres psql -c "CREATE DATABASE django_bot WITH OWNER 'django_bot';"
 sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE django_bot TO django_bot;"
+
+sudo -u postgres psql -d zulipaibot -c "CREATE EXTENSION IF NOT EXISTS vector CASCADE;"
 
 sudo -u postgres psql -c "CREATE USER zulipaibot_test WITH PASSWORD 'zulipaibot_test'"
 sudo -u postgres psql -c "ALTER ROLE zulipaibot_test SUPERUSER;"
