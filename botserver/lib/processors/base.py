@@ -10,12 +10,12 @@
 import logging
 from abc import ABC, abstractmethod
 
-from botserver.lib.bot_ai import BotAI
 from botserver.lib.zulip_client import ZulipBotClient
 
 
 class BaseFileProcessor(ABC):
     def __init__(self, zulip_client: ZulipBotClient, file):
+        from botserver.lib.bot_ai import BotAI
         self.logger = logging.getLogger(__name__)
         self.zulip_client = zulip_client
         self.providers = BotAI.get_providers()

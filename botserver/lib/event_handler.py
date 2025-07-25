@@ -131,13 +131,12 @@ class ZulipEventHandler:
         command, subcommands, clean_content = self.command_router.get_subcommands(content)
         self.logger.debug(f"Extracted subcommands: {subcommands}")
 
-        session_ai = SessionAI(msg)
+        session_ai = SessionAI(msg, clean_content)
         session_id = session_ai.get_session_id()
-
         # Dispatch commands (updated for Zulip /command syntax)
         if command == 'ai':
             self.zulip_client.bot_typing(msg, True)
-            self.command_router.route_command(msg, subcommands, clean_content, session_ai)
+            self.command_router.route_command(msg, subcommands, session_ai.clean_message, session_ai)
             self.zulip_client.bot_typing(msg, False)
             return
 
@@ -148,7 +147,7 @@ class ZulipEventHandler:
 
         # Clean mentions if needed (only when not using /ai syntax)
         if not command:
-            content = self._clean_mentions(clean_content)
+            session_ai.clean_message = self._clean_mentions(clean_content)
 
         self.logger.debug(f"Cleaned message content: {content[:40]}")
 
@@ -165,6 +164,7 @@ You have no tokens remaining. Please contact:
             return
 
         self.zulip_client.bot_typing(msg, True)
+        session_ai.make_llm_ready()
         reply = None
         # Conversation/session memory & (optional) RAG handling
         # FIXME : memory = self.bot_ai.get_message_history(session_id)
@@ -174,12 +174,12 @@ You have no tokens remaining. Please contact:
             # Use RAG if enabled or requested, else normal chat
             if getattr(session_ai.bot_ai, "enable_rag", False) or ("rag" in subcommands):
                 self.logger.info("RAG mode invoked.")
-                rag_result = session_ai.bot_ai.rag_chain.invoke({"query": content})
+                rag_result = session_ai.bot_ai.rag_chain.invoke({"query": session_ai.clean_message})
                 response = rag_result["result"]
                 self.logger.debug(f"RAG raw result: {rag_result!r}")
             else:
-                self.logger.debug(f"Passing to LangChain chatbot. Content: {content[:40]}")
-                result = session_ai.bot_ai.send_to_ai(content, session_ai)
+                self.logger.debug(f"Passing to LangChain chatbot. Content: {session_ai.clean_message[:40]}")
+                result = session_ai.bot_ai.send_to_ai(session_ai.clean_message, session_ai)
                 response = session_ai.bot_ai.extract_result(result)
                 if isinstance(response, tuple):
                     filename, binary = response

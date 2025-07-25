@@ -9,18 +9,22 @@
 # ===============================================================
 import importlib
 import logging
+import os
+from typing import Any, Dict, List
 
 from langchain.chains import RetrievalQA
-from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain.schema.runnable import RunnableMap
 from langchain_community.chat_message_histories.sql import SQLChatMessageHistory
 from langchain_core.messages import AIMessage
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables.history import RunnableWithMessageHistory
 from requests import Response
 
+from botserver.lib.processors.file_processor import FileDataExtractor
 from botserver.lib.session_ai import SessionAI
 from botserver.models import AIUsageMetadata
 from botserver.utils.database import DatabaseUtils
+import re
 
 PROVIDER_REGISTRY = {
     "openai"   : "botserver.lib.ai.openai.OpenAIBackend",
@@ -37,6 +41,7 @@ class BotAI:
 
     def __init__(self, session_ai: SessionAI):
         self.logger = logging.getLogger(__name__)
+        self.logger.info("Initializing BotAI...")
         self.provider = None
         self.model_name = None
         self.llm = None
@@ -47,13 +52,44 @@ class BotAI:
         self.rag_chain = None
         self.session_ai = session_ai
         self._provider_cache = {}
-        # Startup setup
-        self.logger.info("Initializing BotAI...")
+
+    def fetch_data_and_build_llm(self):
+        self.session_ai.files = self.get_file_or_link_content()
         self.configure_provider(self.session_ai.get_ai_provider(), self.session_ai.get_ai_model())
+        self.logger.info("Fetching uploaded files then sending signale to build llm...")
 
     @staticmethod
     def get_providers():
         return PROVIDER_REGISTRY
+
+    def get_file_or_link_content(self) -> List[Dict[str, Any]]:
+        from botserver.containers import injector
+        from botserver.lib.zulip_client import ZulipBotClient
+
+        zulip_client: ZulipBotClient = injector().zulip_client()
+        uploaded_files = zulip_client.extract_files_from_message(self.session_ai.clean_message)
+        files = []
+
+        if uploaded_files:
+            for zulip_file in uploaded_files:
+                tmp_file = zulip_client.download_zulip_file(zulip_file)
+                filename = os.path.basename(tmp_file)
+                content = FileDataExtractor.get_content(tmp_file, zulip_client)
+                files.append({
+                    "filename": filename,
+                    "content" : content
+                })
+                pattern = rf'\[([^\]]+)]\s*\(\s*{re.escape(zulip_file)}[^)]*\)'
+                replacement = r'[\1]'
+
+                self.session_ai.clean_message = re.sub(
+                    pattern,
+                    replacement,
+                    self.session_ai.clean_message,
+                    flags=re.DOTALL
+                )
+
+        return files
 
     def _load_provider_backend(self, provider_key):
         self.logger.debug(f"Loading provider backend for: {provider_key}")
@@ -68,7 +104,7 @@ class BotAI:
         return backend_cls
 
     def configure_provider(self, provider, model_name=None):
-        self.logger.info(f"Configuring provider: {provider} (model={model_name}")
+        self.logger.info(f"Configuring provider: {provider} (model={model_name})")
         backend_cls = self._load_provider_backend(provider)
         self._provider_backend = backend_cls()
         self.provider = provider
@@ -84,11 +120,40 @@ class BotAI:
 
     def _build_llm(self):
         self.logger.info(f"Building LLM for provider={self.provider}, model={self.model_name}")
+
+        # Helper function to escape curly braces except for specified variables
+        def escape_curlies(text, keep_vars=None):
+            if keep_vars is None:
+                keep_vars = []
+            # Temporarily replace the variables we want to keep
+            for var in keep_vars:
+                text = text.replace(f"{{{var}}}", f"__TEMP_{var}__")
+            # Escape all other curly braces
+            text = text.replace("{", "{{").replace("}", "}}")
+            # Restore the variables we want to keep
+            for var in keep_vars:
+                text = text.replace(f"__TEMP_{var}__", f"{{{var}}}")
+            return text
+
+        # Base system prompt - escape all curly braces except our template variables
+        base_prompt = escape_curlies(self.session_ai.get_ai_prompt(), keep_vars=[])
+
+        # Append files if available - escape content but keep filenames as-is
+        if self.session_ai.files:
+            files_markdown = "\n\n".join(
+                f"Extracted files from **{file['filename']}**:\n\n{escape_curlies(file['content'], keep_vars=[])}\n"
+                for file in self.session_ai.files
+            )
+            base_prompt += f"\n\nThe following files were provided:\n{files_markdown}"
+
+        # Only these variables should remain unescaped
+        full_system_prompt = base_prompt + "\n\nThe retrieved context is:\n{context}\n\nThe conversation history is:\n{history}"
+
         self.prompt = ChatPromptTemplate.from_messages([
-            ("system", self.session_ai.get_ai_prompt() +
-             "\n\nThe retrieved context is:\n{context}\n\nThe conversation history is:\n{history}"),
+            ("system", full_system_prompt),
             ("human", "{input}")
         ])
+
         self.llm = self._provider_backend.build_llm(self.model_name, self.session_ai)
         if not self.llm:
             return
@@ -98,7 +163,8 @@ class BotAI:
         def retrieve_and_format(input_dict):
             question = input_dict["input"]
             docs = retriever.get_relevant_documents(question)
-            context = "\n\n".join(doc.page_content for doc in docs)
+            # Escape any curly braces in the context that might be misinterpreted
+            context = "\n\n".join(escape_curlies(doc.page_content, keep_vars=[]) for doc in docs)
             return {"context": context, **input_dict}
 
         self.conversation_chain = RunnableMap({

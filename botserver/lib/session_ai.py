@@ -16,13 +16,15 @@ from botserver.models.constants import ConfigKey
 
 class SessionAI:
 
-    def __init__(self, msg: Dict[str, Any]):
+    def __init__(self, msg: Dict[str, Any], clean_content: str):
         from botserver.containers import injector
         from botserver.lib.bot_ai import BotAI
 
         self.logger = logging.getLogger(__name__)
 
         self.msg = msg
+        self.original_message = msg.get('content')
+        self.clean_message = clean_content
         self.session_id = None
         self.ai_provider = None
         self.ai_model = None
@@ -31,6 +33,7 @@ class SessionAI:
         self.ai_max_tokens = None
         self.zulip_sender_id = None
         self.is_zulip_admin = None
+        self.files = None
 
         self.context: BotContext = injector().context()
         self.bot_ai = BotAI(self)  # Safe to call now
@@ -63,6 +66,9 @@ class SessionAI:
 
             logging.info(f"Generated session_id: {self.session_id}")
         return self.session_id
+
+    def make_llm_ready(self):
+        self.bot_ai.fetch_data_and_build_llm()
 
     def get_ai_provider(self) -> str:
         if not self.ai_provider:

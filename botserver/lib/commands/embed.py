@@ -14,11 +14,11 @@ import magic
 
 from botserver.containers import injector
 from botserver.lib.commands.base import ZulipAICommand
-from botserver.lib.processors.base import BaseFileProcessor
 from botserver.lib.processors.pdf import PDFProcessor
 from botserver.lib.processors.word import WordProcessor
 from botserver.lib.session_ai import SessionAI
 from botserver.lib.utils.ai_helper import AIHelper
+from botserver.lib.processors.file_processor import FileDataExtractor
 
 
 class AIPromptCommand(ZulipAICommand):
@@ -29,22 +29,10 @@ class AIPromptCommand(ZulipAICommand):
         if uploaded_files:
             for zulip_file in uploaded_files:
                 tmp_file = self.zulip_client.download_zulip_file(zulip_file)
-                extracted_data = self.process_file(tmp_file)
+                extracted_data = FileDataExtractor.get_content(tmp_file, self.zulip_client)
                 self.create_embeddings(data=extracted_data, file=tmp_file, session_ai=session_ai)
                 # Delete the file after processing and its direct parent directory
                 (lambda f: f.unlink() and f.parent.rmdir() if f.exists() else None)(Path(tmp_file))
-
-    def process_file(self, zulip_file: str) -> str | None:
-        kind = magic.from_file(zulip_file, mime=True)
-        match kind:
-            case 'application/pdf':
-                processor = PDFProcessor(zulip_client=self.zulip_client, file=zulip_file)
-                return processor.process()
-            case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
-                processor = WordProcessor(zulip_client=self.zulip_client, file=zulip_file)
-                return processor.process()
-
-        return None
 
     def create_embeddings(self, data: str, file: str, session_ai: SessionAI):
         detector = injector().language_detector()
