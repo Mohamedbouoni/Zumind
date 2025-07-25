@@ -181,36 +181,69 @@ You have no tokens remaining. Please contact:
                 self.logger.debug(f"Passing to LangChain chatbot. Content: {session_ai.clean_message[:40]}")
                 result = session_ai.bot_ai.send_to_ai(session_ai.clean_message, session_ai)
                 response = session_ai.bot_ai.extract_result(result)
+
+                # Initialize metadata and token logging
+                metadata = None
+                if hasattr(result, "response_metadata") and "token_usage" in result.response_metadata:
+                    metadata = session_ai.bot_ai.store_chat_metadata(result)
+                    usage = result.response_metadata["token_usage"]
+                    self.logger.info(
+                        f"TOKENS: Prompt: {usage.get('prompt_tokens', '?')}, "
+                        f"Completion: {usage.get('completion_tokens', '?')}, "
+                        f"Total: {usage.get('total_tokens', '?')}"
+                    )
+                else:
+                    self.logger.info("No token usage information available.")
+
+                # Prepare messages array (always use array for consistency)
+                messages_to_send = []
+                separator = "%%%_RIADVICE_MSG_BREP_%%%"
+
                 if isinstance(response, tuple):
+                    # Handle file upload
                     filename, binary = response
                     uploaded_file = self.zulip_client.send_file(
                         SimpleUploadedFile(name=filename, content=binary,
                                            content_type=result.headers.get("Content-type")))
-                    # TODO: show the used prompt updated by the AI and improve the reply
-                    reply = _("Check out [this picture]({uploaded_file_url})!").format(
-                        uploaded_file_url=uploaded_file['url'])
+                    messages_to_send.append(
+                        _("Check out [this picture]({uploaded_file_url})!").format(
+                            uploaded_file_url=uploaded_file['url']
+                        )
+                    )
                 else:
-                    reply = response
-                # FIXME: get pure_zulip response by provider and model
-                self.logger.debug(f"LangChain result raw object: {result!r}")
-                # Token usage self.logger
-                if hasattr(result, "response_metadata") and "token_usage" in result.response_metadata:
-                    metadata = session_ai.bot_ai.store_chat_metadata(result)
-                    usage = result.response_metadata["token_usage"]
-                    prompt_tokens = usage.get("prompt_tokens", "?")
-                    completion_tokens = usage.get("completion_tokens", "?")
-                    total_tokens = usage.get("total_tokens", "?")
-                    self.logger.info(
-                        f"TOKENS: Prompt: {prompt_tokens}, Completion: {completion_tokens}, Total: {total_tokens}")
-                else:
-                    self.logger.info("No token usage information available.")
-                    # Finally, send a reply
-            self.logger.info(f"Sending reply to {sender_email}")
-            zulip_msg_id = self.zulip_client.send_reply(reply=reply, session_ai=session_ai)
-            if metadata:
-                AIUsageMetadata.objects.set_response_message_id(
-                    origin_msg_id=metadata.origin_zulip_message_id,
-                    response_msg_id=zulip_msg_id)
+                    # Handle text response (single or multiple parts)
+                    if separator in response:
+                        messages_to_send.extend(
+                            chunk.strip()
+                            for chunk in response.split(separator)
+                            if chunk.strip()
+                        )
+                    else:
+                        messages_to_send.append(response)
+
+                # Send all messages and track IDs
+                for i, message in enumerate(messages_to_send):
+                    # Add part indicator if multiple messages
+                    if len(messages_to_send) > 1:
+                        message = f"**Part {i + 1}/{len(messages_to_send)}**\n{message}"
+
+                    zulip_msg_id = self.zulip_client.send_reply(reply=message, session_ai=session_ai)
+
+                    # Store message ID relationship
+                    if metadata:
+                        if i == 0:
+                            AIUsageMetadata.objects.set_response_message_id(
+                                origin_msg_id=metadata.origin_zulip_message_id,
+                                response_msg_id=zulip_msg_id
+                            )
+                        else:
+                            AIUsageMetadata.objects.add_followup_message(
+                                origin_msg_id=metadata.origin_zulip_message_id,
+                                followup_msg_id=zulip_msg_id,
+                                sequence_number=i + 1
+                            )
+
+                self.logger.info(f"Sent {len(messages_to_send)} message(s) to {sender_email}")
         except Exception as e:
             self.logger.error(f"AI error: {e}", exc_info=True)
             reply = _("Sorry, there was a problem with the AI backend.")
