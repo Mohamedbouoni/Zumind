@@ -10,7 +10,6 @@
 import logging
 
 import requests
-import json
 from requests import Response
 
 from botserver.containers import injector

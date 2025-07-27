@@ -34,6 +34,7 @@ class SessionAI:
         self.zulip_sender_id = None
         self.is_zulip_admin = None
         self.files = None
+        self.files_context = None
 
         self.context: BotContext = injector().context()
         self.bot_ai = BotAI(self)  # Safe to call now

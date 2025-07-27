@@ -10,12 +10,13 @@
 import importlib
 import logging
 import os
+import re
 from typing import Any, Dict, List
 
 from langchain.chains import RetrievalQA
 from langchain.schema.runnable import RunnableMap
 from langchain_community.chat_message_histories.sql import SQLChatMessageHistory
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables.history import RunnableWithMessageHistory
 from requests import Response
@@ -24,7 +25,6 @@ from botserver.lib.processors.file_processor import FileDataExtractor
 from botserver.lib.session_ai import SessionAI
 from botserver.models import AIUsageMetadata
 from botserver.utils.database import DatabaseUtils
-import re
 
 PROVIDER_REGISTRY = {
     "openai"   : "botserver.lib.ai.openai.OpenAIBackend",
@@ -123,8 +123,7 @@ class BotAI:
 
         # Helper function to escape curly braces except for specified variables
         def escape_curlies(text, keep_vars=None):
-            if keep_vars is None:
-                keep_vars = []
+            keep_vars = keep_vars or []
             # Temporarily replace the variables we want to keep
             for var in keep_vars:
                 text = text.replace(f"{{{var}}}", f"__TEMP_{var}__")
@@ -135,19 +134,22 @@ class BotAI:
                 text = text.replace(f"__TEMP_{var}__", f"{{{var}}}")
             return text
 
-        # Base system prompt - escape all curly braces except our template variables
-        base_prompt = escape_curlies(self.session_ai.get_ai_prompt(), keep_vars=[])
-
-        # Append files if available - escape content but keep filenames as-is
-        if self.session_ai.files:
-            files_markdown = "\n\n".join(
-                f"Extracted files from **{file['filename']}**:\n\n{escape_curlies(file['content'], keep_vars=[])}\n"
+        def generate_file_blocks():
+            return "\n\n".join(
+                f"Extracted from **{file['filename']}**:\n{escape_curlies(file['content'])}"
                 for file in self.session_ai.files
             )
-            base_prompt += f"\n\nThe following files were provided:\n{files_markdown}"
 
-        # Only these variables should remain unescaped
-        full_system_prompt = base_prompt + "\n\nThe retrieved context is:\n{context}\n\nThe conversation history is:\n{history}"
+        base_prompt = escape_curlies(self.session_ai.get_ai_prompt())
+
+        if self.session_ai.files:
+            base_prompt += "\n\nThe following files were provided:\n" + generate_file_blocks()
+
+        full_system_prompt = (
+                base_prompt +
+                "\n\nThe retrieved context is:\n{context}" +
+                "\n\nThe conversation history is:\n{history}"
+        )
 
         self.prompt = ChatPromptTemplate.from_messages([
             ("system", full_system_prompt),
@@ -163,9 +165,20 @@ class BotAI:
         def retrieve_and_format(input_dict):
             question = input_dict["input"]
             docs = retriever.get_relevant_documents(question)
-            # Escape any curly braces in the context that might be misinterpreted
-            context = "\n\n".join(escape_curlies(doc.page_content, keep_vars=[]) for doc in docs)
-            return {"context": context, **input_dict}
+            doc_context = "\n\n".join(escape_curlies(doc.page_content) for doc in docs)
+
+            if self.session_ai.files:
+                file_context = generate_file_blocks()
+                context = f"{file_context}\n\n{doc_context}"
+            else:
+                context = doc_context
+
+            self.session_ai.files_context = context
+            return {
+                "context": context,
+                "history": input_dict.get("history", []),
+                "input"  : question
+            }
 
         self.conversation_chain = RunnableMap({
             "context": retrieve_and_format,
@@ -191,23 +204,35 @@ class BotAI:
             self.logger.debug("RAG mode not enabled or provider does not support RAG.")
 
     def get_message_history(self, session_id: str) -> SQLChatMessageHistory:
-        """Return LangChain-compatible chat message history from PostgreSQL."""
-        self.logger.debug(f"Fetching message history for session: {session_id}")
-        return SQLChatMessageHistory(
-            session_id=session_id,
-            connection=DatabaseUtils.get_sqlalchemy_connection_string()
-        )
+        if not hasattr(self, "_history_cache"):
+            self._history_cache = {}
+        if session_id not in self._history_cache:
+            self.logger.debug(f"Fetching message history for session: {session_id}")
+            self._history_cache[session_id] = SQLChatMessageHistory(
+                session_id=session_id,
+                connection=DatabaseUtils.get_sqlalchemy_connection_string()
+            )
+        return self._history_cache[session_id]
 
     def clear_message_history(self, session_id: str):
-        session_history = SQLChatMessageHistory(
-            session_id=session_id,
-            connection=DatabaseUtils.get_sqlalchemy_connection_string()
-        )
-        session_history.clear()
+        history = self.get_message_history(session_id)
+        history.clear()
+        self.logger.info(f"Cleared chat history for session {session_id}")
+        # Reset file flag if needed
 
     def chat(self, content, session_id) -> AIMessage:
         self.logger.info(f"Processing chat for session {session_id}. Content: {content[:40]}...")
-        result = self.chatbot.invoke({"input": content}, config={"configurable": {"session_id": session_id}})
+
+        result = self.chatbot.invoke(
+            {"input": content},
+            config={"configurable": {"session_id": session_id}}
+        )
+
+        # Push files to history if any (only once per session)
+        if self.session_ai.files:
+            session_history = self.get_message_history(session_id)
+            session_history.add_user_message(HumanMessage(content=self.session_ai.files_context))
+
         self.logger.debug(f"Chat result: {result.content[:40]}...")
         return result
 

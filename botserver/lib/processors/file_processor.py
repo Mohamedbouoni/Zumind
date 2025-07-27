@@ -24,6 +24,8 @@ class FileDataExtractor:
         'text/x-php'            : 'php',
         'text/javascript'       : 'javascript',
         'application/javascript': 'javascript',
+        'application/json'      : 'json',
+        'text/plain'            : 'text',
         'text/x-shellscript'    : 'bash',
         'text/x-c++src'         : 'cpp',
         'text/x-java-source'    : 'java',
