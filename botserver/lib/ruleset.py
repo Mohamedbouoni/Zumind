@@ -38,7 +38,7 @@ class Ruleset:
         """
         Check if the bot is mentioned in a way that should trigger a response.
         Returns True only for:
-        - Plain @BotName mentions (case insensitive)
+        - Plain @BotName mentions (case-insensitive)
         - Zulip-style @**BotName** mentions
         Ignores:
         - Bold formatted **@BotName** mentions
